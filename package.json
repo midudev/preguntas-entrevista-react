@@ -15,8 +15,8 @@
     "dev": "node scripts/markdownToJson.mjs && astro dev",
     "build": "node scripts/markdownToJson.mjs && astro build",
     "preview": "astro preview",
-    "prettier": "prettier --write .",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "format": "bun fmt"
   },
   "repository": {
     "type": "git",
@@ -30,8 +30,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "markdownlint": "0.41.1",
-    "oxlint": "1.83.0",
-    "prettier": "3.9.7",
+    "oxlint": "1.96.0",
     "typescript": "7.0.2"
   },
   "dependencies": {
