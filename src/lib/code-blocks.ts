@@ -16,9 +16,7 @@ export function enhanceCodeBlocks(html: string): string {
       const langLabel = formatLangLabel(lang)
       const lineCount = countLines(codeHtml)
 
-      const gutter = Array.from({ length: lineCount }, (_, i) => {
-        return `<span class="code-line-number">${i + 1}</span>`
-      }).join('')
+      const gutter = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n')
 
       const classAttr = className ? ` class="${className}"` : ''
       const langAttr = lang ? ` data-lang="${escapeAttr(lang)}"` : ''

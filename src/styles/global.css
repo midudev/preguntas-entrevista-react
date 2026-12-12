@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
 @import 'tailwind-animations';
 
 /* ─── Fuentes ───
@@ -80,22 +80,22 @@
 :root {
   --fg: #171717;
   --muted: #666666;
-  --faint: #999999;
+  --faint: #707070;
   --hairline-soft: rgb(0 0 0 / 7%);
   --hairline: rgb(0 0 0 / 13%);
   --hairline-strong: rgb(0 0 0 / 22%);
   --surface: rgb(0 0 0 / 3%);
   --accent: #087ea4;
-  --level-easy: #059669;
-  --level-medium: #d97706;
+  --level-easy: #047857;
+  --level-medium: #b45309;
   --level-hard: #7c3aed;
-  --level-errors: #e11d48;
+  --level-errors: #be123c;
 }
 
 .dark {
   --fg: #ededed;
   --muted: #8f8f8f;
-  --faint: #666666;
+  --faint: #919191;
   --hairline-soft: rgb(255 255 255 / 7%);
   --hairline: rgb(255 255 255 / 15%);
   --hairline-strong: rgb(255 255 255 / 26%);
@@ -233,6 +233,24 @@
 .site-action-icon {
   flex: 0 0 auto;
   display: block;
+}
+
+@media (width < 40rem) {
+  .site-actions {
+    gap: 0.125rem;
+  }
+
+  .site-actions-sep {
+    margin: 0;
+  }
+
+  .site-action-btn--wide {
+    padding-inline: 0.25rem;
+  }
+
+  .site-topbar [data-read-count] {
+    min-width: 1ch;
+  }
 }
 
 /* ─── Skip link ─── */
@@ -609,9 +627,24 @@
     color 140ms ease;
 }
 
+.site-topbar ~ main {
+  --anchor-offset: var(--topbar-h, 6.75rem);
+}
+
+@media (min-width: 48rem) {
+  .site-topbar ~ main {
+    --anchor-offset: var(--topbar-h, 4.25rem);
+  }
+}
+
+[data-questions-list] section {
+  scroll-margin-top: calc(var(--anchor-offset, 0px) + 0.5rem);
+}
+
 .questions-list > li {
   width: 100%;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .question-row:hover {
@@ -619,11 +652,12 @@
   color: var(--accent);
 }
 
-.question-row-read {
+.question-row[aria-describedby='read-label'] {
   color: var(--muted);
 }
 
-.status-dot {
+.question-row::before {
+  content: '';
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 9999px;
@@ -631,7 +665,7 @@
   background: var(--hairline-strong);
 }
 
-.status-dot-read {
+.question-row[aria-describedby='read-label']::before {
   background: var(--level-easy);
 }
 

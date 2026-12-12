@@ -3,12 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Pill from '../components/Pill.astro'
 import ButtonRead from '../components/ButtonRead.astro'
 import { Quiz } from '../components/Quiz'
-import {
-  listPosts,
-  fetchPost,
-  toMetaDescription,
-  stripHtml,
-} from '../lib/posts'
+import { listPosts, toMetaDescription, type PostData } from '../lib/posts'
+import { articleTitles } from '../lib/article-titles'
+import { enhanceCodeBlocks } from '../lib/code-blocks'
 import { renderInlineMarkdown, stripMarkdown } from '../lib/markdown'
 import { SITE_URL, SITE_NAME, OG_IMAGE_PATH, absoluteUrl } from '../constants'
 import '../styles/article.css'
@@ -18,24 +15,14 @@ export function getStaticPaths() {
   return listPosts()
 }
 
+type Props = PostData
+
 const { post } = Astro.params
-const postData = await fetchPost(post!)
-
-if (!postData) {
-  return Astro.redirect('/404')
-}
-
-const { content, level, title, prev, next } = postData
+const { content, level, title, prev, next } = Astro.props
 const description = toMetaDescription(content)
 const canonical = `/${post}`
 const plainTitle = stripMarkdown(title)
 const titleHtml = renderInlineMarkdown(title)
-const answerPlain = stripHtml(content)
-const faqAnswer =
-  answerPlain.length > 500
-    ? `${answerPlain.slice(0, 497).trimEnd()}…`
-    : answerPlain
-
 const levelLabels: Record<number, string> = {
   0: 'Principiante',
   1: 'Intermedio',
@@ -49,7 +36,13 @@ const ogImageUrl = absoluteUrl(OG_IMAGE_PATH)
 const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': ['Article', 'LearningResource'],
+    url: pageUrl,
+    name: plainTitle,
+    learningResourceType: 'pregunta de entrevista',
+    educationalLevel: levelLabel,
+    teaches: 'React',
+    isAccessibleForFree: true,
     headline: plainTitle,
     description,
     inLanguage: 'es-ES',
@@ -71,7 +64,7 @@ const jsonLd = [
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
-        url: ogImageUrl,
+        url: absoluteUrl('/icon-512.png'),
       },
     },
     mainEntityOfPage: {
@@ -94,42 +87,22 @@ const jsonLd = [
       {
         '@type': 'ListItem',
         position: 2,
+        name: 'Preguntas',
+        item: absoluteUrl('/questions'),
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
         name: plainTitle,
         item: pageUrl,
       },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: plainTitle,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faqAnswer,
-        },
-      },
-    ],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'LearningResource',
-    name: plainTitle,
-    description,
-    url: pageUrl,
-    learningResourceType: 'pregunta de entrevista',
-    inLanguage: 'es-ES',
-    educationalLevel: levelLabel,
-    teaches: 'React',
-    isAccessibleForFree: true,
-  },
 ]
 ---
 
 <BaseLayout
-  title={plainTitle}
+  title={articleTitles[post!] ?? plainTitle}
   description={description}
   canonical={canonical}
   type="article"
@@ -181,7 +154,7 @@ const jsonLd = [
         />
       </header>
 
-      <div class="article-prose" set:html={content} />
+      <div class="article-prose" set:html={enhanceCodeBlocks(content)} />
     </article>
 
     <section
@@ -195,14 +168,13 @@ const jsonLd = [
           Pon a prueba lo aprendido
         </h2>
       </div>
-      <Quiz client:visible={{ rootMargin: '400px' }} slug={post}>
-        <div
-          class="flex items-center justify-center gap-2 py-10 text-sm text-[var(--muted)]"
-          role="status"
-        >
-          Cargando preguntas…
-        </div>
-      </Quiz>
+      <Quiz slug={post!} />
+      <noscript>Activa JavaScript para practicar con el quiz.</noscript>
+      <script>
+        import { initQuiz } from '../lib/quiz'
+        const quiz = document.querySelector<HTMLElement>('[data-quiz]')
+        if (quiz) initQuiz(quiz)
+      </script>
     </section>
 
     {

@@ -22,8 +22,9 @@ export function stripMarkdown(text: string): string {
   )
 }
 
-function decodeEntities(value: string): string {
+export function decodeEntities(value: string): string {
   return value
+    .replace(/&nbsp;/g, ' ')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&apos;/g, "'")

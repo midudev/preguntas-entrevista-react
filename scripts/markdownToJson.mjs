@@ -45,91 +45,65 @@ const addCodeHighlight = async markdown => {
 }
 
 const readme = await fs.readFile('./README.md', 'utf-8')
-const start = readme.indexOf('### ')
 
-const cleaned = (await addCodeHighlight(readme))
-  .replaceAll('**[⬆ Volver a índice](#índice)**', '')
-  .replaceAll('](#', '](/')
-  .slice(start)
-
-fs.outputFile('./public/content/README.md', cleaned, { encoding: 'utf-8' })
-
-const tree = marked.lexer(cleaned)
-
-let previousId = null
-let previousTitle = ''
-let previousLevel = undefined
-const index = []
-let levelLiteral = 'principiante'
-let stack = []
-
-const counter = {
-  total: 0,
+// GitHub lowercases inline code in fragments (useState → usestate), while
+// article slugs use kebab case (use-state). Resolve against the actual titles.
+const markdown = readme.slice(readme.indexOf('### '))
+const slugs = new Map()
+const fragmentKey = text =>
+  slugify(text, { decamelize: false }).replaceAll('-', '')
+for (const [, title] of markdown.matchAll(/^#### (.+)$/gm)) {
+  slugs.set(fragmentKey(title), slugify(title))
 }
 
-const promises = tree
-  .map((item, i) => {
-    const { depth, type, text } = item
-
-    const isHeading = type === 'heading' && depth === 4
-    const isLevel = depth === 3
-    const isLast = i === tree.length - 1
-
-    if (isLevel) {
-      levelLiteral = text.toLowerCase()
-      return null
-    }
-
-    if (isHeading || isLast) {
-      let id
-      let level
-
-      if (isHeading) {
-        id = slugify(text)
-        level = MAP_LEVELS[levelLiteral]
-        index.push({ id, text, level })
-      }
-
-      counter.total++
-
-      // only for the first one
-      if (previousId === null) {
-        previousId = id
-        previousTitle = text
-        previousLevel = level
-      }
-
-      if (previousId !== id || isLast) {
-        const content = marked.parser(stack)
-
-        content
-          .replace('<h4 ', '<h1 ')
-          .replace('</h4', '</h1')
-          .replace('<hr>', '')
-
-        const promise = fs.outputJSON(`./public/content/${previousId}.json`, {
-          id: previousId,
-          level: previousLevel,
-          title: previousTitle,
-          content,
-        })
-
-        stack = []
-        previousId = id
-        previousTitle = text
-        previousLevel = level
-
-        return promise
-      }
-    }
-
-    stack.push(item)
-    return null
+const cleaned = (await addCodeHighlight(markdown))
+  .replaceAll('**[⬆ Volver a índice](#índice)**', '')
+  .replace(/\]\(#([^)]+)\)/g, (_, fragment) => {
+    const slug = slugs.get(fragmentKey(decodeURIComponent(fragment)))
+    if (!slug) throw new Error(`Unknown question link: #${fragment}`)
+    return `](/${slug})`
   })
-  .filter(Boolean)
 
-Promise.all(promises).then(() => {
-  fs.outputJSON('./public/content/counter.json', counter)
-  fs.outputJSON('./public/content/index.json', index)
-  console.log('All files generated')
-})
+const index = []
+const files = []
+let level
+let current
+let body = []
+
+function saveQuestion() {
+  if (!current) return
+  const { id, text, level } = current
+  files.push(
+    fs.outputJSON(`./public/content/${id}.json`, {
+      id,
+      level,
+      title: text,
+      content: marked.parser(body),
+    })
+  )
+  body = []
+}
+
+for (const token of marked.lexer(cleaned)) {
+  if (token.type === 'heading' && token.depth === 3) {
+    level = MAP_LEVELS[token.text.toLowerCase()]
+  } else if (token.type === 'heading' && token.depth === 4) {
+    saveQuestion()
+    const text = token.text
+    current = { id: slugify(text), text, level }
+    index.push(current)
+  } else if (current) {
+    // The question title is already the page h1.
+    if (token.type === 'heading') token.depth = Math.max(2, token.depth - 3)
+    body.push(token)
+  }
+}
+saveQuestion()
+
+await Promise.all([
+  ...files,
+  fs.outputFile('./public/content/README.md', cleaned),
+  fs.outputJSON('./public/content/counter.json', { total: index.length }),
+  fs.outputJSON('./public/content/index.json', index),
+])
+console.log(`Generated ${index.length} questions`)

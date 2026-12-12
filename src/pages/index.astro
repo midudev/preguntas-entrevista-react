@@ -7,14 +7,15 @@ import {
   SITE_URL,
   SITE_NAME,
   DEFAULT_DESCRIPTION,
-  OG_IMAGE_PATH,
   absoluteUrl,
 } from '../constants'
 import { readIndex } from '../lib/posts'
 
-const title = 'Preguntas de React con respuestas y ejemplos'
+const allQuestions = readIndex()
+const totalQuestions = allQuestions.length
+const title = `${totalQuestions} preguntas de entrevista de React con respuestas`
 const description =
-  'Guía de React en español con preguntas de entrevista, conceptos clave y respuestas claras para practicar y preparar tus procesos técnicos.'
+  `Prepara tu entrevista de React con ${totalQuestions} preguntas y respuestas en español, ejemplos de código y tests por nivel sobre componentes, hooks, rendimiento y errores.`
 
 const featured = [
   {
@@ -46,7 +47,7 @@ const featured = [
     level: LEVELS.EASY,
   },
   {
-    title: 'Es React una biblioteca o framework',
+    title: '¿Es React una biblioteca o un framework?',
     excerpt:
       'Existe una fina línea hoy en día entre qué es una biblioteca o un framework. Oficialmente, React se autodenomina como biblioteca.',
     slug: '/es-react-una-biblioteca-o-un-framework-por-que',
@@ -61,8 +62,6 @@ const featured = [
   },
 ]
 
-const allQuestions = readIndex()
-const totalQuestions = allQuestions.length
 const byLevel = {
   beginner: allQuestions.filter(q => q.level === LEVELS.EASY).length,
   intermediate: allQuestions.filter(q => q.level === LEVELS.MEDIUM).length,
@@ -84,7 +83,7 @@ const jsonLd = [
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
-        url: absoluteUrl(OG_IMAGE_PATH),
+        url: absoluteUrl('/icon-512.png'),
       },
     },
     potentialAction: {
@@ -101,7 +100,7 @@ const jsonLd = [
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl(OG_IMAGE_PATH),
+    logo: absoluteUrl('/icon-512.png'),
     sameAs: [
       'https://github.com/midudev/preguntas-entrevista-react',
       'https://twitter.com/midudev',
@@ -117,7 +116,7 @@ const jsonLd = [
       '@type': 'ListItem',
       position: i + 1,
       name: item.title,
-      url: new URL(item.slug.split('#')[0], SITE_URL).href,
+      url: absoluteUrl(item.slug),
     })),
   },
   {
@@ -136,7 +135,6 @@ const jsonLd = [
       '@type': 'Thing',
       name: 'React',
     },
-    numberOfItems: totalQuestions,
   },
 ]
 ---
@@ -162,7 +160,7 @@ const jsonLd = [
       <p class="home-intro-lead">
         Los temas que más se repiten en procesos de selección, explicados en
         español y con ejemplos. Practica con criterio, no con definiciones
-        memorizadas. Más de {totalQuestions} preguntas.
+        memorizadas. {totalQuestions} preguntas con respuestas.
       </p>
       <div class="home-intro-actions">
         <a href="#featured-heading" class="home-intro-btn home-intro-btn-primary">
@@ -212,7 +210,7 @@ const jsonLd = [
         href="/questions"
         class="mono-label transition-colors hover:text-[var(--fg)] hover:underline underline-offset-4"
       >
-        Ver todas →
+        Ver todas las preguntas →
       </a>
     </div>
     <ul class="m-0 list-none border-b border-[var(--hairline-soft)] p-0">
@@ -247,6 +245,6 @@ const jsonLd = [
       Explora todas las preguntas disponibles y marca lo que ya has repasado
       para llevar un progreso real.
     </p>
-    <ListOfQuestions showReadStatus />
+    <ListOfQuestions heading="h3" />
   </section>
 </BaseLayout>

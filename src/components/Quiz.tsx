@@ -1,4 +1,3 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   IconCheck,
   IconX,
@@ -6,225 +5,131 @@ import {
   IconArrowRight,
   IconRefresh,
   IconTrophy,
-  IconLoader2,
-  IconCircleDashed,
   IconChevronDown,
   IconFlame,
   IconMoodSad,
 } from '@tabler/icons-react'
 
+type Question = {
+  question: string
+  alternatives: { text: string; is_correct: boolean }[]
+}
+
+const quizzes = import.meta.glob<Question[]>('../../public/quiz/qa/*.json', {
+  import: 'default',
+  eager: true,
+})
+
+const navButton =
+  'inline-flex min-h-9 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-30 disabled:hover:bg-transparent'
+
+// Render the controls and icons once at build time. Only the small controller
+// in lib/quiz.ts runs in the browser, with no hydration or extra JSON request.
 export function Quiz({ slug }: { slug: string }) {
-  const [questions, setQuestions] = useState([])
-  const [status, setStatus] = useState(slug ? 'loading' : 'error')
-  const [current, setCurrent] = useState(0)
-  const [answers, setAnswers] = useState({})
-  const [score, setScore] = useState(0)
-  const [focusOption, setFocusOption] = useState(0)
-  const nextBtnRef = useRef(null)
-  const resultBtnRef = useRef(null)
-  const questionHeadingRef = useRef(null)
-
-  useEffect(() => {
-    if (!slug) {
-      setStatus('error')
-      return
-    }
-
-    let cancelled = false
-    setStatus('loading')
-
-    fetch(`/quiz/qa/${slug}.json`)
-      .then(r => {
-        if (!r.ok) throw new Error('NOT_FOUND')
-        return r.json()
-      })
-      .then(json => {
-        if (cancelled) return
-        if (!Array.isArray(json) || json.length === 0) {
-          setStatus('error')
-          return
-        }
-        const withPrepared = json.map(q => ({
-          ...q,
-          allAlternatives: q.alternatives,
-          alternatives: prepareAlternatives(q.alternatives),
-        }))
-        setQuestions(withPrepared)
-        setCurrent(0)
-        setAnswers({})
-        setScore(0)
-        setStatus('ready')
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error')
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [slug])
-
-  const total = questions.length
-  const question = questions[current]
-  const answered = answers[question?.id]
-  const isLast = current === total - 1
-
-  // After answering, move focus to the primary action (no auto-advance —
-  // better for keyboard / screen-reader control).
-  useEffect(() => {
-    if (!answered) return
-    const id = window.setTimeout(() => {
-      if (isLast) resultBtnRef.current?.focus()
-      else nextBtnRef.current?.focus()
-    }, 50)
-    return () => window.clearTimeout(id)
-  }, [answered, isLast, current])
-
-  // Announce question changes by focusing the heading when the index changes
-  // (not on first mount of each load to avoid fighting the page).
-  const prevCurrent = useRef(null)
-  useEffect(() => {
-    if (status !== 'ready') return
-    if (prevCurrent.current === null) {
-      prevCurrent.current = current
-      return
-    }
-    if (prevCurrent.current !== current) {
-      prevCurrent.current = current
-      setFocusOption(0)
-      questionHeadingRef.current?.focus({ preventScroll: false })
-    }
-  }, [current, status])
-
-  const handleSelect = useCallback(
-    alternative => {
-      if (answered) return
-      const isCorrect = alternative.is_correct
-      setAnswers(prev => ({ ...prev, [question.id]: alternative.id }))
-      if (isCorrect) setScore(s => s + 1)
-    },
-    [answered, question]
-  )
-
-  const handleNext = () => {
-    if (isLast) {
-      setStatus('finished')
-    } else {
-      setCurrent(c => c + 1)
-    }
+  const questions = quizzes[`../../public/quiz/qa/${slug}.json`]
+  if (!questions?.length) {
+    return <p>No se encontró un quiz para este contenido todavía.</p>
   }
 
-  const handlePrev = () => {
-    setCurrent(c => Math.max(0, c - 1))
-  }
+  const data = questions.map(({ question, alternatives }) => ({
+    question,
+    correct: alternatives.find(a => a.is_correct)!.text,
+    others: alternatives.filter(a => !a.is_correct).map(a => a.text),
+  }))
 
-  const handleRestart = () => {
-    setAnswers({})
-    setScore(0)
-    setCurrent(0)
-    setFocusOption(0)
-    setQuestions(qs =>
-      qs.map(q => ({
-        ...q,
-        alternatives: prepareAlternatives(q.allAlternatives || q.alternatives),
-      }))
-    )
-    setStatus('ready')
-  }
-
-  const handleRadioKeyDown = (e, index) => {
-    if (answered) return
-    const count = question?.alternatives?.length ?? 0
-    if (!count) return
-
-    let next = index
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault()
-      next = (index + 1) % count
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault()
-      next = (index - 1 + count) % count
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      next = 0
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      next = count - 1
-    } else if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault()
-      handleSelect(question.alternatives[index])
-      return
-    } else {
-      return
-    }
-    setFocusOption(next)
-    // Focus the button after state update
-    requestAnimationFrame(() => {
-      document.getElementById(`quiz-option-${question.id}-${next}`)?.focus()
-    })
-  }
-
-  function prepareAlternatives(full = []) {
-    if (!Array.isArray(full) || full.length === 0) return []
-    const correct = full.find(a => a.is_correct) || full[0]
-    const incorrect = full.filter(a => a !== correct)
-    const shuffledIncorrect = [...incorrect].sort(() => Math.random() - 0.5)
-    const needed = Math.max(0, 5 - 1)
-    const pickedIncorrect = shuffledIncorrect.slice(0, needed)
-    const subset = [correct, ...pickedIncorrect]
-    return subset.sort(() => Math.random() - 0.5)
-  }
-
-  if (status === 'loading') {
-    return (
+  return (
+    <div data-quiz={JSON.stringify(data)} hidden>
       <div
-        className='flex items-center justify-center gap-2 py-10 text-sm text-[var(--muted)]'
-        role='status'
-        aria-live='polite'
+        data-game
+        className='space-y-6'
+        role='group'
+        aria-labelledby='quiz-question'
       >
-        <IconLoader2 size={18} className='animate-spin' aria-hidden='true' />
-        Cargando preguntas…
-      </div>
-    )
-  }
+        <div className='flex items-center gap-3'>
+          <div
+            className='flex gap-1'
+            role='progressbar'
+            aria-label='Pregunta'
+            aria-valuemin={1}
+            aria-valuemax={data.length}
+          >
+            {data.map((_, i) => (
+              <span key={i} aria-hidden='true' />
+            ))}
+          </div>
+          <span
+            data-count
+            className='ml-auto font-mono text-xs tabular-nums text-[var(--muted)]'
+          />
+        </div>
 
-  if (status === 'error') {
-    return (
-      <div
-        className='flex flex-col items-center gap-2 py-10 text-sm text-[var(--muted)]'
-        role='status'
-      >
-        <IconCircleDashed
-          size={28}
-          className='text-[var(--faint)]'
-          aria-hidden='true'
+        <h3
+          id='quiz-question'
+          tabIndex={-1}
+          className='scroll-mt-32 text-xl font-semibold leading-snug text-[var(--fg)] outline-none md:text-2xl'
         />
-        No se encontró un quiz para este contenido todavía.
+        <div
+          role='radiogroup'
+          aria-labelledby='quiz-question'
+          className='space-y-2.5'
+        />
+        <template data-option=''>
+          <button
+            type='button'
+            role='radio'
+            aria-checked='false'
+            className='flex min-h-12 w-full items-center gap-3.5 rounded-md border px-4 py-3.5 text-left text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-default md:text-base'
+          >
+            <span
+              aria-hidden='true'
+              className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border text-xs font-bold'
+            />
+            <span className='flex-1 text-[var(--fg)]'>
+              <span className='sr-only' data-letter />
+              <span data-text />
+            </span>
+          </button>
+        </template>
+
+        <p
+          id='quiz-feedback'
+          className='rounded-md border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--fg)]'
+          role='status'
+        />
+        <div className='flex justify-end'>
+          <button
+            data-next
+            type='button'
+            className='home-intro-btn home-intro-btn-primary'
+          >
+            Siguiente <IconArrowRight size={16} aria-hidden='true' />
+          </button>
+          <button
+            data-finish
+            type='button'
+            className='home-intro-btn home-intro-btn-primary'
+          >
+            <IconTrophy size={16} aria-hidden='true' /> Ver resultado
+          </button>
+        </div>
+        <div className='flex items-center justify-between border-t border-[var(--hairline)] pt-4'>
+          <button data-prev type='button' className={navButton}>
+            <IconArrowLeft size={14} aria-hidden='true' /> Anterior
+          </button>
+          <button data-restart type='button' className={navButton}>
+            <IconRefresh size={14} aria-hidden='true' /> Reiniciar
+          </button>
+        </div>
       </div>
-    )
-  }
 
-  if (status === 'finished') {
-    const percent = Math.round((score / total) * 100)
-    const ResultIcon =
-      percent === 100 ? IconTrophy : percent >= 70 ? IconFlame : IconMoodSad
-    const resultColor =
-      percent === 100
-        ? 'text-amber-500'
-        : percent >= 70
-          ? 'text-orange-500'
-          : 'text-[var(--muted)]'
-    const resultTitle =
-      percent === 100
-        ? '¡Perfecto!'
-        : percent >= 70
-          ? '¡Buen trabajo!'
-          : 'Sigue practicando'
-
-    return (
-      <div className='space-y-8 animate-fade-in' role='region' aria-label='Resultado del quiz'>
+      <div
+        data-result
+        className='space-y-8 animate-fade-in'
+        role='region'
+        aria-label='Resultado del quiz'
+      >
         <div className='flex flex-col items-center gap-4 pt-4'>
-          <div className='relative' role='img' aria-label={`Puntuación: ${percent} por ciento`}>
+          <div className='relative'>
             <svg viewBox='0 0 120 120' className='h-36 w-36' aria-hidden='true'>
               <circle
                 cx='60'
@@ -240,44 +145,54 @@ export function Quiz({ slug }: { slug: string }) {
                 className='fill-none stroke-blue-500 dark:stroke-blue-400'
                 strokeWidth='8'
                 strokeLinecap='round'
-                strokeDasharray={2 * Math.PI * 52}
-                strokeDashoffset={2 * Math.PI * 52 * (1 - percent / 100)}
+                pathLength='100'
+                strokeDasharray='100'
                 transform='rotate(-90 60 60)'
-                style={{
-                  transition: 'stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1)',
-                }}
               />
             </svg>
-            <div className='absolute inset-0 flex flex-col items-center justify-center'>
-              <ResultIcon size={28} className={resultColor} aria-hidden='true' />
-              <span className='mt-1 text-2xl font-semibold text-[var(--fg)]'>
-                {percent}%
-              </span>
+            <div data-badge className='absolute inset-0 flex flex-col items-center justify-center'>
+              <IconTrophy
+                size={28}
+                className='text-amber-500'
+                aria-hidden='true'
+              />
+              <IconFlame
+                size={28}
+                className='text-orange-500'
+                aria-hidden='true'
+              />
+              <IconMoodSad
+                size={28}
+                className='text-[var(--muted)]'
+                aria-hidden='true'
+              />
+              <span
+                data-percent
+                className='mt-1 text-2xl font-semibold text-[var(--fg)]'
+              />
             </div>
           </div>
           <div className='text-center'>
-            <p className='text-lg font-semibold text-[var(--fg)]' role='status' aria-live='polite'>
-              {resultTitle}
-            </p>
-            <p className='mt-1 text-sm text-[var(--muted)]'>
-              {score} de {total} respuestas correctas
-            </p>
+            <h3
+              data-message
+              tabIndex={-1}
+              className='scroll-mt-80 text-lg font-semibold text-[var(--fg)]'
+              aria-describedby='quiz-score'
+            />
+            <p id='quiz-score' className='mt-1 text-sm text-[var(--muted)]' />
           </div>
         </div>
-
         <div className='flex justify-center'>
           <button
+            data-restart
             type='button'
-            onClick={handleRestart}
             className='home-intro-btn home-intro-btn-primary'
           >
-            <IconRefresh size={16} aria-hidden='true' />
-            Reintentar
+            <IconRefresh size={16} aria-hidden='true' /> Reintentar
           </button>
         </div>
-
-        <details className='group rounded-md border border-[var(--hairline)] overflow-hidden'>
-          <summary className='flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]'>
+        <details className='group overflow-hidden rounded-md border border-[var(--hairline)]'>
+          <summary className='flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--fg)]'>
             <IconChevronDown
               size={16}
               className='transition-transform group-open:rotate-180'
@@ -285,256 +200,27 @@ export function Quiz({ slug }: { slug: string }) {
             />
             Ver resumen de respuestas
           </summary>
-          <ul className='divide-y divide-[var(--hairline-soft)] border-t border-[var(--hairline)]'>
-            {questions.map((q, i) => {
-              const userAlt = q.alternatives.find(a => a.id === answers[q.id])
-              const correctAlt = q.alternatives.find(a => a.is_correct)
-              const isCorrect = userAlt?.is_correct
-              return (
-                <li key={q.id} className='px-4 py-3 text-sm'>
-                  <p className='font-medium text-[var(--fg)]'>
-                    <span className='mr-1.5 font-mono text-xs text-[var(--faint)]'>
-                      {i + 1}.
-                    </span>
-                    {q.question}
-                  </p>
-                  <div className='mt-1.5 flex items-start gap-1.5'>
-                    {isCorrect ? (
-                      <IconCheck
-                        size={14}
-                        className='mt-0.5 shrink-0 text-emerald-500'
-                        aria-hidden='true'
-                      />
-                    ) : (
-                      <IconX
-                        size={14}
-                        className='mt-0.5 shrink-0 text-red-500'
-                        aria-hidden='true'
-                      />
-                    )}
-                    <span
-                      className={
-                        isCorrect
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-red-600 dark:text-red-400'
-                      }
-                    >
-                      <span className='sr-only'>
-                        {isCorrect ? 'Correcta: ' : 'Tu respuesta: '}
-                      </span>
-                      {userAlt?.text || '—'}
-                    </span>
-                  </div>
-                  {!isCorrect && (
-                    <div className='mt-1 ml-5 flex items-start gap-1.5 text-emerald-600 dark:text-emerald-400'>
-                      <IconCheck
-                        size={14}
-                        className='mt-0.5 shrink-0'
-                        aria-hidden='true'
-                      />
-                      <span>
-                        <span className='sr-only'>Respuesta correcta: </span>
-                        {correctAlt?.text}
-                      </span>
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          <ul className='divide-y divide-[var(--hairline-soft)] border-t border-[var(--hairline)]' />
         </details>
-      </div>
-    )
-  }
-
-  if (status !== 'ready' || !question) return null
-
-  const LETTERS = ['A', 'B', 'C', 'D', 'E']
-  const questionHeadingId = `quiz-question-${question.id}`
-  const feedbackId = `quiz-feedback-${question.id}`
-  const selectedAlt = question.alternatives.find(a => a.id === answered)
-  const feedbackText = answered
-    ? selectedAlt?.is_correct
-      ? 'Respuesta correcta'
-      : `Respuesta incorrecta. La correcta es: ${
-          question.alternatives.find(a => a.is_correct)?.text || ''
-        }`
-    : ''
-
-  return (
-    <div
-      className='space-y-6 animate-fade-in'
-      role='group'
-      aria-labelledby={questionHeadingId}
-    >
-      <div className='flex items-center gap-3'>
-        <div
-          className='flex gap-1'
-          role='progressbar'
-          aria-valuemin={1}
-          aria-valuemax={total}
-          aria-valuenow={current + 1}
-          aria-label={`Pregunta ${current + 1} de ${total}`}
-        >
-          {questions.map((_, i) => (
-            <div
-              key={i}
-              aria-hidden='true'
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i < Object.keys(answers).length
-                  ? 'w-6 bg-blue-500 dark:bg-blue-400'
-                  : i === current
-                    ? 'w-6 bg-blue-300 dark:bg-blue-600'
-                    : 'w-1.5 bg-[var(--hairline-strong)]'
-              }`}
-            />
-          ))}
-        </div>
-        <span className='ml-auto font-mono text-xs tabular-nums text-[var(--muted)]'>
-          <span className='sr-only'>Pregunta </span>
-          {current + 1}
-          <span aria-hidden='true'> / </span>
-          <span className='sr-only'> de </span>
-          {total}
-        </span>
-      </div>
-
-      <h3
-        id={questionHeadingId}
-        ref={questionHeadingRef}
-        tabIndex={-1}
-        className='text-xl font-semibold leading-snug text-[var(--fg)] outline-none md:text-2xl'
-      >
-        {question.question}
-      </h3>
-
-      <div
-        role='radiogroup'
-        aria-labelledby={questionHeadingId}
-        className='space-y-2.5'
-      >
-        {question.alternatives.map((alt, idx) => {
-          const selected = answered === alt.id
-          const correctness = answered && alt.is_correct
-          const isWrongSelection = answered && selected && !alt.is_correct
-          const letter = LETTERS[idx] || String.fromCharCode(65 + idx)
-          const isFocused = focusOption === idx
-
-          let optionStyle =
-            'border-[var(--hairline)] bg-transparent hover:border-[var(--hairline-strong)] hover:bg-[var(--surface)]'
-          let letterStyle =
-            'bg-[var(--surface)] text-[var(--muted)] border-[var(--hairline)]'
-          let icon = null
-
-          if (correctness) {
-            optionStyle =
-              'border-emerald-400 bg-emerald-50 ring-1 ring-emerald-400/50 dark:border-emerald-500/70 dark:bg-emerald-500/10 dark:ring-emerald-500/30'
-            letterStyle =
-              'bg-emerald-500 text-white border-emerald-500 dark:bg-emerald-500 dark:border-emerald-500'
-            icon = <IconCheck size={14} strokeWidth={3} aria-hidden='true' />
-          } else if (isWrongSelection) {
-            optionStyle =
-              'border-red-400 bg-red-50 ring-1 ring-red-400/50 dark:border-red-500/70 dark:bg-red-500/10 dark:ring-red-500/30'
-            letterStyle =
-              'bg-red-500 text-white border-red-500 dark:bg-red-500 dark:border-red-500'
-            icon = <IconX size={14} strokeWidth={3} aria-hidden='true' />
-          } else if (selected) {
-            optionStyle =
-              'border-blue-400 bg-blue-50 ring-1 ring-blue-400/50 dark:border-blue-500/70 dark:bg-blue-500/10 dark:ring-blue-500/30'
-            letterStyle =
-              'bg-blue-500 text-white border-blue-500 dark:bg-blue-500 dark:border-blue-500'
-          }
-
-          return (
-            <div key={alt.id}>
-              <button
-                type='button'
-                id={`quiz-option-${question.id}-${idx}`}
-                role='radio'
-                aria-checked={!!selected}
-                aria-describedby={answered ? feedbackId : undefined}
-                tabIndex={answered ? -1 : isFocused ? 0 : -1}
-                onClick={() => {
-                  setFocusOption(idx)
-                  handleSelect(alt)
-                }}
-                onKeyDown={e => handleRadioKeyDown(e, idx)}
-                onFocus={() => setFocusOption(idx)}
-                disabled={!!answered}
-                className={`group flex min-h-12 w-full items-center gap-3.5 rounded-md border px-4 py-3.5 text-left text-sm transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-default md:text-base ${optionStyle}`}
-              >
-                <span
-                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border text-xs font-bold transition-all ${letterStyle}`}
-                  aria-hidden='true'
-                >
-                  {icon || letter}
-                </span>
-                <span className='flex-1 text-[var(--fg)]'>
-                  <span className='sr-only'>Opción {letter}: </span>
-                  {alt.text}
-                </span>
-              </button>
+        <template data-summary=''>
+          <li className='px-4 py-3 text-sm'>
+            <p className='font-medium text-[var(--fg)]' />
+            <div className='mt-1.5 flex items-start gap-1.5 text-red-700 dark:text-red-400'>
+              <IconX size={14} className='mt-0.5 shrink-0' aria-hidden='true' />
+              <span className='sr-only'>Tu respuesta: </span>
+              <span data-wrong />
             </div>
-          )
-        })}
-      </div>
-
-      {answered && (
-        <p
-          id={feedbackId}
-          className='rounded-md border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--fg)]'
-          role='status'
-          aria-live='polite'
-        >
-          {feedbackText}
-        </p>
-      )}
-
-      {answered && !isLast && (
-        <div className='flex justify-end'>
-          <button
-            ref={nextBtnRef}
-            type='button'
-            onClick={handleNext}
-            className='home-intro-btn home-intro-btn-primary'
-          >
-            Siguiente
-            <IconArrowRight size={16} aria-hidden='true' />
-          </button>
-        </div>
-      )}
-      {answered && isLast && (
-        <div className='flex justify-end'>
-          <button
-            ref={resultBtnRef}
-            type='button'
-            onClick={() => setStatus('finished')}
-            className='home-intro-btn home-intro-btn-primary'
-          >
-            <IconTrophy size={16} aria-hidden='true' />
-            Ver resultado
-          </button>
-        </div>
-      )}
-
-      <div className='flex items-center justify-between border-t border-[var(--hairline)] pt-4'>
-        <button
-          type='button'
-          onClick={handlePrev}
-          disabled={current === 0}
-          className='inline-flex min-h-9 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-30 disabled:hover:bg-transparent'
-        >
-          <IconArrowLeft size={14} aria-hidden='true' />
-          Anterior
-        </button>
-        <button
-          type='button'
-          onClick={handleRestart}
-          className='inline-flex min-h-9 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)]'
-        >
-          <IconRefresh size={14} aria-hidden='true' />
-          Reiniciar
-        </button>
+            <div className='mt-1 flex items-start gap-1.5 text-emerald-700 dark:text-emerald-400'>
+              <IconCheck
+                size={14}
+                className='mt-0.5 shrink-0'
+                aria-hidden='true'
+              />
+              <span className='sr-only'>Respuesta correcta: </span>
+              <span data-correct />
+            </div>
+          </li>
+        </template>
       </div>
     </div>
   )

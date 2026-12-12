@@ -8,18 +8,9 @@ import BookCover from './BookCover.astro'
     target="_blank"
     rel="noopener noreferrer"
     class="buy-book-link"
-    aria-label="Comprar el libro de preguntas típicas de React en Leanpub (se abre en una pestaña nueva)"
+    aria-label="Comprar libro de preguntas típicas de React en Leanpub (se abre en una pestaña nueva)"
   >
     <BookCover width={120} height={156} rotate={22} rotateHover={6}>
-      {/*
-        El libro está en `position: fixed`, así que siempre entra en el viewport
-        inicial: `loading="lazy"` retrasaba la petición hasta calcular el layout
-        sin ahorrar nada. `eager` + prioridad baja lo pide pronto pero sin
-        competir con el LCP.
-
-        El preload de AVIF vive en BaseLayout; lleva el mismo `type`, así que
-        los navegadores sin AVIF lo ignoran y caen al webp sin doble descarga.
-      */}
       <picture>
         <source srcset="/book.avif" type="image/avif" />
         <img
@@ -27,7 +18,7 @@ import BookCover from './BookCover.astro'
           src="/book.webp"
           width="120"
           height="156"
-          loading="eager"
+          loading="lazy"
           fetchpriority="low"
           decoding="async"
         />
@@ -77,6 +68,20 @@ import BookCover from './BookCover.astro'
 
   .buy-book-link:hover .buy-book-cta {
     color: var(--fg);
+  }
+
+  /* On small screens the fixed cover obscures the article and quiz. */
+  @media (max-width: 63.99rem) {
+    .buy-book {
+      position: static;
+      margin: 2rem auto;
+      order: 1;
+    }
+
+    .buy-book-link {
+      flex-direction: row;
+      gap: 1.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

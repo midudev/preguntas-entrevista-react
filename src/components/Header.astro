@@ -46,7 +46,7 @@ const total = counter.total
               class="font-mono tabular-nums text-[0.78rem] text-[var(--fg)]"
               aria-live="polite"
             >
-              <span class="inline-block min-w-[3ch] text-right" data-read-count></span><span aria-hidden="true">/</span>{total}
+              <span class="inline-block min-w-[3ch] text-right" data-read-count>0</span><span aria-hidden="true">/</span>{total}
             </span>
           </span>
           <span class="sr-only">preguntas leídas de {total}</span>
@@ -89,7 +89,7 @@ const total = counter.total
             class="search-input"
             type="search"
             name="q"
-            placeholder="Busca una pregunta sobre React…"
+            placeholder="Busca una pregunta…"
             autocomplete="off"
             enterkeyhint="search"
             spellcheck="false"
@@ -134,7 +134,7 @@ const total = counter.total
         <div class="flex items-center justify-between gap-3 md:contents">
           <a
             href="/"
-            class="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-md outline-offset-4"
+            class="group flex min-w-0 items-center gap-1 sm:shrink-0 sm:gap-2.5 rounded-md outline-offset-4"
           >
             <span class="inline-flex h-7 w-7 items-center justify-center text-[var(--muted)] transition-colors group-hover:text-[var(--fg)]" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -145,10 +145,10 @@ const total = counter.total
             </span>
             <span class="min-w-0">
               <span class="mono-label block text-[10px]">
-                Volver al inicio
+                <span class="hidden sm:inline">Volver al </span>Inicio
               </span>
               <span class="font-display block truncate text-sm font-semibold leading-tight text-[var(--fg)] md:text-base">
-                Preguntas de React
+                <span class="hidden sm:inline">Preguntas de </span>React<span class="hidden min-[380px]:inline sm:hidden">.js Wiki</span>
               </span>
             </span>
           </a>
@@ -190,7 +190,7 @@ const total = counter.total
                   class="font-mono tabular-nums text-[0.78rem] text-[var(--fg)]"
                   aria-live="polite"
                 >
-                  <span class="inline-block min-w-[3ch] text-right" data-read-count></span><span aria-hidden="true">/</span
+                  <span class="inline-block min-w-[3ch] text-right" data-read-count>0</span><span aria-hidden="true">/</span
                   >{total}
                 </span>
               </span>
@@ -266,13 +266,14 @@ const total = counter.total
 }
 
 <script>
+  import { getRead, onReadChange } from '../lib/read'
   import type Fuse from 'fuse.js'
   import debounce from 'just-debounce-it'
 
   type IndexItem = { id: string; text: string; level?: number }
   type Range = [number, number]
 
-  let fuse: Fuse<IndexItem> | null = null
+  let fuse: Promise<Fuse<IndexItem>> | undefined
   let activeIndex = -1
   let currentResults: Fuse.FuseResult<IndexItem>[] = []
   let panelMode: 'closed' | 'results' | 'empty' = 'closed'
@@ -286,35 +287,26 @@ const total = counter.total
     })
   }
 
-  async function ensureFuse() {
-    if (fuse) return fuse
+  async function loadFuse() {
     // Load Fuse and the search index in parallel, only when the user searches
-    const [{ default: FuseCtor }, res] = await Promise.all([
+    const [{ default: FuseCtor }, index] = await Promise.all([
       import('fuse.js'),
-      fetch('/content/index.json'),
+      fetch('/content/index.json').then(response => {
+        if (!response.ok) throw new Error('Search index unavailable')
+        return response.json() as Promise<IndexItem[]>
+      }),
     ])
-    const index: IndexItem[] = await res.json()
-    fuse = new FuseCtor(index, {
+    return new FuseCtor(index, {
       keys: ['text'],
-      includeScore: true,
       includeMatches: true,
       minMatchCharLength: 2,
       threshold: 0.35,
     })
-    return fuse
-  }
-
-  function getReadCount() {
-    try {
-      return JSON.parse(localStorage.getItem('read') || '[]').length
-    } catch {
-      return 0
-    }
   }
 
   function paintCounter() {
     document.querySelectorAll('[data-read-count]').forEach(el => {
-      el.textContent = String(getReadCount())
+      el.textContent = String(getRead().size)
     })
   }
 
@@ -413,33 +405,34 @@ const total = counter.total
       .replace(/(^|[\s(])_([^_]+)_([\s).,;:?!]|$)/g, '$1<em>$2</em>$3')
   }
 
-  function getEls() {
-    return {
-      form: document.querySelector<HTMLElement>('[data-search-form]'),
-      input: document.querySelector<HTMLInputElement>('[data-search-input]'),
-      list: document.querySelector<HTMLElement>('[data-search-results]'),
-      panel: document.querySelector<HTMLElement>('[data-search-panel]'),
-      footer: document.querySelector<HTMLElement>('[data-search-footer]'),
-      count: document.querySelector<HTMLElement>('[data-search-count]'),
-      clear: document.querySelector<HTMLButtonElement>('[data-search-clear]'),
-    }
+  const elements = {
+    form: document.querySelector<HTMLElement>('[data-search-form]'),
+    input: document.querySelector<HTMLInputElement>('[data-search-input]'),
+    list: document.querySelector<HTMLElement>('[data-search-results]'),
+    footer: document.querySelector<HTMLElement>('[data-search-footer]'),
+    count: document.querySelector<HTMLElement>('[data-search-count]'),
+    clear: document.querySelector<HTMLButtonElement>('[data-search-clear]'),
   }
 
   function setClearVisible(visible: boolean) {
-    const { clear } = getEls()
+    const { clear } = elements
     if (!clear) return
     clear.dataset.visible = visible ? 'true' : 'false'
     clear.tabIndex = visible ? 0 : -1
   }
 
   function setOpen(open: boolean) {
-    const { form, input } = getEls()
+    const { form, input } = elements
     form?.setAttribute('data-open', open ? 'true' : 'false')
     input?.setAttribute('aria-expanded', open ? 'true' : 'false')
   }
 
+  let searchVersion = 0
+
   function closePanel() {
-    const { list, footer, input } = getEls()
+    searchVersion++
+    runSearch.cancel()
+    const { list, footer, input } = elements
     if (!list) return
     currentResults = []
     activeIndex = -1
@@ -451,7 +444,7 @@ const total = counter.total
   }
 
   function renderEmpty(query: string) {
-    const { list, footer, count, input } = getEls()
+    const { list, footer, count, input } = elements
     if (!list || !input) return
 
     currentResults = []
@@ -475,7 +468,7 @@ const total = counter.total
   }
 
   function renderResults(results: Fuse.FuseResult<IndexItem>[], query: string) {
-    const { list, footer, count, input } = getEls()
+    const { list, footer, count, input } = elements
     if (!list || !input) return
 
     if (results.length === 0) {
@@ -537,7 +530,7 @@ const total = counter.total
   }
 
   function setActive(index: number) {
-    const { list, input } = getEls()
+    const { list, input } = elements
     if (!list || panelMode !== 'results') return
     const options = list.querySelectorAll<HTMLElement>('[role="option"]')
     options.forEach((opt, i) => {
@@ -557,18 +550,26 @@ const total = counter.total
   }
 
   const runSearch = debounce(async (value: string) => {
+    const version = ++searchVersion
     const query = value.trim()
     setClearVisible(value.length > 0)
     if (query.length < 2) {
       closePanel()
       return
     }
-    const f = await ensureFuse()
-    renderResults(f.search(query).slice(0, 6), query)
-  }, 160)
+    try {
+      const f = await (fuse ??= loadFuse())
+      if (version === searchVersion && elements.input?.value === value) {
+        renderResults(f.search(query, { limit: 6 }), query)
+      }
+    } catch {
+      fuse = undefined
+      announce('No se pudo cargar el buscador. Vuelve a intentarlo.')
+    }
+  }, 80)
 
   function initSearch() {
-    const { form, input, list, clear } = getEls()
+    const { form, input, list, clear } = elements
     if (!form || !input || !list) return
     if (form.dataset.bound === '1') return
     form.dataset.bound = '1'
@@ -583,7 +584,12 @@ const total = counter.total
 
     // Home: focus the search field without blocking the skip link.
     // Only steal focus if nothing interactive is focused yet.
-    if (input.hasAttribute('data-autofocus') && !q) {
+    if (
+      input.hasAttribute('data-autofocus') &&
+      !q &&
+      !location.hash &&
+      matchMedia('(pointer: fine)').matches
+    ) {
       requestAnimationFrame(() => {
         const active = document.activeElement
         const free =
@@ -654,10 +660,12 @@ const total = counter.total
       }
     })
 
-    list.addEventListener('mousemove', e => {
+    list.addEventListener('mouseover', e => {
       if (panelMode !== 'results') return
       const li = (e.target as HTMLElement).closest<HTMLElement>('[data-index]')
-      if (li?.dataset.index != null) setActive(Number(li.dataset.index))
+      if (li && Number(li.dataset.index) !== activeIndex) {
+        setActive(Number(li.dataset.index))
+      }
     })
 
     document.addEventListener('click', e => {
@@ -686,18 +694,12 @@ const total = counter.total
     // `/` is a legit character while typing; ⌘K should always reach the search
     if (isSlash && isTypingTarget(document.activeElement)) return
 
-    const { input } = getEls()
+    const { input } = elements
     if (!input) return
 
     e.preventDefault()
     input.focus({ preventScroll: true })
     input.select()
-  }
-
-  function onStorage(e: Event) {
-    const detail = (e as CustomEvent).detail ?? e
-    const key = (detail as any).key
-    if (key === 'read' || (e as StorageEvent).key === 'read') paintCounter()
   }
 
   function paintShortcutBadge() {
@@ -722,15 +724,12 @@ const total = counter.total
       return
     }
 
-    const update = () => {
+    topbarObserver = new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty(
         '--topbar-h',
-        `${Math.round(topbar.getBoundingClientRect().height)}px`
+        `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`
       )
-    }
-
-    update()
-    topbarObserver = new ResizeObserver(update)
+    })
     topbarObserver.observe(topbar)
   }
 
@@ -738,13 +737,6 @@ const total = counter.total
   paintShortcutBadge()
   trackTopbarHeight()
   initSearch()
-  window.addEventListener('storage', onStorage)
-  window.addEventListener('local-storage', onStorage)
+  onReadChange(paintCounter)
   document.addEventListener('keydown', onShortcut)
-  document.addEventListener('astro:page-load', () => {
-    paintCounter()
-    paintShortcutBadge()
-    trackTopbarHeight()
-    initSearch()
-  })
 </script>

@@ -1,6 +1,5 @@
 ---
 import {
-  SITE_URL,
   SITE_NAME,
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
@@ -17,7 +16,6 @@ interface Props {
   canonical?: string
   type?: 'website' | 'article'
   noindex?: boolean
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
 const {
@@ -26,7 +24,6 @@ const {
   canonical = '/',
   type = 'website',
   noindex = false,
-  jsonLd,
 } = Astro.props
 
 const pageTitle = title
@@ -39,27 +36,14 @@ const canonicalUrl = absoluteUrl(canonical)
 const ogImage = absoluteUrl(OG_IMAGE_PATH)
 const ogImageAlt =
   'React.js Wiki — Preguntas y respuestas de entrevista de React en español'
-const jsonLdItems = jsonLd
-  ? Array.isArray(jsonLd)
-    ? jsonLd
-    : [jsonLd]
-  : []
-
-const metaDescription =
-  description.length > 160
-    ? `${description.slice(0, 157).trimEnd()}…`
-    : description
 ---
 
 <title>{pageTitle}</title>
-<meta name="description" content={metaDescription} />
+<meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
 <meta name="application-name" content={SITE_NAME} />
 <meta name="author" content="midudev" />
-<meta
-  name="keywords"
-  content="React, preguntas de React, entrevista React, aprender React, React en español, hooks, useEffect, useState, Next.js"
-/>
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 {
   noindex ? (
     <meta name="robots" content="noindex, nofollow" />
@@ -70,16 +54,13 @@ const metaDescription =
     />
   )
 }
-<link rel="alternate" hreflang="es" href={canonicalUrl} />
-<link rel="alternate" hreflang="es-ES" href={canonicalUrl} />
-<link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 
 <meta property="og:type" content={type} />
 <meta property="og:locale" content="es_ES" />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:title" content={pageTitle} />
-<meta property="og:description" content={metaDescription} />
+<meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:secure_url" content={ogImage} />
 <meta property="og:image:type" content={OG_IMAGE_TYPE} />
@@ -93,7 +74,7 @@ const metaDescription =
 <meta name="twitter:site" content="@midudev" />
 <meta name="twitter:creator" content="@midudev" />
 <meta name="twitter:title" content={pageTitle} />
-<meta name="twitter:description" content={metaDescription} />
+<meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 <meta name="twitter:image:alt" content={ogImageAlt} />
 
@@ -107,9 +88,3 @@ const metaDescription =
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-
-{
-  jsonLdItems.map(item => (
-    <script type="application/ld+json" set:html={JSON.stringify(item)} />
-  ))
-}

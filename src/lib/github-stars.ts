@@ -4,7 +4,6 @@ const SHIELDS_API =
   'https://img.shields.io/github/stars/midudev/preguntas-entrevista-react.json'
 
 /** In-memory cache so a full static build only hits the network once. */
-let cached: number | null = null
 let inflight: Promise<number | null> | null = null
 
 function parseShieldsMessage(message: string): number | null {
@@ -25,7 +24,10 @@ async function fetchFromGithubApi(): Promise<number | null> {
     const token = import.meta.env.GITHUB_TOKEN || import.meta.env.GH_TOKEN
     if (token) headers.Authorization = `Bearer ${token}`
 
-    const res = await fetch(REPO_API, { headers })
+    const res = await fetch(REPO_API, {
+      headers,
+      signal: AbortSignal.timeout(2500),
+    })
     if (!res.ok) return null
 
     const data = (await res.json()) as { stargazers_count?: number }
@@ -41,6 +43,7 @@ async function fetchFromShields(): Promise<number | null> {
   try {
     const res = await fetch(SHIELDS_API, {
       headers: { 'User-Agent': 'reactjs.wiki' },
+      signal: AbortSignal.timeout(2500),
     })
     if (!res.ok) return null
     const data = (await res.json()) as { message?: string }
@@ -51,27 +54,11 @@ async function fetchFromShields(): Promise<number | null> {
   }
 }
 
-/**
- * Fetch stargazers_count once per process. Returns null if every source
- * fails so the UI can fall back gracefully (client script may still recover).
- */
-export async function getGithubStars(): Promise<number | null> {
-  if (cached != null) return cached
-  if (inflight) return inflight
-
-  inflight = (async () => {
-    try {
-      const count =
-        (await fetchFromGithubApi()) ?? (await fetchFromShields())
-      if (count == null) return null
-      cached = count
-      return count
-    } finally {
-      inflight = null
-    }
-  })()
-
-  return inflight
+// Share even a failed lookup so an outage cannot stall every build batch.
+export function getGithubStars() {
+  return (inflight ??= fetchFromGithubApi().then(
+    count => count ?? fetchFromShields()
+  ))
 }
 
 export function formatStarCount(number: number): string {

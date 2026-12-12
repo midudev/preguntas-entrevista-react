@@ -49,46 +49,20 @@ const { title, autoMark = true } = Astro.props
 </style>
 
 <script>
-  function getRead(): string[] {
+  import { getRead, onReadChange } from '../lib/read'
+
+  function saveRead(read: Set<string>) {
     try {
-      const raw = localStorage.getItem('read')
-      if (!raw) return []
-      const parsed = JSON.parse(raw)
-      return Array.isArray(parsed) ? parsed.filter(x => typeof x === 'string') : []
+      localStorage.setItem('read', JSON.stringify([...read]))
+      window.dispatchEvent(new Event('read-change'))
     } catch {
-      return []
+      // Keep the article usable even without persistent storage.
     }
-  }
-
-  function setRead(list: string[]) {
-    const newValue = JSON.stringify(list)
-    localStorage.setItem('read', newValue)
-    window.dispatchEvent(
-      new CustomEvent('local-storage', { detail: { key: 'read', newValue } })
-    )
-  }
-
-  function markAsRead(title: string) {
-    if (!title) return false
-    const list = getRead()
-    if (list.includes(title)) return false
-    list.push(title)
-    setRead(list)
-    return true
-  }
-
-  function toggleRead(title: string) {
-    if (!title) return
-    const list = getRead()
-    const idx = list.indexOf(title)
-    if (idx >= 0) list.splice(idx, 1)
-    else list.push(title)
-    setRead(list)
   }
 
   function paintButton(btn: HTMLElement) {
     const title = btn.dataset.title || ''
-    const isRead = getRead().includes(title)
+    const isRead = getRead().has(title)
     const label = btn.querySelector('[data-read-label]')
 
     if (label) label.textContent = isRead ? 'Leído' : 'Marcar leído'
@@ -97,7 +71,7 @@ const { title, autoMark = true } = Astro.props
     btn.dataset.readReady = 'true'
     btn.setAttribute(
       'aria-label',
-      isRead ? 'Marcar como no leído' : 'Marcar como leído'
+      isRead ? 'Leído, marcar como no leído' : 'Marcar leído'
     )
 
     btn.classList.toggle('border-blue-500/40', isRead)
@@ -107,38 +81,20 @@ const { title, autoMark = true } = Astro.props
     btn.classList.toggle('dark:text-blue-300', isRead)
   }
 
-  function initReadButtons() {
-    document.querySelectorAll<HTMLElement>('[data-read-button]').forEach(btn => {
-      const title = btn.dataset.title || ''
-      const shouldAuto = btn.dataset.autoMark === 'true'
+  const button = document.querySelector<HTMLElement>('[data-read-button]')
+  if (button) {
+    const title = button.dataset.title!
+    const read = getRead()
+    if (button.dataset.autoMark === 'true' && !read.has(title)) {
+      saveRead(read.add(title))
+    }
 
-      // Mark as read when landing on the article (once per visit setup)
-      if (shouldAuto && title && btn.dataset.autoMarked !== '1') {
-        btn.dataset.autoMarked = '1'
-        markAsRead(title)
-      }
-
-      paintButton(btn)
-
-      if (btn.dataset.bound === '1') return
-      btn.dataset.bound = '1'
-      btn.addEventListener('click', () => {
-        toggleRead(btn.dataset.title || '')
-        paintButton(btn)
-      })
+    paintButton(button)
+    onReadChange(() => paintButton(button))
+    button.addEventListener('click', () => {
+      const current = getRead()
+      if (!current.delete(title)) current.add(title)
+      saveRead(current)
     })
   }
-
-  function onStorage(e: Event) {
-    const detail = (e as CustomEvent).detail ?? e
-    const key = (detail as any).key
-    if (key === 'read' || (e as StorageEvent).key === 'read') {
-      document.querySelectorAll<HTMLElement>('[data-read-button]').forEach(paintButton)
-    }
-  }
-
-  initReadButtons()
-  window.addEventListener('storage', onStorage)
-  window.addEventListener('local-storage', onStorage)
-  document.addEventListener('astro:page-load', initReadButtons)
 </script>

@@ -14,7 +14,7 @@ interface Props {
   canonical?: string
   type?: 'website' | 'article'
   noindex?: boolean
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+  jsonLd?: Record<string, unknown>[]
 }
 
 const {
@@ -23,7 +23,7 @@ const {
   canonical = '/',
   type = 'website',
   noindex = false,
-  jsonLd,
+  jsonLd = [],
 } = Astro.props
 ---
 
@@ -37,16 +37,16 @@ const {
     */}
     <script is:inline>
       ;(function () {
-        var root = document.documentElement
-        var stored = null
+        const root = document.documentElement
+        let stored = null
         try {
           stored = localStorage.getItem('theme')
         } catch (e) {}
-        var prefersDark = false
+        let prefersDark = false
         try {
           prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         } catch (e) {}
-        var dark = stored === 'dark' || (stored !== 'light' && prefersDark)
+        const dark = stored === 'dark' || (stored !== 'light' && prefersDark)
         root.classList.toggle('dark', dark)
         root.dataset.theme = dark ? 'dark' : 'light'
         root.style.colorScheme = dark ? 'dark' : 'light'
@@ -71,21 +71,7 @@ const {
         background-color: var(--page-bg, #ffffff);
         color: var(--page-fg, #171717);
       }
-      /* Hide unthemed paint if the script is delayed; removed once data-theme is set */
-      html:not([data-theme]) {
-        visibility: hidden;
-      }
-      html[data-theme] {
-        visibility: visible;
-      }
     </style>
-    <noscript>
-      <style>
-        html {
-          visibility: visible !important;
-        }
-      </style>
-    </noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="preload"
@@ -101,16 +87,11 @@ const {
       type="font/woff2"
       crossorigin
     />
-    {/*
-      El libro flotante (BuyBook) está en `position: fixed` y se renderiza en
-      todas las páginas, así que siempre se descarga. Adelantamos la petición al
-      parseo del <head> en vez de esperar al <body>.
-      `type` hace que los navegadores sin AVIF salten este preload y usen el
-      webp del <picture>; `fetchpriority=low` evita competir con el LCP.
-    */}
+    {/* The cover is fixed only on desktop. Mobile loads it near the footer. */}
     <link
       rel="preload"
       as="image"
+      media="(min-width: 64rem)"
       href="/book.avif"
       type="image/avif"
       fetchpriority="low"
@@ -125,7 +106,6 @@ const {
       canonical={canonical}
       type={type}
       noindex={noindex}
-      jsonLd={jsonLd}
     />
     <slot name="head" />
   </head>
@@ -152,5 +132,14 @@ const {
       aria-atomic="true"
     >
     </div>
+    {/* Keep full collection metadata out of the critical rendering path. */}
+    {
+      jsonLd.map(item => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(item).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
   </body>
 </html>

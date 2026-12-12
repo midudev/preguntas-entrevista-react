@@ -4,3 +4,14 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+
+# Exact releases in the lockfile published on 2026-12-11.
+minimumReleaseAgeExclude:
+  - astro@7.5.1
+  - '@astrojs/sitemap@3.7.8'
+  - '@astrojs/vite-plugin-astro@0.1.6'
+  - '@babel/parser@7.29.19'
+
+overrides:
+  'css-what@7': 8.1.0
+  'katex@0.16': 0.19.1

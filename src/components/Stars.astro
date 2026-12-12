@@ -3,11 +3,9 @@ import { getGithubStars, formatStarCount } from '../lib/github-stars'
 
 const stars = await getGithubStars()
 const hasStars = stars != null && stars > 0
-const label = hasStars ? formatStarCount(stars) : '…'
+const label = hasStars ? formatStarCount(stars) : 'GitHub'
 const fullLabel = hasStars
-  ? stars === 1
-    ? '1 estrella en GitHub (abre en nueva pestaña)'
-    : `${stars.toLocaleString('es-ES')} estrellas en GitHub (abre en nueva pestaña)`
+  ? `${label} estrellas en GitHub (abre en nueva pestaña)`
   : 'Ver el repositorio en GitHub (abre en nueva pestaña)'
 ---
 
@@ -39,84 +37,3 @@ const fullLabel = hasStars
     aria-hidden="true"
   >{label}</span>
 </a>
-
-<script>
-  const REPO_API =
-    'https://api.github.com/repos/midudev/preguntas-entrevista-react'
-  const CACHE_KEY = 'gh-stars:midudev/preguntas-entrevista-react'
-  const CACHE_TTL_MS = 1000 * 60 * 60 // 1 hour
-
-  function formatStarCount(number: number): string {
-    if (number >= 1000) return `${(number / 1000).toFixed(1)}K`
-    return String(number)
-  }
-
-  function readCache(): number | null {
-    try {
-      const raw = sessionStorage.getItem(CACHE_KEY)
-      if (!raw) return null
-      const parsed = JSON.parse(raw) as { count?: number; at?: number }
-      if (
-        typeof parsed.count !== 'number' ||
-        typeof parsed.at !== 'number' ||
-        Date.now() - parsed.at > CACHE_TTL_MS
-      ) {
-        return null
-      }
-      return parsed.count
-    } catch {
-      return null
-    }
-  }
-
-  function writeCache(count: number) {
-    try {
-      sessionStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({ count, at: Date.now() })
-      )
-    } catch {
-      /* ignore quota / private mode */
-    }
-  }
-
-  function paint(count: number) {
-    document.querySelectorAll<HTMLElement>('[data-stars-link]').forEach(link => {
-      const label = link.querySelector('[data-stars-label]')
-      if (label) label.textContent = formatStarCount(count)
-      link.dataset.starsCount = String(count)
-      link.setAttribute(
-        'aria-label',
-        count === 1
-          ? '1 estrella en GitHub (abre en nueva pestaña)'
-          : `${count.toLocaleString('es-ES')} estrellas en GitHub (abre en nueva pestaña)`
-      )
-    })
-  }
-
-  async function fetchStars(): Promise<number | null> {
-    const cached = readCache()
-    if (cached != null) return cached
-
-    try {
-      const res = await fetch(REPO_API, {
-        headers: { Accept: 'application/vnd.github+json' },
-      })
-      if (!res.ok) return null
-      const data = (await res.json()) as { stargazers_count?: number }
-      if (typeof data.stargazers_count !== 'number') return null
-      writeCache(data.stargazers_count)
-      return data.stargazers_count
-    } catch {
-      return null
-    }
-  }
-
-  async function initStars() {
-    const count = await fetchStars()
-    if (count != null) paint(count)
-  }
-
-  initStars()
-  document.addEventListener('astro:page-load', initStars)
-</script>

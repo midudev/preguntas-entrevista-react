@@ -1,10 +1,10 @@
 import index from '../../public/content/index.json'
-import { enhanceCodeBlocks } from './code-blocks'
+import { decodeEntities } from './markdown'
 
 export type PostIndexItem = {
   id: string
   text: string
-  level?: number
+  level: number
 }
 
 export type PostData = {
@@ -15,67 +15,44 @@ export type PostData = {
   next: PostIndexItem | null
 }
 
-const postModules = import.meta.glob('../../public/content/*.json', {
+const posts = import.meta.glob<PostData>('../../public/content/*.json', {
   eager: true,
-}) as Record<string, { default?: any } | any>
-
-function loadPostJson(slug: string) {
-  const key = Object.keys(postModules).find(k => k.endsWith(`/${slug}.json`))
-  if (!key) return null
-  const mod = postModules[key]
-  return (mod as any).default ?? mod
-}
+  import: 'default',
+})
 
 export function readIndex(): PostIndexItem[] {
-  return index as PostIndexItem[]
-}
-
-export async function fetchPost(slug: string): Promise<PostData | null> {
-  const posts = readIndex()
-  const currentIndex = posts.findIndex(post => post.id === slug)
-
-  if (currentIndex === -1) {
-    return null
-  }
-
-  const post = loadPostJson(slug)
-  if (!post || !post.content) {
-    return null
-  }
-
-  const { content, level, title } = post
-
-  const prev = currentIndex > 0 ? posts[currentIndex - 1] : null
-  const next = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null
-
-  return {
-    content: enhanceCodeBlocks(content),
-    level,
-    title,
-    prev,
-    next,
-  }
+  return index
 }
 
 export function listPosts() {
-  return readIndex().map(post => ({ params: { post: post.id } }))
+  return index.map(({ id }, i) => {
+    const post = posts[`../../public/content/${id}.json`]
+    if (!post?.content) throw new Error(`Missing article: ${id}`)
+    return {
+      params: { post: id },
+      props: {
+        ...post,
+        prev: index[i - 1] ?? null,
+        next: index[i + 1] ?? null,
+      },
+    }
+  })
 }
 
-const DESCRIPTION_MAX_LENGTH = 160
-
-export function stripHtml(value: string) {
-  return value
-    .replace(/<[^>]*>/g, ' ')
+// Extract prose before Prism's line numbers and language labels are added.
+export function toMetaDescription(content: string) {
+  const text = decodeEntities(
+    content
+      .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|<h[1-6]>[\s\S]*?<\/h[1-6]>/gi, ' ')
+      .replace(/<br\s*\/?>|<\/(?:p|li|div)>/gi, ' ')
+      .replace(/<[^>]*>/g, '')
+  )
     .replace(/\s+/g, ' ')
     .trim()
-}
 
-export function toMetaDescription(content: string) {
-  const cleanContent = stripHtml(content)
-
-  if (cleanContent.length <= DESCRIPTION_MAX_LENGTH) {
-    return cleanContent
-  }
-
-  return `${cleanContent.slice(0, DESCRIPTION_MAX_LENGTH - 1).trimEnd()}...`
+  if (text.length <= 160) return text
+  const excerpt = text.slice(0, 159)
+  const end = excerpt.lastIndexOf('. ')
+  if (end >= 95) return excerpt.slice(0, end + 1)
+  return excerpt.replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '…'
 }

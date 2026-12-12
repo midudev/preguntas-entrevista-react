@@ -6,9 +6,9 @@ import { readIndex } from '../lib/posts'
 import { stripMarkdown } from '../lib/markdown'
 
 const questions = readIndex()
-const title = 'Lista de preguntas de React para practicar'
+const title = 'Preguntas de React por nivel para practicar'
 const description =
-  'Explora todas las preguntas de entrevista de React disponibles, marca las que ya has leído y repasa tu progreso.'
+  `Practica con ${questions.length} preguntas de React para principiantes, nivel intermedio y expertos. Repasa errores frecuentes y consulta tu progreso de lectura.`
 
 const jsonLd = [
   {
@@ -23,7 +23,17 @@ const jsonLd = [
       name: SITE_NAME,
       url: SITE_URL,
     },
-    numberOfItems: questions.length,
+    mainEntity: {
+      '@type': 'ItemList',
+      name: title,
+      numberOfItems: questions.length,
+      itemListElement: questions.map((q, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: stripMarkdown(q.text),
+        url: absoluteUrl(q.id),
+      })),
+    },
   },
   {
     '@context': 'https://schema.org',
@@ -42,18 +52,6 @@ const jsonLd = [
         item: absoluteUrl('/questions'),
       },
     ],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Todas las preguntas de React',
-    numberOfItems: questions.length,
-    itemListElement: questions.slice(0, 50).map((q, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: stripMarkdown(q.text),
-      url: absoluteUrl(`/${q.id}`),
-    })),
   },
 ]
 ---
@@ -91,7 +89,7 @@ const jsonLd = [
       id="questions-heading"
       class="font-display pb-4 text-4xl font-semibold text-[var(--fg)] md:text-5xl"
     >
-      Lista de preguntas
+      Preguntas de React por nivel
     </h1>
     <p class="max-w-xl pb-6 text-base leading-relaxed text-[var(--muted)]">
       A continuación encontrarás las {questions.length} preguntas disponibles
@@ -109,6 +107,6 @@ const jsonLd = [
       </li>
     </ul>
 
-    <ListOfQuestions showReadStatus />
+    <ListOfQuestions heading="h2" />
   </section>
 </BaseLayout>
