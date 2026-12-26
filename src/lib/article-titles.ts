@@ -1,5 +1,18 @@
 // Short search and social titles. Keep the full interview question in the h1.
 export const articleTitles: Record<string, string> = {
+  'como-puedes-abortar-una-peticion-fetch-con-use-effect-en-react': 'Cancelar una petición fetch con useEffect en React',
+  'como-puedes-acceder-al-evento-nativo-del-navegador-en-react': 'Cómo acceder al evento nativo en React',
+  'como-puedes-aplicar-estilos-en-linea-a-un-componente-en-react': 'Estilos en línea en React con la prop style',
+  'como-puedes-crear-un-server-side-rendering-con-react-desde-cero': 'Server Side Rendering con React desde cero',
+  'como-puedes-exportar-multiples-componentes-de-un-mismo-archivo': 'Exportar varios componentes de React en un archivo',
+  'como-puedes-registrar-un-evento-en-la-fase-de-captura-en-react': 'Capturar eventos en React con onClickCapture',
+  'como-puedo-importar-de-forma-dinamica-un-componente-en-react': 'Importar componentes dinámicamente con React.lazy',
+  'como-puedo-inyectar-html-directamente-en-un-componente-de-react': 'Cómo insertar HTML en React con dangerouslySetInnerHTML',
+  'como-puedo-validar-las-propiedades-de-un-array-con-prop-types': 'Validar arrays con PropTypes en React',
+  'como-puedo-validar-las-propiedades-de-un-objeto-con-prop-types': 'Validar objetos con PropTypes en React',
+  'como-se-puede-renderizar-un-context-desde-un-server-component': 'Context en React Server Components',
+  'para-que-sirve-el-hook-use-transition-y-cuando-deberias-usarlo': 'useTransition en React: para qué sirve y cuándo usarlo',
+
   'se-puede-inicializar-un-estado-con-el-valor-de-una-prop-que-pasa-si-lo-haces-y-que-hay-que-tener-en-cuenta':
     '¿Cómo inicializar el estado con una prop?',
   'como-puedes-aplicar-clases-css-a-un-componente-en-react-y-por-que-no-se-puede-usar-class':

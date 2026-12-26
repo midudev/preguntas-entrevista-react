@@ -1,4 +1,6 @@
 ---
+import { descriptions } from '../lib/descriptions'
+import { examples } from '../lib/examples'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Pill from '../components/Pill.astro'
 import ButtonRead from '../components/ButtonRead.astro'
@@ -19,7 +21,8 @@ type Props = PostData
 
 const { post } = Astro.params
 const { content, level, title, prev, next } = Astro.props
-const description = toMetaDescription(content)
+const example = examples[post!]
+const description = example?.description ?? descriptions[post!] ?? toMetaDescription(content)
 const canonical = `/${post}`
 const plainTitle = stripMarkdown(title)
 const titleHtml = renderInlineMarkdown(title)
@@ -102,7 +105,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={articleTitles[post!] ?? plainTitle}
+  title={example?.title ?? articleTitles[post!] ?? plainTitle}
   description={description}
   canonical={canonical}
   type="article"
@@ -155,6 +158,13 @@ const jsonLd = [
       </header>
 
       <div class="article-prose" set:html={enhanceCodeBlocks(content)} />
+      {example && <section class="article-prose">
+        <h2>Ejemplo completo</h2>
+        <pre><code>{example.code}</code></pre>
+        <h2>Errores comunes</h2><p>{example.warning}</p>
+        <h2>Preguntas relacionadas</h2>
+        <ul>{example.links.map(slug => <li><a href={'/' + slug}>{examples[slug].title}</a></li>)}</ul>
+      </section>}
     </article>
 
     <section

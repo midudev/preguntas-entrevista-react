@@ -50,8 +50,8 @@ export function toMetaDescription(content: string) {
     .replace(/\s+/g, ' ')
     .trim()
 
-  if (text.length <= 160) return text
-  const excerpt = text.slice(0, 159)
+  if (text.length <= 155) return text
+  const excerpt = text.slice(0, 154)
   const end = excerpt.lastIndexOf('. ')
   if (end >= 95) return excerpt.slice(0, end + 1)
   return excerpt.replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '…'

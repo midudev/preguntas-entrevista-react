@@ -27,9 +27,9 @@ const {
 } = Astro.props
 
 const pageTitle = title
-  ? title.includes(SITE_NAME)
+  ? title.includes(SITE_NAME) || title.length > 47
     ? title
-    : `${title} | ${SITE_NAME}`
+    : `${title} | React Wiki`
   : DEFAULT_TITLE
 
 const canonicalUrl = absoluteUrl(canonical)
