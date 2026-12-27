@@ -13,6 +13,7 @@
     "check:site": "bun scripts/check-site.mjs",
     "content": "node scripts/markdownToJson.mjs",
     "book": "node scripts/exportBook.mjs",
+    "fonts": "node scripts/subsetFonts.mjs",
     "dev": "node scripts/markdownToJson.mjs && astro dev",
     "build": "node scripts/markdownToJson.mjs && astro build",
     "preview": "astro preview",
@@ -29,6 +30,7 @@
   "homepage": "https://github.com/midudev/preguntas-entrevista-react#readme",
   "devDependencies": {
     "markdownlint": "0.42.2",
+    "subset-font": "2.10.0",
     "typescript": "7.0.2"
   },
   "dependencies": {

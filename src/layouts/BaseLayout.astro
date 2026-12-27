@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css'
-import geistLatinWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
-import geistMonoLatinWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
+import geistCore from '../assets/fonts/geist-core.woff2?url'
+import geistMonoCore from '../assets/fonts/geist-mono-core.woff2?url'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import BuyBook from '../components/BuyBook.astro'
@@ -75,14 +75,14 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="preload"
-      href={geistLatinWoff2}
+      href={geistCore}
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href={geistMonoLatinWoff2}
+      href={geistMonoCore}
       as="font"
       type="font/woff2"
       crossorigin

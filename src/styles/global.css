@@ -2,17 +2,30 @@
 @import 'tailwind-animations';
 
 /* ─── Fuentes ───
-   Los paquetes de Fontsource declaran 11 subsets (cirílico, griego, vietnamita,
-   symbols2...). El contenido del sitio es solo latino, así que declaramos a mano
-   únicamente latin y latin-ext y nos ahorramos 7 @font-face en el CSS crítico.
-   Los .woff2 de los otros subsets nunca se descargaban (el navegador respeta
-   unicode-range), pero sus reglas sí viajaban en cada página. */
+   Cada página precarga solo los ficheros "core": español, ASCII y pesos de 400
+   a 700, 24 KB en total en vez de 53. Se generan con `bun run fonts`.
+   Los ficheros completos de Fontsource quedan como reserva para el resto de
+   caracteres. Si dos rangos se solapan gana la última regla, así que las core
+   deben ir al final y compartir los mismos pesos. */
 
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
   src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
@@ -25,8 +38,22 @@
   font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
+  font-weight: 400 700;
+  src: url('../assets/fonts/geist-core.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0020-007E, U+00A0-00A1, U+00AA-00AB, U+00B4, U+00B7, U+00BA-00BB,
+    U+00BF, U+00C1, U+00C9, U+00CD, U+00D1, U+00D3, U+00DA, U+00DC, U+00E1,
+    U+00E9, U+00ED, U+00F1, U+00F3, U+00FA, U+00FC, U+2013-2014, U+2018-2019,
+    U+201C-201D, U+2022, U+2026, U+20AC, U+2191, U+2193;
+}
+
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-ext-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -38,7 +65,7 @@
   font-family: 'Geist Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
+  font-weight: 400 700;
   src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
@@ -51,13 +78,14 @@
   font-family: 'Geist Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-ext-wght-normal.woff2')
+  font-weight: 400 700;
+  src: url('../assets/fonts/geist-mono-core.woff2')
     format('woff2-variations');
   unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    U+0020-007E, U+00A0-00A1, U+00AA-00AB, U+00B4, U+00B7, U+00BA-00BB,
+    U+00BF, U+00C1, U+00C9, U+00CD, U+00D1, U+00D3, U+00DA, U+00DC, U+00E1,
+    U+00E9, U+00ED, U+00F1, U+00F3, U+00FA, U+00FC, U+2013-2014, U+2018-2019,
+    U+201C-201D, U+2022, U+2026, U+20AC, U+2191, U+2193;
 }
 
 /* Match .dark on the root and any descendant (Tailwind v4 class strategy) */
