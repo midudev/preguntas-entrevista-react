@@ -40,6 +40,9 @@ importers:
       just-debounce-it:
         specifier: 3.2.0
         version: 3.2.0
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       marked:
         specifier: 18.4.1
         version: 18.4.1
