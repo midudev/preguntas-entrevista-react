@@ -45,7 +45,11 @@ const grouped = Array.from(categories.values()).filter(c => c.questions.length >
       const headingId = `heading-${category.id}`
       const countId = `count-${category.id}`
       return (
-        <section id={`category-${category.id}`} aria-labelledby={headingId}>
+        <section
+          id={`category-${category.id}`}
+          aria-labelledby={headingId}
+          style={`--rows:${category.questions.length}`}
+        >
           <div class="questions-group-header mb-3 flex items-center justify-between gap-3">
             {'level' in category && category.level !== undefined ? (
               <div id={headingId}>

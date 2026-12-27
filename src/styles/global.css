@@ -634,6 +634,7 @@
 
 .questions-list {
   display: block;
+  margin-bottom: -0.25rem;
   border-top: 1px solid var(--hairline-soft);
 }
 
@@ -667,6 +668,21 @@
 
 [data-questions-list] section {
   scroll-margin-top: calc(var(--anchor-offset, 0px) + 0.5rem);
+  /* Skip layout and paint for the groups far from the viewport. The size is an
+     estimate until each group is rendered for the first time. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--rows) * var(--row-height) + 3.1rem);
+  --row-height: 3.75rem;
+  /* Containment clips at the padding edge: leave room for focus outlines. */
+  margin-inline: -0.25rem;
+  padding-inline: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+@media (min-width: 48rem) {
+  [data-questions-list] section {
+    --row-height: 2.75rem;
+  }
 }
 
 .questions-list > li {
