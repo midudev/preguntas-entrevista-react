@@ -1,3 +1,15 @@
+// @ts-expect-error prismjs ships no types
+import Prism from 'prismjs'
+import 'prismjs/components/prism-jsx.js'
+
+/** Render JSX source like the code blocks that come from the README. */
+export function renderJsx(source: string): string {
+  const code = Prism.highlight(source, Prism.languages.jsx, 'jsx')
+  return enhanceCodeBlocks(
+    `<pre><code class="language-jsx">${code}</code></pre>`
+  )
+}
+
 /**
  * Wrap Prism-highlighted <pre><code> blocks with a polished shell:
  * language label + sticky line numbers.

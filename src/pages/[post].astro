@@ -7,7 +7,7 @@ import ButtonRead from '../components/ButtonRead.astro'
 import Quiz from '../components/Quiz.astro'
 import { listPosts, toMetaDescription, type PostData } from '../lib/posts'
 import { articleTitles } from '../lib/article-titles'
-import { enhanceCodeBlocks } from '../lib/code-blocks'
+import { enhanceCodeBlocks, renderJsx } from '../lib/code-blocks'
 import { renderInlineMarkdown, stripMarkdown } from '../lib/markdown'
 import { SITE_URL, SITE_NAME, OG_IMAGE_PATH, absoluteUrl } from '../constants'
 import '../styles/article.css'
@@ -160,7 +160,7 @@ const jsonLd = [
       <div class="article-prose" set:html={enhanceCodeBlocks(content)} />
       {example && <section class="article-prose">
         <h2>Ejemplo completo</h2>
-        <pre><code>{example.code}</code></pre>
+        <Fragment set:html={renderJsx(example.code)} />
         <h2>Errores comunes</h2><p>{example.warning}</p>
       </section>}
       {related.length > 0 && (
