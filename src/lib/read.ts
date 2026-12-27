@@ -24,3 +24,12 @@ export function onReadChange(update: () => void) {
     if (event.persisted) update()
   })
 }
+
+export function saveRead(read: Set<string>) {
+  try {
+    localStorage.setItem('read', JSON.stringify([...read]))
+    window.dispatchEvent(new Event('read-change'))
+  } catch {
+    // Keep the article usable even without persistent storage.
+  }
+}

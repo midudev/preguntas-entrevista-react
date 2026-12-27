@@ -95,21 +95,3 @@ const grouped = Array.from(categories.values()).filter(c => c.questions.length >
   <span hidden id="read-label">Leída</span>
   <span hidden id="unread-label">No leída</span>
 </div>
-
-<script>
-  import { getRead, onReadChange } from '../lib/read'
-
-  const rows = document.querySelectorAll<HTMLElement>('[data-read-title]')
-  function paintReadItems() {
-    const read = getRead()
-    for (const row of rows) {
-      const status = read.has(row.dataset.readTitle!) ? 'read-label' : 'unread-label'
-      if (row.getAttribute('aria-describedby') !== status) {
-        row.setAttribute('aria-describedby', status)
-      }
-    }
-  }
-
-  paintReadItems()
-  onReadChange(paintReadItems)
-</script>

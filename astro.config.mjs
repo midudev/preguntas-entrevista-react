@@ -22,8 +22,12 @@ export default defineConfig({
     pruneCss(),
   ],
   vite: {
-    // Keep the shared quiz controller in a cacheable, hashed file.
-    build: { assetsInlineLimit: 1200 },
+    build: {
+      // Inline the page controller to skip its request. Search and quiz stay
+      // in cacheable files.
+      assetsInlineLimit: (_file, content) =>
+        content.includes('data-read-count'),
+    },
     plugins: [tailwindcss()],
   },
 })
