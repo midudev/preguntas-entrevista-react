@@ -643,7 +643,7 @@ Usar la fase de captura es útil cuando quieres interceptar eventos de forma tem
 
 ## ¿Cómo puedes mejorar el rendimiento del Server Side Rendering en React para evitar que bloquee el hilo principal?
 
-Aunque puedes usar el método `renderToString` para renderizar el HTML en el servidor, este método es síncrono y bloquea el hilo principal. Para evitar que bloquee el hilo principal, debemos usar el método `renderToPipeableStream`:
+Con `renderToString` la generación de la cadena HTML es síncrona. En Node, `renderToPipeableStream` permite empezar a responder cuando la estructura inicial está lista y enviar el resto por partes. Un cálculo síncrono costoso dentro de un componente seguirá bloqueando el hilo, incluso con streaming.
 
 ```javascript
 let didError = false
@@ -690,11 +690,11 @@ const stream = renderToPipeableStream(<App />, {
 - **c)** No funciona con React 18.
 - **d)** Solo funciona en desarrollo.
 
-**2.** ¿Que metodo se debe usar para evitar bloquear el hilo principal en SSR?
+**2.** ¿Qué API permite empezar a enviar HTML en Node antes de terminar toda la página?
 
 - **a)** renderToPipeableStream
-- **b)** streamRender
-- **c)** renderAsync
+- **b)** createRoot
+- **c)** renderToStaticMarkup
 - **d)** renderToString
 
 **3.** ¿Que callback de renderToPipeableStream se ejecuta cuando el contenido por encima de Suspense esta listo?
@@ -708,35 +708,37 @@ const stream = renderToPipeableStream(<App />, {
 
 ## ¿Qué diferencia hay entre `renderToStaticNodeStream()` y `renderToPipeableStream()`?
 
-`renderToStaticNodeStream()` devuelve un stream de nodos estáticos, esto significa que no añade atributos extras para el DOM que React usa internamente para poder lograr la hidratación del HTML en el cliente. Esto significa que no podrás hacer el HTML interactivo en el cliente, pero puede ser útil para páginas totalmente estáticas.
+[`renderToStaticNodeStream`](https://18.react.dev/reference/react-dom/server/renderToStaticNodeStream) era una API de Node para producir HTML estático que React no podía hidratar. Ya no forma parte de `react-dom/server` en React 19.
 
-`renderToPipeableStream()` devuelve un stream de nodos que contienen atributos del DOM extra para que React pueda hidratar el HTML en el cliente. Esto significa que podrás hacer el HTML interactivo en el cliente pero puede ser más lento que `renderToStaticNodeStream()`.
+[`renderToPipeableStream`](https://react.dev/reference/react-dom/server/renderToPipeableStream) devuelve un objeto con `pipe` y `abort`. Puedes empezar a enviar la estructura de la página en `onShellReady` y completar los límites de `Suspense` cuando lleguen los datos. En el cliente, `hydrateRoot` conecta la interfaz con ese HTML.
+
+Para generar una página por adelantado en Node que espere a los datos, usa [`prerenderToNodeStream`](https://react.dev/reference/react-dom/static/prerenderToNodeStream). Para una cadena de HTML sin hidratación, como un correo, puedes usar `renderToStaticMarkup`.
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Que devuelve renderToStaticNodeStream?
+**1.** ¿Qué generaba renderToStaticNodeStream en versiones anteriores de React?
 
-- **a)** Nada, retorna undefined.
-- **b)** Un objeto JSON.
-- **c)** Un stream con atributos para hidratacion.
-- **d)** Un stream de nodos estaticos sin atributos extra para hidratacion.
+- **a)** Un documento JSON.
+- **b)** Un árbol de componentes de cliente.
+- **c)** Un archivo de JavaScript.
+- **d)** HTML estático sin soporte de hidratación.
 
-**2.** ¿Para que tipo de paginas es util renderToStaticNodeStream?
+**2.** ¿Qué API usarías en React 19 para prerenderizar HTML como stream de Node?
 
-- **a)** Paginas con mucha interactividad.
-- **b)** Para cualquier tipo de pagina.
-- **c)** Paginas totalmente estaticas sin interactividad.
-- **d)** Solo para aplicaciones SPA.
+- **a)** hydrateRoot de react-dom/client.
+- **b)** renderToStaticNodeStream de react-dom/server.
+- **c)** prerenderToNodeStream de react-dom/static.
+- **d)** createRoot de react-dom/client.
 
-**3.** ¿Que permite hacer renderToPipeableStream que no hace renderToStaticNodeStream?
+**3.** ¿Qué devuelve renderToPipeableStream?
 
-- **a)** Cachear el resultado.
-- **b)** Hidratar el HTML en el cliente para hacerlo interactivo.
-- **c)** Comprimir el HTML.
-- **d)** Nada diferente.
+- **a)** Una promesa con un nodo DOM.
+- **b)** Un objeto con pipe y abort.
+- **c)** Un array de etiquetas.
+- **d)** Directamente una cadena de HTML.
 
 ---
 
@@ -984,35 +986,44 @@ Si no necesitas inyectar estilos dinámicamente, usa hojas de estilo tradicional
 
 ## ¿Cómo se complementan `useMemo`, `useCallback`, `useTransition` y `useDeferredValue` para optimizar el rendimiento?
 
-Cada una de estas APIs ataca un cuello de botella distinto; combinarlas ayuda a mantener la UI fluida sin caer en micro-optimizaciones innecesarias:
+Elige la herramienta según el coste que hayas medido.
 
 - `useMemo` memoriza valores derivados costosos (cálculos, filtros) mientras sus dependencias no cambien.
-- `useCallback` memoriza funciones para evitar recrearlas en cada render y que componentes memoizados se vuelvan a renderizar sin necesidad.
+- `useCallback` permite reutilizar la referencia a una función mientras se mantengan sus dependencias.
 - `useTransition` baja la prioridad de actualizaciones no urgentes (por ejemplo, recalcular una lista) para que la UI siga respondiendo.
 - `useDeferredValue` retrasa la lectura de un valor concreto, útil cuando el input del usuario debe sentirse inmediato pero el resultado puede llegar con un pequeño retraso.
 
 ```javascript
+import { useState, useCallback, useDeferredValue, useMemo, useTransition } from 'react'
+
 function SearchProducts({ products }) {
   const [query, setQuery] = useState('')
+  const [soloStock, setSoloStock] = useState(false)
   const [isPending, startTransition] = useTransition()
   const deferredQuery = useDeferredValue(query)
 
   const filtered = useMemo(() => {
     const normalized = deferredQuery.trim().toLowerCase()
     return products.filter(product =>
+      (!soloStock || product.stock > 0) &&
       product.name.toLowerCase().includes(normalized)
     )
-  }, [products, deferredQuery])
+  }, [products, deferredQuery, soloStock])
 
   const handleChange = useCallback(event => {
-    const value = event.target.value
-    startTransition(() => setQuery(value))
+    setQuery(event.target.value)
   }, [])
 
   return (
     <>
       <input value={query} onChange={handleChange} />
-      {isPending && <p>Filtrando...</p>}
+      <button
+        aria-pressed={soloStock}
+        onClick={() => startTransition(() => setSoloStock(v => !v))}
+      >
+        Solo con existencias
+      </button>
+      {(isPending || query !== deferredQuery) && <p>Filtrando…</p>}
       <ul>
         {filtered.map(product => (
           <li key={product.id}>{product.name}</li>
@@ -1023,7 +1034,7 @@ function SearchProducts({ products }) {
 }
 ```
 
-El patrón típico es: memoriza los datos (`useMemo`), memoriza callbacks para pasárselos a componentes memoizados (`useCallback`), marca como transición las actualizaciones no críticas y usa `useDeferredValue` cuando quieras separar la reactividad de la entrada de usuario del cálculo caro.
+La escritura en un campo controlado debe actualizar su estado de inmediato. Aquí diferimos la consulta que usa la lista y marcamos como transición el filtro de existencias. En un input nativo puedes omitir `useCallback`. Mantener la referencia sería útil si pasaras el manejador a un componente memoizado.
 
 
 ##### Pon a prueba
@@ -1801,9 +1812,9 @@ La pista es útil si el navegador descubriría la imagen tarde, por ejemplo detr
 
 ### ¿Qué diferencia hay entre `renderToStaticNodeStream()` y `renderToPipeableStream()`?
 
-1. **d)** Un stream de nodos estaticos sin atributos extra para hidratacion.
-2. **c)** Paginas totalmente estaticas sin interactividad.
-3. **b)** Hidratar el HTML en el cliente para hacerlo interactivo.
+1. **d)** HTML estático sin soporte de hidratación.
+2. **c)** prerenderToNodeStream de react-dom/static.
+3. **b)** Un objeto con pipe y abort.
 
 ### ¿Para qué sirve el hook `useDeferredValue`?
 

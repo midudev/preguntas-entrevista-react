@@ -39,7 +39,7 @@
   {
     "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-q-2",
     "question_id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal",
-    "question": "¿Que metodo se debe usar para evitar bloquear el hilo principal en SSR?",
+    "question": "¿Qué API permite empezar a enviar HTML en Node antes de terminar toda la página?",
     "alternatives": [
       {
         "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-a-7",
@@ -53,22 +53,12 @@
       },
       {
         "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-a-9",
-        "text": "renderToDOM",
+        "text": "createRoot",
         "is_correct": false
       },
       {
         "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-a-10",
-        "text": "renderAsync",
-        "is_correct": false
-      },
-      {
-        "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-a-11",
-        "text": "streamRender",
-        "is_correct": false
-      },
-      {
-        "id": "como-puedes-mejorar-el-rendimiento-del-server-side-rendering-en-react-para-evitar-que-bloquee-el-hilo-principal-a-12",
-        "text": "No se puede evitar.",
+        "text": "renderToStaticMarkup",
         "is_correct": false
       }
     ]

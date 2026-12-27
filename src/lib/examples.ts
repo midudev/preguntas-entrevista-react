@@ -67,7 +67,7 @@ export const examples: Record<
     title: 'Context en React: crear y consumir un contexto',
     description:
       'Comparte el idioma entre componentes con createContext y useContext. Comprueba qué valor recibe un consumidor si no encuentra un proveedor.',
-    code: "import { createContext, useContext } from 'react'\nconst Idioma = createContext('es')\nfunction Saludo() {\n  return <p>{useContext(Idioma) === 'es' ? 'Hola' : 'Hello'}</p>\n}\nexport default function App() {\n  return <Idioma.Provider value=\"en\"><Saludo /></Idioma.Provider>\n}",
+    code: "import { createContext, useContext } from 'react'\nconst Idioma = createContext('es')\nfunction Saludo() {\n  return <p>{useContext(Idioma) === 'es' ? 'Hola' : 'Hello'}</p>\n}\nexport default function App() {\n  return <Idioma value=\"en\"><Saludo /></Idioma>\n}",
     warning:
       'Si Saludo queda fuera del proveedor, leerá el valor por defecto y mostrará Hola. Coloca el proveedor por encima de todos los consumidores que deban compartir el idioma.',
   },

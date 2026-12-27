@@ -2,7 +2,7 @@
   {
     "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-q-1",
     "question_id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root",
-    "question": "¿Cual es el estado actual de ReactDOM.render?",
+    "question": "¿Cuál es el estado actual de ReactDOM.render?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-1",
@@ -31,7 +31,7 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-6",
-        "text": "Nunca ha existido ese metodo.",
+        "text": "Nunca ha existido ese método.",
         "is_correct": false
       }
     ]
@@ -39,11 +39,11 @@
   {
     "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-q-2",
     "question_id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root",
-    "question": "¿Que caracteristicas activa createRoot?",
+    "question": "¿Qué características activa createRoot?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-7",
-        "text": "useTransition, Suspense para datos y batching automatico.",
+        "text": "useTransition, Suspense para datos y batching automático.",
         "is_correct": true
       },
       {
@@ -53,7 +53,7 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-9",
-        "text": "Ninguna caracteristica especial.",
+        "text": "Ninguna característica especial.",
         "is_correct": false
       },
       {
@@ -63,12 +63,12 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-11",
-        "text": "Solo TypeScript support.",
+        "text": "Solo compatibilidad con TypeScript.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-12",
-        "text": "Solo hooks basicos.",
+        "text": "Solo hooks básicos.",
         "is_correct": false
       }
     ]
@@ -76,7 +76,7 @@
   {
     "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-q-3",
     "question_id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root",
-    "question": "¿Para que se usa hydrateRoot?",
+    "question": "¿Para qué se usa hydrateRoot?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-13",
@@ -85,7 +85,7 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-14",
-        "text": "Crear una nueva raiz en el cliente.",
+        "text": "Crear una nueva raíz en el cliente.",
         "is_correct": false
       },
       {
@@ -105,7 +105,7 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-18",
-        "text": "No existe ese metodo.",
+        "text": "No existe ese método.",
         "is_correct": false
       }
     ]
@@ -113,7 +113,7 @@
   {
     "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-q-4",
     "question_id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root",
-    "question": "¿Que metodos se recomiendan usar en proyectos nuevos?",
+    "question": "¿Qué métodos se recomiendan usar en proyectos nuevos?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-19",

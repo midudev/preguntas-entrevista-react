@@ -39,36 +39,26 @@
   {
     "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-q-2",
     "question_id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react",
-    "question": "¿De que forma actualiza React el estado cuando llamamos a setState?",
+    "question": "¿Qué valor lee el manejador justo después de llamar al setter?",
     "alternatives": [
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-7",
-        "text": "De forma asincrona, cuando React lo considere oportuno.",
+        "text": "La instantánea del render que creó el manejador.",
         "is_correct": true
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-8",
-        "text": "De forma sincrona inmediatamente.",
+        "text": "Siempre el nuevo valor.",
         "is_correct": false
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-9",
-        "text": "Solo al final de la ejecucion del programa.",
+        "text": "Siempre undefined.",
         "is_correct": false
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-10",
-        "text": "Solo cuando el usuario interactua.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-11",
-        "text": "Nunca actualiza el estado automaticamente.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-12",
-        "text": "Solo en modo desarrollo.",
+        "text": "El valor del DOM tras el siguiente commit.",
         "is_correct": false
       }
     ]
@@ -76,36 +66,26 @@
   {
     "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-q-3",
     "question_id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react",
-    "question": "¿Que garantiza la inmutabilidad del estado en React?",
+    "question": "Con el contador a cero, ¿qué encolan dos llamadas a setTotal(total + 1) en el mismo clic?",
     "alternatives": [
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-13",
-        "text": "Que la integridad de la UI respecto a los datos que renderiza siempre es correcta.",
+        "text": "Dos reemplazos por 1.",
         "is_correct": true
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-14",
-        "text": "Que el codigo sea mas corto.",
+        "text": "Dos incrementos que suman 2.",
         "is_correct": false
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-15",
-        "text": "Que la aplicacion sea mas lenta.",
+        "text": "Dos reemplazos por 0.",
         "is_correct": false
       },
       {
         "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-16",
-        "text": "Nada, es solo una preferencia.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-17",
-        "text": "Que no se pueda usar TypeScript.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-debemos-utilizar-una-funcion-para-actualizar-el-estado-de-react-a-18",
-        "text": "Que solo funcione en el servidor.",
+        "text": "Una excepción.",
         "is_correct": false
       }
     ]

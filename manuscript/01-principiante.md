@@ -713,7 +713,7 @@ function Button({ text }) {
 }
 ```
 
-Es decir, las clases que pones en `className` son clases HTML normales (pueden usarse para CSS, tests, selectores, utilidades, etc.). En JSX no se usa `class` porque es una palabra reservada en JavaScript, por eso React utiliza `className`.
+Es decir, las clases que pones en `className` son clases HTML normales (pueden usarse para CSS, tests, selectores, utilidades, etc.). React DOM usa [`className`](https://react.dev/reference/react-dom/components/common) siguiendo el nombre de la propiedad del nodo DOM. JSX permite escribir `class` como atributo, pero React avisa en desarrollo al usarlo en un elemento HTML estándar como `button`.
 
 
 ##### Pon a prueba
@@ -727,12 +727,12 @@ Es decir, las clases que pones en `className` son clases HTML normales (pueden u
 - **c)** className
 - **d)** styleClass
 
-**2.** ¿Por que no se puede usar 'class' para aplicar clases CSS en JSX?
+**2.** ¿Por qué se usa className en elementos HTML estándar de React?
 
-- **a)** Porque 'class' es una palabra reservada en JavaScript.
-- **b)** Porque los navegadores no reconocen 'class'.
-- **c)** Porque React no soporta CSS.
-- **d)** Es una decision de diseno sin razon tecnica.
+- **a)** Es el nombre que usa React DOM para la propiedad de clase del nodo.
+- **b)** className evita descargar CSS.
+- **c)** Es obligatorio usar módulos CSS.
+- **d)** JSX no admite nombres de atributos en minúscula.
 
 ---
 
@@ -2809,7 +2809,7 @@ Mantén un único [título de documento](https://react.dev/reference/react-dom/c
 ### ¿Cómo puedes aplicar clases CSS a un componente en React y por qué no se puede usar `class`?
 
 1. **c)** className
-2. **a)** Porque 'class' es una palabra reservada en JavaScript.
+2. **a)** Es el nombre que usa React DOM para la propiedad de clase del nodo.
 
 ### ¿Cómo puedes aplicar estilos en línea a un componente en React?
 

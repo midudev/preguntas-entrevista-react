@@ -2,36 +2,26 @@
   {
     "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-q-1",
     "question_id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream",
-    "question": "¿Que devuelve renderToStaticNodeStream?",
+    "question": "¿Qué generaba renderToStaticNodeStream en versiones anteriores de React?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-1",
-        "text": "Un stream de nodos estaticos sin atributos extra para hidratacion.",
+        "text": "HTML estático sin soporte de hidratación.",
         "is_correct": true
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-2",
-        "text": "Un stream con atributos para hidratacion.",
+        "text": "Un archivo de JavaScript.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-3",
-        "text": "Un string HTML.",
+        "text": "Un árbol de componentes de cliente.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-4",
-        "text": "Un objeto JSON.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-5",
-        "text": "Un componente React.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-6",
-        "text": "Nada, retorna undefined.",
+        "text": "Un documento JSON.",
         "is_correct": false
       }
     ]
@@ -39,36 +29,26 @@
   {
     "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-q-2",
     "question_id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream",
-    "question": "¿Para que tipo de paginas es util renderToStaticNodeStream?",
+    "question": "¿Qué API usarías en React 19 para prerenderizar HTML como stream de Node?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-7",
-        "text": "Paginas totalmente estaticas sin interactividad.",
+        "text": "prerenderToNodeStream de react-dom/static.",
         "is_correct": true
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-8",
-        "text": "Paginas con mucha interactividad.",
+        "text": "renderToStaticNodeStream de react-dom/server.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-9",
-        "text": "Solo para aplicaciones SPA.",
+        "text": "hydrateRoot de react-dom/client.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-10",
-        "text": "Solo para formularios.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-11",
-        "text": "Para cualquier tipo de pagina.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-12",
-        "text": "Solo en desarrollo.",
+        "text": "createRoot de react-dom/client.",
         "is_correct": false
       }
     ]
@@ -76,36 +56,26 @@
   {
     "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-q-3",
     "question_id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream",
-    "question": "¿Que permite hacer renderToPipeableStream que no hace renderToStaticNodeStream?",
+    "question": "¿Qué devuelve renderToPipeableStream?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-13",
-        "text": "Hidratar el HTML en el cliente para hacerlo interactivo.",
+        "text": "Un objeto con pipe y abort.",
         "is_correct": true
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-14",
-        "text": "Generar HTML mas rapido.",
+        "text": "Directamente una cadena de HTML.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-15",
-        "text": "Comprimir el HTML.",
+        "text": "Una promesa con un nodo DOM.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-16",
-        "text": "Cachear el resultado.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-17",
-        "text": "Nada diferente.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream-a-18",
-        "text": "Solo funciona en Node.js.",
+        "text": "Un array de etiquetas.",
         "is_correct": false
       }
     ]

@@ -113,36 +113,26 @@
   {
     "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-q-4",
     "question_id": "que-es-el-ciclo-de-vida-de-un-componente-en-react",
-    "question": "¿En que orden se ejecutan los metodos del ciclo de vida?",
+    "question": "¿Cuántas veces puede ejecutarse componentDidUpdate?",
     "alternatives": [
       {
         "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-19",
-        "text": "constructor, render, componentDidMount, componentDidUpdate, componentWillUnmount",
+        "text": "Ninguna o varias, según las actualizaciones.",
         "is_correct": true
       },
       {
         "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-20",
-        "text": "render, constructor, componentDidMount",
+        "text": "Exactamente una al montar.",
         "is_correct": false
       },
       {
         "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-21",
-        "text": "componentDidMount, render, constructor",
+        "text": "Solo al desmontar.",
         "is_correct": false
       },
       {
         "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-22",
-        "text": "No hay orden definido.",
-        "is_correct": false
-      },
-      {
-        "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-23",
-        "text": "componentWillUnmount, render, constructor",
-        "is_correct": false
-      },
-      {
-        "id": "que-es-el-ciclo-de-vida-de-un-componente-en-react-a-24",
-        "text": "Se ejecutan de forma aleatoria.",
+        "text": "Una por cada llamada al constructor.",
         "is_correct": false
       }
     ]

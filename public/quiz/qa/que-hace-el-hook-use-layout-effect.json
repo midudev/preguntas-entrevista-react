@@ -39,11 +39,11 @@
   {
     "id": "que-hace-el-hook-use-layout-effect-q-2",
     "question_id": "que-hace-el-hook-use-layout-effect",
-    "question": "¿Que argumentos recibe useLayoutEffect?",
+    "question": "¿Qué argumentos recibe useLayoutEffect?",
     "alternatives": [
       {
         "id": "que-hace-el-hook-use-layout-effect-a-7",
-        "text": "Una funcion callback y una lista de dependencias.",
+        "text": "Una función y una lista opcional de dependencias.",
         "is_correct": true
       },
       {

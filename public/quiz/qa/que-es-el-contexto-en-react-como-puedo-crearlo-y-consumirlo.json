@@ -76,36 +76,26 @@
   {
     "id": "que-es-el-contexto-en-react-q-3",
     "question_id": "que-es-el-contexto-en-react-como-puedo-crearlo-y-consumirlo",
-    "question": "¿Que componente se usa para proveer el valor del contexto?",
+    "question": "¿Cómo puedes proveer un valor de contexto desde React 19?",
     "alternatives": [
       {
         "id": "que-es-el-contexto-en-react-a-13",
-        "text": "Context.Provider",
+        "text": "Con <ThemeContext value=\"dark\">.",
         "is_correct": true
       },
       {
         "id": "que-es-el-contexto-en-react-a-14",
-        "text": "Context.Consumer",
+        "text": "Pasando value a useContext.",
         "is_correct": false
       },
       {
         "id": "que-es-el-contexto-en-react-a-15",
-        "text": "Context.Wrapper",
+        "text": "Con useState dentro de createContext.",
         "is_correct": false
       },
       {
         "id": "que-es-el-contexto-en-react-a-16",
-        "text": "ContextProvider",
-        "is_correct": false
-      },
-      {
-        "id": "que-es-el-contexto-en-react-a-17",
-        "text": "ProvideContext",
-        "is_correct": false
-      },
-      {
-        "id": "que-es-el-contexto-en-react-a-18",
-        "text": "No se necesita ningun componente.",
+        "text": "Con un atributo context en body.",
         "is_correct": false
       }
     ]

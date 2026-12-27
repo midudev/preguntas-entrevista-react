@@ -39,36 +39,26 @@
   {
     "id": "que-son-los-error-boundaries-en-react-q-2",
     "question_id": "que-son-los-error-boundaries-en-react",
-    "question": "¿Que metodo debe implementar un Error Boundary?",
+    "question": "¿Qué método estático permite mostrar una vista alternativa tras un error de render?",
     "alternatives": [
       {
         "id": "que-son-los-error-boundaries-en-react-a-7",
-        "text": "componentDidCatch",
+        "text": "getDerivedStateFromError",
         "is_correct": true
       },
       {
         "id": "que-son-los-error-boundaries-en-react-a-8",
-        "text": "componentWillError",
+        "text": "componentDidMount",
         "is_correct": false
       },
       {
         "id": "que-son-los-error-boundaries-en-react-a-9",
-        "text": "catchError",
+        "text": "componentWillUnmount",
         "is_correct": false
       },
       {
         "id": "que-son-los-error-boundaries-en-react-a-10",
-        "text": "onError",
-        "is_correct": false
-      },
-      {
-        "id": "que-son-los-error-boundaries-en-react-a-11",
-        "text": "handleError",
-        "is_correct": false
-      },
-      {
-        "id": "que-son-los-error-boundaries-en-react-a-12",
-        "text": "errorHandler",
+        "text": "shouldComponentUpdate",
         "is_correct": false
       }
     ]

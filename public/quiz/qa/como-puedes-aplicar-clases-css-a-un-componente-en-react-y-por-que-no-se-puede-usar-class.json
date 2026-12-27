@@ -39,36 +39,26 @@
   {
     "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-q-2",
     "question_id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-y-por-que-no-se-puede-usar-class",
-    "question": "¿Por que no se puede usar 'class' para aplicar clases CSS en JSX?",
+    "question": "¿Por qué se usa className en elementos HTML estándar de React?",
     "alternatives": [
       {
         "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-7",
-        "text": "Porque 'class' es una palabra reservada en JavaScript.",
+        "text": "Es el nombre que usa React DOM para la propiedad de clase del nodo.",
         "is_correct": true
       },
       {
         "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-8",
-        "text": "Porque React no soporta CSS.",
+        "text": "JSX no admite nombres de atributos en minúscula.",
         "is_correct": false
       },
       {
         "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-9",
-        "text": "Porque los navegadores no reconocen 'class'.",
+        "text": "className evita descargar CSS.",
         "is_correct": false
       },
       {
         "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-10",
-        "text": "Porque Babel no puede transpilarlo.",
-        "is_correct": false
-      },
-      {
-        "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-11",
-        "text": "Porque solo funciona en TypeScript.",
-        "is_correct": false
-      },
-      {
-        "id": "como-puedes-aplicar-clases-css-a-un-componente-en-react-a-12",
-        "text": "Es una decision de diseno sin razon tecnica.",
+        "text": "Es obligatorio usar módulos CSS.",
         "is_correct": false
       }
     ]

@@ -671,28 +671,32 @@ export default function Counters() {
 
 ## ¿Qué diferencia hay entre componentes controlados y no controlados? ¿Qué ventajas y desventajas tienen?
 
-A la hora de trabajar con formularios en React, tenemos dos tipos de componentes: los componentes controlados y los componentes no controlados.
+En un campo **controlado**, React determina el valor mediante `value` y el manejador `onChange` actualiza el estado. Es útil para validar mientras escribes o mostrar una vista previa. Cada cambio puede volver a renderizar el componente que guarda el estado.
 
-**Componentes controlados:**
-son aquellos que tienen un estado que controla el valor del componente. Por lo tanto, el valor del componente se actualiza cuando el estado cambia.
-
-La ventaja de este tipo de componentes es que son más fáciles de testear porque no dependen de la interfaz. También nos permiten crear validaciones muy fácilmente. La desventaja es que son más complejos de crear y mantener. Además, pueden tener un peor rendimiento, ya que provocan un re-renderizado cada vez que cambia el valor del input.
-
-**Componentes no controlados:** son aquellos que no tienen un estado que controle el valor del componente. El estado del componente lo controla el navegador de forma interna. Para conocer el valor del componente, tenemos que leer el valor del DOM.
-
-La ventaja de este tipo de componentes es que se crean de forma muy fácil y no tienes que mantener un estado. Además, el rendimiento es mejor, ya que no tiene que re-renderizarse al cambiar el valor del input. Lo malo es que hay que tratar más con el DOM directamente y crear código imperativo.
+En un campo **no controlado**, el navegador conserva el valor actual. Puedes definir un valor inicial con `defaultValue` y leer el dato al enviar el formulario con `FormData` o mediante una ref. Evitas guardar cada pulsación en el estado de React.
 
 ```javascript
-// Controlado:
-const [value, setValue] = useState('')
-const handleChange = () => setValue(event.target.value)
+import { useState } from 'react'
 
-<input type="text" value={value} onChange={handleChange} />
-
-// No controlado:
-<input type="text" defaultValue="foo" ref={inputRef} />
-// Usamos `inputRef.current.value` para leer el valor del input
+function Perfil() {
+  const [nombre, setNombre] = useState('')
+  return (
+    <form>
+      <label>
+        Nombre
+        <input name="nombre" value={nombre} onChange={e => setNombre(e.target.value)} />
+      </label>
+      <p>Hola, {nombre}</p>
+      <label>
+        Ciudad
+        <input name="ciudad" defaultValue="Barcelona" />
+      </label>
+    </form>
+  )
+}
 ```
+
+El nombre se refleja en el saludo al escribir. Para la ciudad basta con su valor al enviar. Evita [cambiar de modo durante la vida del campo](#por-qué-un-input-cambia-de-no-controlado-a-controlado).
 
 
 ##### Pon a prueba
@@ -854,30 +858,16 @@ Este patrón es usado por grandes bibliotecas como `react-router`, `formik` o `r
 
 ## ¿Por qué no podemos usar un `if` en el renderizado de un componente?
 
-En React, no podemos usar un `if` en el renderizado de un componente porque no es una expresión válida de JavaScript, es una declaración. Las expresiones son aquellas que devuelven un valor y las declaraciones no devuelven ningún valor.
-
-En JSX solo podemos usar expresiones, por eso usamos ternarias, que sí son expresiones.
+Sí puedes usar `if` al renderizar un componente. La restricción afecta a las llaves de JSX. Ahí va una **expresión** de JavaScript y `if` es una sentencia.
 
 ```javascript
-// ❌ Esto no funciona
-function Button({ text }) {
-  return (
-    <button>
-      {if (text) { return text } else { return 'Click' }}
-    </button>
-  )
-}
-// ✅ Esto funciona
-function Button({ text }) {
-  return (
-    <button>
-      {text ? text : 'Click'}
-    </button>
-  )
+function Perfil({ usuario }) {
+  if (!usuario) return <p>Inicia sesión</p>
+  return <h1>{usuario.admin ? 'Admin' : 'Perfil'} de {usuario.nombre}</h1>
 }
 ```
 
-De la misma forma, tampoco podemos usar `for`, `while` o `switch` dentro del renderizado de un componente.
+Usa `if` antes del `return` para elegir una vista completa y un ternario dentro de JSX para elegir un valor. Las sentencias `for`, `while` y `switch` también pueden aparecer en el cuerpo de la función, fuera de las llaves de JSX.
 
 
 ##### Pon a prueba
@@ -916,19 +906,26 @@ De la misma forma, tampoco podemos usar `for`, `while` o `switch` dentro del ren
 
 ## ¿Por qué debemos utilizar una función para actualizar el estado de React?
 
-A la hora de actualizar el estado de React, debemos utilizar la función que nos facilita el hook `useState` para actualizar el estado.
+El setter que devuelve [`useState`](https://react.dev/reference/react/useState) encola una actualización. El valor que lee el manejador sigue siendo el del render que lo creó. Si el siguiente valor depende del anterior, puedes pasar al setter una función pura.
 
 ```javascript
-const [count, setCount] = useState(0)
+import { useState } from 'react'
 
-setCount(count + 1)
+function Contador() {
+  const [total, setTotal] = useState(0)
+
+  function sumarDos() {
+    setTotal(n => n + 1)
+    setTotal(n => n + 1)
+  }
+
+  return <button onClick={sumarDos}>Total: {total}</button>
+}
 ```
 
-¿Por qué es esto necesario? En primer lugar, el estado en React debe ser inmutable. Es decir, no podemos modificar el estado directamente, sino que debemos siempre crear un nuevo valor para el nuevo estado.
+Partiendo de 0, la primera función recibe 0 y devuelve 1. La segunda recibe 1 y devuelve 2. Si escribieras `setTotal(total + 1)` dos veces, ambas llamadas encolarían el valor 1.
 
-Esto nos permite que la integridad de la UI respecto a los datos que renderiza siempre es correcta.
-
-Por otro lado, llamar a una función le permite a React saber que el estado ha cambiado y que debe re-renderizar el componente si es necesario. Además esto lo hace de forma asíncrona, por lo que podemos llamar a `setCount` tantas veces como queramos y React se encargará de actualizar el estado cuando lo considere oportuno.
+Para reemplazar el estado por un valor conocido basta con `setTotal(0)`. Si guardas un objeto, crea uno nuevo para conservar intacta la instantánea del render anterior.
 
 
 ##### Pon a prueba
@@ -942,41 +939,31 @@ Por otro lado, llamar a una función le permite a React saber que el estado ha c
 - **c)** Porque el estado debe ser inmutable y React necesita saber cuando re-renderizar.
 - **d)** No es necesario, es opcional.
 
-**2.** ¿De que forma actualiza React el estado cuando llamamos a setState?
+**2.** ¿Qué valor lee el manejador justo después de llamar al setter?
 
-- **a)** Solo cuando el usuario interactua.
-- **b)** De forma asincrona, cuando React lo considere oportuno.
-- **c)** Solo al final de la ejecucion del programa.
-- **d)** De forma sincrona inmediatamente.
+- **a)** Siempre el nuevo valor.
+- **b)** La instantánea del render que creó el manejador.
+- **c)** El valor del DOM tras el siguiente commit.
+- **d)** Siempre undefined.
 
-**3.** ¿Que garantiza la inmutabilidad del estado en React?
+**3.** Con el contador a cero, ¿qué encolan dos llamadas a setTotal(total + 1) en el mismo clic?
 
-- **a)** Que el codigo sea mas corto.
-- **b)** Que no se pueda usar TypeScript.
-- **c)** Nada, es solo una preferencia.
-- **d)** Que la integridad de la UI respecto a los datos que renderiza siempre es correcta.
+- **a)** Dos reemplazos por 0.
+- **b)** Una excepción.
+- **c)** Dos incrementos que suman 2.
+- **d)** Dos reemplazos por 1.
 
 ---
 
 ## ¿Qué es el ciclo de vida de un componente en React?
 
-En los componentes de clase, el ciclo de vida de un componente se divide en tres fases:
+En un componente de clase distinguimos tres fases.
 
-- Montaje: cuando el componente se añade al DOM.
-- Actualización: cuando el componente se actualiza.
-- Desmontaje: cuando el componente se elimina del DOM.
+- **Montaje**. React construye la instancia, llama a `render` y, cuando se ha añadido el componente al DOM, ejecuta `componentDidMount`.
+- **Actualización**. Si cambian las props o el estado, puede volver a llamar a `render`. Tras confirmar una actualización ejecuta `componentDidUpdate`.
+- **Desmontaje**. Antes de retirar el componente, llama a `componentWillUnmount`.
 
-Dentro de este ciclo de vida, existe un conjunto de métodos que se ejecutan en el componente.
-
-Estos métodos se definen en la clase y se ejecutan en el orden que se muestran a continuación:
-
-- constructor
-- render
-- componentDidMount
-- componentDidUpdate
-- componentWillUnmount
-
-En cada uno de estos métodos podemos ejecutar código que nos permita controlar el comportamiento de nuestro componente.
+Puede haber cero o muchas actualizaciones. Si te suscribes a una sala en el montaje, cambia la suscripción al cambiar de sala y elimínala al desmontar. En componentes de función, un efecto con la sala como dependencia y una función de limpieza permite expresar esa misma sincronización.
 
 
 ##### Pon a prueba
@@ -1004,12 +991,12 @@ En cada uno de estos métodos podemos ejecutar código que nos permita controlar
 - **c)** destructor
 - **d)** onDestroy
 
-**4.** ¿En que orden se ejecutan los metodos del ciclo de vida?
+**4.** ¿Cuántas veces puede ejecutarse componentDidUpdate?
 
-- **a)** constructor, render, componentDidMount, componentDidUpdate, componentWillUnmount
-- **b)** render, constructor, componentDidMount
-- **c)** No hay orden definido.
-- **d)** componentWillUnmount, render, constructor
+- **a)** Ninguna o varias, según las actualizaciones.
+- **b)** Exactamente una al montar.
+- **c)** Solo al desmontar.
+- **d)** Una por cada llamada al constructor.
 
 ---
 
@@ -1413,33 +1400,30 @@ Para acceder al elemento del DOM, usamos la propiedad `current` de la referencia
 
 ## ¿Qué hace el hook `useLayoutEffect`?
 
-`useLayoutEffect` funciona igual que el hook `useEffect`, con la excepción de que este se dispara sincrónicamente después de leer todas las mutaciones del DOM.
-
-Llama `useLayoutEffect` en el nivel superior del componente.
+[`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) permite medir el DOM después de que React lo actualice y antes de que el navegador pinte. Por ejemplo, podemos colocar una etiqueta encima de un punto una vez conocida su altura.
 
 ```javascript
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
-useLayoutEffect(() => {
-  return () => {}
-}, [])
+function Etiqueta({ texto, y }) {
+  const ref = useRef(null)
+  const [alto, setAlto] = useState(0)
+
+  useLayoutEffect(() => {
+    setAlto(ref.current.getBoundingClientRect().height)
+  }, [texto])
+
+  return (
+    <div ref={ref} style={{ position: 'absolute', top: y - alto }}>
+      {texto}
+    </div>
+  )
+}
 ```
-
-`useLayoutEffect` recibe dos argumentos:
-
-- Una función callback que define el efecto.
-- Una lista de dependencias.
-
-Aunque el `useEffect` es el hook de renderizado más usado, si se necesita que los efectos del DOM muten cambiando la apariencia entre el efecto y el renderizado, entonces es conveniente que uses el `useLayoutEffect`.
 
 ##### Orden de ejecución del `useLayoutEffect`
 
-El orden de ejecución del `useLayoutEffect`, ya que se ejecuta de forma síncrona, al momento en que React termina de ejecutar todas las mutaciones, pero antes de renderizarlo en pantalla, es el siguiente:
-
-- El componente se actualiza por algún cambio de estado, props o el padre se re-renderiza
-- React renderiza el componente
-- Tu efecto es ejecutado
-- La pantalla se actualiza “visualmente”
+Al montar o cambiar el texto, el efecto mide la etiqueta y procesa la corrección antes del pintado. Si el tamaño puede cambiar también por otros motivos, observa el elemento con `ResizeObserver`. Reserva este hook para trabajo visual breve, ya que bloquea el pintado.
 
 
 ##### Pon a prueba
@@ -1453,10 +1437,10 @@ El orden de ejecución del `useLayoutEffect`, ya que se ejecuta de forma síncro
 - **c)** Solo funciona en el servidor.
 - **d)** No acepta dependencias.
 
-**2.** ¿Que argumentos recibe useLayoutEffect?
+**2.** ¿Qué argumentos recibe useLayoutEffect?
 
 - **a)** Solo una lista de dependencias.
-- **b)** Una funcion callback y una lista de dependencias.
+- **b)** Una función y una lista opcional de dependencias.
 - **c)** Solo una funcion callback.
 - **d)** Tres argumentos obligatorios.
 
@@ -1665,7 +1649,7 @@ function Otro() {
 }
 ```
 
-Los exports nombrados nos obligan a usar el mismo nombre en todos los archivos y, por tanto, nos aseguramos de que siempre estamos usando el nombre correcto.
+Las exportaciones nombradas obligan a identificar el nombre exportado. Para usar otro nombre local debes indicar el alias explícitamente, por ejemplo `import { Button as Boton } from "./button.jsx"`.
 
 ```javascript
 // button.jsx
@@ -1693,12 +1677,12 @@ function App() {
 - **c)** Solo funciona con componentes de clase.
 - **d)** No funciona en React.
 
-**2.** ¿Que ventaja tienen los exports nombrados?
+**2.** ¿Cómo puedes renombrar una exportación nombrada al importarla?
 
-- **a)** Obligan a usar el mismo nombre en todos los archivos.
-- **b)** Solo funcionan en TypeScript.
-- **c)** No tienen ventajas.
-- **d)** Permiten exportar mas de un componente por defecto.
+- **a)** Con un alias explícito, como import { Button as Boton } from "./button.jsx".
+- **b)** Usando export default en el import.
+- **c)** Es imposible renombrarla.
+- **d)** Cambiando la prop key.
 
 **3.** ¿Como se importa un componente con exportacion nombrada?
 
@@ -1993,23 +1977,23 @@ export default function App () {
 
 El contexto es una forma de pasar datos a través de la jerarquía de componentes sin tener que pasar props manualmente en cada nivel.
 
-Para crear un contexto en React usamos el hook `createContext`:
+Para crear un contexto, llama a [`createContext`](https://react.dev/reference/react/createContext) fuera del componente. El valor inicial se usa cuando falta un proveedor por encima del consumidor.
 
 ```javascript
 import { createContext } from 'react'
 
-const ThemeContext = createContext()
+const ThemeContext = createContext('light')
 ```
 
-Para usar el contexto, debemos envolver el árbol de componentes con el componente `Provider`:
+Desde React 19 puedes renderizar el propio contexto como proveedor. En React 18 y anteriores se usaba `<ThemeContext.Provider>`.
 
 ```javascript
-<ThemeContext.Provider value='dark'>
+<ThemeContext value='dark'>
   <App />
-</ThemeContext.Provider>
+</ThemeContext>
 ```
 
-Para consumir el contexto, debemos usar el hook `useContext`:
+Para leer el valor del proveedor más cercano puedes usar `useContext` o, desde React 19, `use(ThemeContext)`.
 
 ```javascript
 import { useContext } from 'react'
@@ -2039,12 +2023,12 @@ function Button() {
 - **c)** Usando createContext() de React.
 - **d)** No se puede crear, viene por defecto.
 
-**3.** ¿Que componente se usa para proveer el valor del contexto?
+**3.** ¿Cómo puedes proveer un valor de contexto desde React 19?
 
-- **a)** Context.Wrapper
-- **b)** Context.Provider
-- **c)** ContextProvider
-- **d)** ProvideContext
+- **a)** Pasando value a useContext.
+- **b)** Con <ThemeContext value="dark">.
+- **c)** Con useState dentro de createContext.
+- **d)** Con un atributo context en body.
 
 **4.** ¿Que hook se usa para consumir un contexto?
 
@@ -2168,10 +2152,12 @@ NOTA: `flushSync` puede afectar significativamente el rendimiento. Úsalo con mo
 
 ## ¿Qué son los Error Boundaries en React?
 
-Los Error Boundaries son componentes que nos permiten manejar los errores que se producen en el árbol de componentes. Para crear un Error Boundary, debemos crear un componente que implemente el método `componentDidCatch`:
+Un [Error Boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) permite mostrar una vista alternativa cuando falla el render de un descendiente. En una clase, `static getDerivedStateFromError` actualiza el estado para mostrar esa vista. Opcionalmente, `componentDidCatch` permite registrar el error.
 
 ```javascript
-class ErrorBoundary extends React.Component {
+import { Component } from 'react'
+
+class ErrorBoundary extends Component {
   constructor(props) {
     super(props)
     this.state = { hasError: false }
@@ -2195,7 +2181,7 @@ class ErrorBoundary extends React.Component {
 }
 ```
 
-De esta forma podemos capturar los errores que se producen en el árbol de componentes y mostrar un mensaje de error personalizado mientras evitamos que nuestra aplicación se rompa completamente.
+El límite no captura fallos del propio límite ni excepciones lanzadas directamente en un manejador de clic o en un temporizador. Para esos casos gestiona el error donde se produce.
 
 Ahora podemos envolver el árbol de componentes con el componente `ErrorBoundary`:
 
@@ -2230,12 +2216,12 @@ Por ahora no existe una forma nativa de crear un Error Boundary en una función 
 - **c)** No existen en React.
 - **d)** Hooks para capturar errores.
 
-**2.** ¿Que metodo debe implementar un Error Boundary?
+**2.** ¿Qué método estático permite mostrar una vista alternativa tras un error de render?
 
-- **a)** handleError
-- **b)** componentDidCatch
-- **c)** errorHandler
-- **d)** componentWillError
+- **a)** componentDidMount
+- **b)** getDerivedStateFromError
+- **c)** shouldComponentUpdate
+- **d)** componentWillUnmount
 
 **3.** ¿Se pueden crear Error Boundaries con componentes funcionales nativamente?
 
@@ -3276,35 +3262,35 @@ Combínalo con `useCallback` o `useMemo` para mantener estables las props de tip
 - `createRoot` crea un root concurrente en el cliente: `const root = createRoot(container); root.render(<App />);`. Activa características como `useTransition`, `Suspense` para datos o el batching automático.
 - `hydrateRoot` conecta HTML generado en el servidor con React en el cliente manteniendo el DOM existente, imprescindible para SSR y streaming.
 
-En proyectos nuevos usa siempre `createRoot` o `hydrateRoot`. Si actualizas un proyecto antiguo a React 19, tendrás que [migrar `ReactDOM.render` a `createRoot`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-reactdom-render).
+Si el contenedor está vacío, usa `createRoot`. Para reutilizar HTML generado por React en el servidor, elige `hydrateRoot`. Si tu proyecto todavía usa la API clásica, al pasar a React 19 tendrás que [migrar `ReactDOM.render` a `createRoot`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-reactdom-render).
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Cual es el estado actual de ReactDOM.render?
+**1.** ¿Cuál es el estado actual de ReactDOM.render?
 
 - **a)** Es la forma recomendada actualmente.
 - **b)** Es la API legacy previa a React 18, eliminada en React 19.
 - **c)** Solo funciona con TypeScript.
-- **d)** Nunca ha existido ese metodo.
+- **d)** Nunca ha existido ese método.
 
-**2.** ¿Que caracteristicas activa createRoot?
+**2.** ¿Qué características activa createRoot?
 
-- **a)** Ninguna caracteristica especial.
-- **b)** Solo hooks basicos.
-- **c)** useTransition, Suspense para datos y batching automatico.
-- **d)** Solo TypeScript support.
+- **a)** Ninguna característica especial.
+- **b)** Solo hooks básicos.
+- **c)** useTransition, Suspense para datos y batching automático.
+- **d)** Solo compatibilidad con TypeScript.
 
-**3.** ¿Para que se usa hydrateRoot?
+**3.** ¿Para qué se usa hydrateRoot?
 
 - **a)** Optimizar el rendimiento del DOM.
 - **b)** Crear componentes de servidor.
-- **c)** No existe ese metodo.
+- **c)** No existe ese método.
 - **d)** Conectar HTML generado en el servidor con React en el cliente manteniendo el DOM existente.
 
-**4.** ¿Que metodos se recomiendan usar en proyectos nuevos?
+**4.** ¿Qué métodos se recomiendan usar en proyectos nuevos?
 
 - **a)** createRoot o hydrateRoot.
 - **b)** mountRoot y unmountRoot.
@@ -3553,35 +3539,22 @@ Usa estado solo para datos **independientes** que cambian con el tiempo por inte
 
 ## ¿Qué es una _stale closure_ y cómo afecta a los hooks?
 
-Una **stale closure** (clausura obsoleta) ocurre cuando una función “recuerda” valores de un render anterior en lugar de los más recientes. Es un clásico con `useEffect`, `setTimeout`, suscripciones o callbacks memorizados.
+Una **stale closure** es una función que sigue leyendo valores de un render anterior cuando esperabas los actuales. Por ejemplo, si un intervalo se crea al montar con `count` igual a 0 y su callback llama a `setCount(count + 1)`, en cada tick intentará guardar 1.
 
 ```javascript
+import { useEffect, useState } from 'react'
+
 function Timer() {
   const [count, setCount] = useState(0)
-
   useEffect(() => {
-    const id = setInterval(() => {
-      // ❌ puede leer siempre el count inicial (0)
-      setCount(count + 1)
-    }, 1000)
-    return () => clearInterval(id)
-  }, []) // deps vacías → la función captura count=0
-
-  // ✅ forma funcional: siempre parte del valor actual
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCount(c => c + 1)
-    }, 1000)
+    const id = setInterval(() => setCount(c => c + 1), 1000)
     return () => clearInterval(id)
   }, [])
+  return <p>{count} segundos</p>
 }
 ```
 
-Cómo evitarlas:
-
-- Incluye en el array de dependencias todo valor reactivo que uses.
-- Prefiere la forma funcional de `setState` cuando actualices basándote en el valor anterior.
-- Para lecturas “siempre frescas” sin re-subscribir, a veces se usa un ref (`useRef`) o patrones más avanzados.
+El actualizador recibe el estado pendiente y el intervalo ya no necesita capturar `count`. Incluye las dependencias reactivas que determinan la sincronización. Si solo necesitas leer el valor más reciente al recibir un evento del efecto, considera [`useEffectEvent`](#para-qué-sirve-useeffectevent).
 
 
 ##### Pon a prueba
@@ -3625,10 +3598,10 @@ Estrategias habituales:
 ```javascript
 const value = useMemo(
   () => ({ user, login, logout }),
-  [user] // login/logout con useCallback estables
+  [user, login, logout]
 )
 
-return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+return <AuthContext value={value}>{children}</AuthContext>
 ```
 
 Si el contexto cambia muy a menudo (input en cada tecla), casi seguro no debería vivir en un Provider de alto nivel.
@@ -3722,26 +3695,26 @@ import { useState, startTransition } from 'react'
 
 function Search({ items }) {
   const [query, setQuery] = useState('')
-  const [filtered, setFiltered] = useState(items)
+  const [filter, setFilter] = useState('')
 
   function onChange(e) {
     const value = e.target.value
     setQuery(value) // urgente: el input no debe ir retrasado
     startTransition(() => {
-      setFiltered(items.filter(i => i.includes(value))) // no urgente
+      setFilter(value) // el render de los resultados puede esperar
     })
   }
 
   return (
     <>
       <input value={query} onChange={onChange} />
-      <List items={filtered} />
+      <List items={items} filter={filter} />
     </>
   )
 }
 ```
 
-Diferencias con un `setState` normal:
+En este ejemplo `List` está memoizado y filtra los datos al renderizar. [`startTransition`](https://react.dev/reference/react/startTransition) llama a su callback de inmediato. Un cálculo largo dentro de ese callback seguiría bloqueando el hilo principal.
 
 - Las actualizaciones urgentes se sienten instantáneas.
 - Las de transición pueden quedar “atrás” o mostrarse con `isPending` vía `useTransition`.
@@ -4512,15 +4485,15 @@ function Direccion() {
 ### ¿Por qué debemos utilizar una función para actualizar el estado de React?
 
 1. **c)** Porque el estado debe ser inmutable y React necesita saber cuando re-renderizar.
-2. **b)** De forma asincrona, cuando React lo considere oportuno.
-3. **d)** Que la integridad de la UI respecto a los datos que renderiza siempre es correcta.
+2. **b)** La instantánea del render que creó el manejador.
+3. **d)** Dos reemplazos por 1.
 
 ### ¿Qué es el ciclo de vida de un componente en React?
 
 1. **a)** Montaje, actualizacion y desmontaje.
 2. **c)** componentDidMount
 3. **b)** componentWillUnmount
-4. **a)** constructor, render, componentDidMount, componentDidUpdate, componentWillUnmount
+4. **a)** Ninguna o varias, según las actualizaciones.
 
 ### ¿Por qué puede ser mala práctica usar el `index` como key en un listado de React?
 
@@ -4573,7 +4546,7 @@ function Direccion() {
 ### ¿Qué hace el hook `useLayoutEffect`?
 
 1. **a)** Igual que useEffect, pero se dispara sincronicamente despues de las mutaciones del DOM.
-2. **b)** Una funcion callback y una lista de dependencias.
+2. **b)** Una función y una lista opcional de dependencias.
 3. **c)** Cuando los efectos del DOM necesitan mutar la apariencia antes de mostrar en pantalla.
 4. **b)** Despues de que React renderiza el componente pero antes de actualizar la pantalla visualmente.
 
@@ -4597,7 +4570,7 @@ function Direccion() {
 ### ¿Por qué es recomendable exportar los componentes de React de forma nombrada?
 
 1. **b)** Permite usar cualquier nombre al importar, lo que puede causar inconsistencias.
-2. **a)** Obligan a usar el mismo nombre en todos los archivos.
+2. **a)** Con un alias explícito, como import { Button as Boton } from "./button.jsx".
 3. **d)** import { Button } from './button.jsx'
 
 ### ¿Cómo puedes exportar múltiples componentes de un mismo archivo?
@@ -4626,7 +4599,7 @@ function Direccion() {
 
 1. **c)** Una forma de pasar datos a traves de la jerarquia de componentes sin pasar props manualmente.
 2. **c)** Usando createContext() de React.
-3. **b)** Context.Provider
+3. **b)** Con <ThemeContext value="dark">.
 4. **c)** useContext
 
 ### ¿Qué es el `SyntheticEvent` en React?
@@ -4644,7 +4617,7 @@ function Direccion() {
 ### ¿Qué son los Error Boundaries en React?
 
 1. **a)** Componentes que manejan errores en el arbol de componentes.
-2. **b)** componentDidCatch
+2. **b)** getDerivedStateFromError
 3. **c)** No, se necesita usar componentes de clase o librerias como react-error-boundary.
 4. **b)** Evitan que la aplicacion se rompa completamente al capturar errores.
 
@@ -4760,7 +4733,7 @@ function Direccion() {
 ### ¿Qué diferencia hay entre `ReactDOM.render`, `createRoot` y `hydrateRoot`?
 
 1. **b)** Es la API legacy previa a React 18, eliminada en React 19.
-2. **c)** useTransition, Suspense para datos y batching automatico.
+2. **c)** useTransition, Suspense para datos y batching automático.
 3. **d)** Conectar HTML generado en el servidor con React en el cliente manteniendo el DOM existente.
 4. **a)** createRoot o hydrateRoot.
 

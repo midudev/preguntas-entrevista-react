@@ -146,7 +146,7 @@ export const descriptions: Record<string, string> = {
   'que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root':
     'Compara la API clásica de ReactDOM con createRoot para una interfaz nueva y hydrateRoot para conectar una vista cuyo HTML ya llegó desde el servidor.',
   'que-diferencia-hay-entre-render-to-static-node-stream-y-render-to-pipeable-stream':
-    'Compara los flujos de HTML de React en Node.js. Elige entre una página estática y una respuesta que permita hidratar la interfaz en el navegador.',
+    'React 19 ya no incluye renderToStaticNodeStream. Aprende cuándo usar renderToPipeableStream para SSR o prerenderToNodeStream para HTML estático.',
   'que-diferencia-hay-entre-use-effect-y-use-layout-effect':
     'useLayoutEffect permite medir el DOM antes de que el navegador pinte. Compara su coste con useEffect y decide cuándo es necesario bloquear el pintado.',
   'que-es-concurrent-react-y-que-problemas-resuelve':

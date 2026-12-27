@@ -39,36 +39,26 @@
   {
     "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-q-2",
     "question_id": "por-que-es-recomendable-exportar-los-componentes-de-react-de-forma-nombrada",
-    "question": "¿Que ventaja tienen los exports nombrados?",
+    "question": "¿Cómo puedes renombrar una exportación nombrada al importarla?",
     "alternatives": [
       {
         "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-7",
-        "text": "Obligan a usar el mismo nombre en todos los archivos.",
+        "text": "Con un alias explícito, como import { Button as Boton } from \"./button.jsx\".",
         "is_correct": true
       },
       {
         "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-8",
-        "text": "Son mas rapidos.",
+        "text": "Es imposible renombrarla.",
         "is_correct": false
       },
       {
         "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-9",
-        "text": "Permiten exportar mas de un componente por defecto.",
+        "text": "Cambiando la prop key.",
         "is_correct": false
       },
       {
         "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-10",
-        "text": "No requieren imports.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-11",
-        "text": "Solo funcionan en TypeScript.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-es-recomendable-exportar-los-componentes-de-forma-nombrada-a-12",
-        "text": "No tienen ventajas.",
+        "text": "Usando export default en el import.",
         "is_correct": false
       }
     ]
