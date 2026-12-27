@@ -6,7 +6,7 @@
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-1",
-        "text": "Es la API legacy previa a React 18, esta en desuso.",
+        "text": "Es la API legacy previa a React 18, eliminada en React 19.",
         "is_correct": true
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "id": "que-diferencia-hay-entre-react-dom-render-create-root-y-hydrate-root-a-6",
-        "text": "No existe ese metodo.",
+        "text": "Nunca ha existido ese metodo.",
         "is_correct": false
       }
     ]
