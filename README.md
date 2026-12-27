@@ -197,9 +197,9 @@ Es una biblioteca muy popular y es usada por muchas empresas como Facebook, Netf
 Enlaces de interés:
 
 - [Curso de React.js](https://midu.link/react)
-- [Documentación oficial de React en Español](https://es.reactjs.org/)
+- [Documentación oficial de React en Español](https://es.react.dev/)
 - [Introduction to React.js de Facebook (2013)](https://www.youtube.com/watch?v=XxVg_s8xAms)
-- [Documentación oficial de React actualizada](https://beta.reactjs.org/) en inglés
+- [Documentación oficial de React actualizada](https://react.dev/) en inglés
 
 **[⬆ Volver a índice](#índice)**
 
@@ -211,7 +211,7 @@ Las características principales de React son:
 
 - **Componentes**: React está basado en la componentización de la UI. La interfaz se divide en componentes independientes, que contienen su propio estado. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz.
 
-- **Virtual DOM**: React usa un DOM virtual para renderizar los componentes. El DOM virtual es una representación en memoria del DOM real. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz. En lugar de modificar el DOM real, React modifica el DOM virtual y, a continuación, compara el DOM virtual con el DOM real. De esta forma, React sabe qué cambios se deben aplicar al DOM real.
+- **Reconciliación**. React compara el árbol de elementos nuevo con el anterior. Durante el _commit_ aplica al DOM los cambios que necesita la interfaz.
 
 - **Declarativo**: React es declarativo, lo que significa que no se especifica cómo se debe realizar una tarea, sino qué se debe realizar. Esto hace que el código sea más fácil de entender y de mantener.
 
@@ -280,7 +280,7 @@ import { createElement } from 'react'
 
 function Hello() {
   // un componente es una función! 👀
-  return React.createElement(
+  return createElement(
     'h1', // elemento a renderizar
     null, // atributos del elemento
     'Hola Mundo 👋🌍!' // contenido del elemento
@@ -288,7 +288,7 @@ function Hello() {
 }
 ```
 
-Esto es muy tedioso y poco legible. Por eso, React usa JSX para declarar qué debe renderizar. Por eso usamos JSX de esta forma:
+Con JSX podemos expresar el mismo árbol de forma más concisa.
 
 ```jsx
 function Hello() {
@@ -304,11 +304,25 @@ Ambos códigos son equivalentes.
 
 #### ¿Cómo se transforma el JSX?
 
-**El JSX se transforma en código JavaScript compatible en el navegador usando un _transpilador_ o _compilador_**. El más famoso es a día de hoy Babel, que utiliza una serie de plugins para ser compatible con la transformación, pero existen otros como SWC.
+El compilador (por ejemplo, Babel o SWC) transforma JSX en llamadas de JavaScript. Con la transformación moderna, este componente:
 
-Puedes ver cómo se transforma el JSX en el [playground de código de Babel](https://babeljs.io/repl#?browsers=defaults%2C%20not%20ie%2011%2C%20not%20ie_mob%2011&build=&builtIns=false&corejs=3.21&spec=false&loose=false&code_lz=GYVwdgxgLglg9mABACQKYBt10QCgJSIDeAUIogE6pQjlIA8AFgIwB8yc6AhogLLgAm2QLwbgaR3APBuBYfYCEdAPTMWxAL5A&debug=false&forceAllTransforms=false&modules=false&shippedProposals=false&evaluate=false&fileSize=false&timeTravel=false&sourceType=module&lineWrap=true&presets=env%2Creact%2Cstage-2&prettier=false&targets=&version=7.25.3&externalPlugins=&assumptions=%7B%7D).
+```jsx
+export function Saludo() {
+  return <h1>Hola</h1>
+}
+```
 
-Hay casos especiales en los que un transpilador no es necesario. Por ejemplo, **Deno tiene soporte nativo para la sintaxis JSX** y no es necesario transformar el código para hacerlo compatible.
+se convierte en algo equivalente a:
+
+```js
+import { jsx } from 'react/jsx-runtime'
+
+export function Saludo() {
+  return jsx('h1', { children: 'Hola' })
+}
+```
+
+El compilador añade el import automáticamente. La transformación clásica usaba `React.createElement`. [React 19 requiere la transformación moderna](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#new-jsx-transform-is-now-required) para soportar funcionalidades como `ref` en las props.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -1024,33 +1038,27 @@ Con esto, lo que hemos hecho es _elevar el estado_. Lo hemos movido desde el com
 
 #### ¿Qué hace el hook `useEffect`?
 
-El hook `useEffect` se usa para ejecutar código cuando se renderiza el componente o cuando cambian las dependencias del efecto.
-
-Recibe dos parámetros:
-
-- La función que se ejecutará al cambiar las dependencias o al renderizar el componente.
-- Un array de dependencias. Si cambia el valor de alguna dependencia, ejecutará la función.
-
-En este ejemplo mostramos un mensaje en consola cuando carga el componente y cada vez que cambia el valor de `count`:
+`useEffect` sincroniza el componente con algo externo, como un reproductor de vídeo. React ejecuta el efecto en el cliente después de confirmar los cambios en el DOM.
 
 ```jsx
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-function Counter() {
-  const [count, setCount] = useState(0)
-
+function Video({ src, reproduciendo }) {
+  const ref = useRef(null)
   useEffect(() => {
-    console.log('El contador se ha actualizado')
-  }, [count])
-
-  return (
-    <>
-      <p>Contador: {count}</p>
-      <button onClick={() => setCount(count + 1)}>Aumentar</button>
-    </>
-  )
+    const video = ref.current
+    if (reproduciendo) video.play().catch(console.error)
+    else video.pause()
+  }, [src, reproduciendo])
+  return <video muted ref={ref} src={src} />
 }
 ```
+
+- Sin segundo argumento, el efecto se ejecuta tras cada render confirmado.
+- Con `[]` se ejecuta al montar. En desarrollo, `StrictMode` puede repetir el ciclo para comprobar la limpieza.
+- Con `[src, reproduciendo]` se ejecuta al montar y cuando cambia algún valor según `Object.is`.
+
+Si devuelves una función de limpieza, React la llama antes de volver a ejecutar el efecto con otras dependencias y al desmontar. [Referencia de useEffect](https://react.dev/reference/react/useEffect).
 
 **[⬆ Volver a índice](#índice)**
 
@@ -1058,13 +1066,13 @@ function Counter() {
 
 #### Explica casos de uso del hook `useEffect`
 
-Podemos usar el hook `useEffect` de diferentes formas, tales como:
+Usa `useEffect` para mantener sincronizado un recurso externo mientras el componente está en pantalla.
 
-- Ejecutar código cuando se renderiza el componente, cuando cambian las dependencias del efecto o cuando se desmonta el componente.
-- Por eso puede ser útil para hacer llamadas a APIs, ya que sea nada más montar el componente o cuando cambian las dependencias.
-- Realizar tracking de eventos, como Google Analytics, para saber qué páginas visitan los usuarios.
-- Podemos validar un formulario para que cada vez que cambie el estado, podamos actualizar la UI y mostrar dónde están los errores.
-- Podemos suscribirnos a eventos del navegador, como por ejemplo el evento `resize` para saber cuando el usuario cambia el tamaño de la ventana.
+- Conecta un chat a la sala seleccionada y desconéctalo al cambiar de sala.
+- Suscríbete a un evento del navegador y elimina el manejador al desmontar.
+- Si cargas datos al cambiar una búsqueda, cancela la petición anterior o ignora las respuestas obsoletas.
+
+Si el error de un formulario se deduce de sus campos, puedes calcularlo durante el render. Si quieres enviar los datos al pulsar un botón, usa el manejador del evento o una acción del formulario. [Cuándo puedes evitar un efecto](https://react.dev/learn/you-might-not-need-an-effect).
 
 **[⬆ Volver a índice](#índice)**
 
@@ -1163,7 +1171,7 @@ Como ves en `App` estamos usando el componente dos veces. Si pusieramos una id a
 
 #### ¿Cómo podemos ejecutar código cuando el componente se monta?
 
-Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` sin pasarle ninguna dependencia. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
+Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` con un array de dependencias vacío (`[]`). Si omites el array, se repetirá tras cada render confirmado. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
 
 ```jsx
 import { useEffect } from 'react'
@@ -1173,7 +1181,7 @@ function Component() {
     console.log('El componente se ha montado')
   }, [])
 
-  return <p>Abre la consola y re-dimensiona la ventana</p>
+  return <p>Abre la consola para ver el mensaje</p>
 }
 ```
 
@@ -1287,39 +1295,18 @@ Enlaces de interés:
 
 #### ¿Cómo puedes inicializar un proyecto de React desde cero?
 
-Existen diversas formas de inicializar un proyecto de React desde cero. Entre las más populares están:
-
-- [Vite](https://vitejs.dev/guide/#scaffolding-your-first-vite-project)
+Si quieres aprender React o crear una aplicación de cliente, puedes empezar con [Vite](https://vite.dev/guide/). Elige la plantilla `react-ts` si prefieres TypeScript.
 
 ```bash
-npm create vite@latest my-app -- --template react
+npm create vite@latest mi-app -- --template react
+cd mi-app
+npm install
+npm run dev
 ```
 
-- [Create React App](https://create-react-app.dev/docs/getting-started)
+Para una aplicación con rutas, carga de datos y renderizado en el servidor, [React recomienda empezar con un framework](https://react.dev/learn/creating-a-react-app) como React Router o Next.js. Con Vite puedes elegir esas piezas por separado.
 
-```bash
-npx create-react-app my-app
-```
-
-> La opción más popular y recomendada hoy en día es Vite. <small>Fuente [npm trends](https://npmtrends.com/@vitejs/plugin-react-vs-create-react-app).</small>
-
-Usando un Framework, entre las más populares están:
-
-- [Nextjs](https://nextjs.org/docs/getting-started)
-
-```bash
-npx create-next-app@latest my-app
-```
-
-- [Gatsby](https://www.gatsbyjs.com/docs/quick-start/)
-
-```bash
-npm init gatsby
-```
-
-> La opción más popular y recomendada hoy en día es Nextjs. <small>Fuente [npm trends](https://npmtrends.com/gatsby-vs-next)</small>
-
-Cada uno de ellos es un empaquetador de aplicaciones web. Se encargan de resolver las dependencias de tu proyecto, levantar un entorno de desarrollo que se refresca automáticamente con cada cambio y de empaquetar tu aplicación para producción con todos los archivos estáticos necesarios y mucho más.
+[Create React App quedó en desuso](https://react.dev/blog/2025/02/14/sunsetting-create-react-app). Si lo encuentras en un proyecto antiguo, planifica la migración según las necesidades de la aplicación.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -2017,6 +2004,8 @@ Los hooks en React tienen dos reglas fundamentales, y respetarlas es clave para 
 
 ¿Por qué existe esta restricción? Porque React identifica cada hook por su orden de ejecución. Si ese orden cambia entre renderizados, React puede mezclar estados y efectos, generando bugs difíciles de depurar.
 
+La API [`use`](https://react.dev/reference/react/use) admite bucles y condiciones. Debes llamarla durante el render de un componente o un hook y fuera de bloques `try/catch`.
+
 Ejemplo incorrecto:
 
 ```jsx
@@ -2053,13 +2042,12 @@ Para ayudarte a cumplir estas reglas de forma consistente, es muy recomendable u
 
 #### ¿Qué diferencia hay entre `useEffect` y `useLayoutEffect`?
 
-Aunque ambos son muy parecidos, tienen una pequeña diferencia en el momento en el que se ejecutan.
+Ambos efectos pueden leer el DOM actualizado. La diferencia es cuándo puede pintar el navegador.
 
-`useLayoutEffect` se ejecuta de forma síncrona inmediatamente después que React haya actualizado completamente el DOM tras el renderizado. Puede ser útil si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla.
+- `useLayoutEffect` se ejecuta tras actualizar el DOM y bloquea el pintado hasta que termina. Sirve para medir un tooltip y corregir su posición antes de que el usuario vea un salto.
+- `useEffect` suele dejar pintar primero, aunque React puede ejecutarlo antes si responde a una interacción. Es la opción habitual para suscripciones o conexiones.
 
-`useEffect` se ejecuta de forma asíncrona tras el renderizado, pero no asegura que el DOM se haya actualizado. Es decir, si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla, no podrás hacerlo con `useEffect` porque no tienes la garantía de que el DOM se haya actualizado.
-
-Normalmente, el 99% de las veces, vas a querer utilizar `useEffect` y, además, tiene mejor rendimiento, ya que no bloquea el renderizado.
+Ninguno se ejecuta al generar HTML en el servidor. [Cuándo usar useLayoutEffect](https://react.dev/reference/react/useLayoutEffect).
 
 **[⬆ Volver a índice](#índice)**
 
@@ -2177,7 +2165,7 @@ app.get('/', (req, res) => {
 Esto nos devolverá el HTML de la aplicación al acceder a la ruta `/`.
 
 ```html
-<h1 data-reactroot="">Hola mundo</h1>
+<h1>Hola mundo</h1>
 ```
 
 **[⬆ Volver a índice](#índice)**
@@ -3125,6 +3113,8 @@ Por ahora no existe una forma nativa de crear un Error Boundary en una función 
 
 #### ¿Qué son las Forward Refs?
 
+En React 19 puedes recibir `ref` directamente como prop en componentes de función. El ejemplo usa `forwardRef` para mantener compatibilidad con React 18.
+
 El reenvío de referencia o _Forward Refs_ es una técnica que nos permite acceder a una referencia de un componente hijo desde un componente padre.
 
 ```jsx
@@ -3164,48 +3154,25 @@ Para la gran mayoría de componentes esto no es necesario pero puede ser útil p
 
 #### ¿Cómo puedo validar el tipo de mis props?
 
-React proporciona una forma de validar el tipo de las props de un componente en tiempo de ejecución y en modo desarrollo. Esto es útil para asegurarnos de que los componentes se están utilizando correctamente.
+En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops-for-functions). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
 
-El paquete se llama `prop-types` y se puede instalar con `npm install prop-types`.
+```tsx
+type SaludoProps = { nombre: string; idioma?: 'es' | 'en' }
 
-```jsx
-import PropTypes from 'prop-types'
-
-function App(props) {
-  return <h1>{props.title}</h1>
-}
-
-App.propTypes = {
-  title: PropTypes.string.isRequired,
+function Saludo({ nombre, idioma = 'es' }: SaludoProps) {
+  return <h1>{idioma === 'es' ? 'Hola' : 'Hello'}, {nombre}</h1>
 }
 ```
 
-En este ejemplo, estamos validando que la prop `title` sea de tipo `string` y que sea obligatoria.
-
-Existen una colección de _PropTypes_ ya definidas para ayudarte a comprobar los tipos de las props más comunes:
-
-```js
-PropTypes.number // número
-PropTypes.string // string
-PropTypes.array // array
-PropTypes.object // objeto
-PropTypes.bool // un booleano
-PropTypes.func // función
-PropTypes.node // cualquier cosa renderizable en React, como un número, string, elemento, array, etc.
-PropTypes.element // un elemento React
-PropTypes.symbol // un Symbol de JavaScript
-PropTypes.any // cualquier tipo de dato
-```
-
-A todas estas se le puede añadir la propiedad `isRequired` para indicar que es obligatoria.
-
-> Otra opción es usar TypeScript, un lenguaje de programación que compila a JavaScript y que ofrece validación de tipos de forma estática. Ten en cuenta que mientras que TypeScript comprueba los tipos en tiempo de compilación, las PropTypes lo hacen en tiempo de ejecución.
+TypeScript detecta durante el desarrollo que falta `nombre` o que `idioma` tiene un valor inválido. Los tipos desaparecen al compilar. Si el dato viene de una API, comprueba su estructura en tiempo de ejecución antes de pasarlo al componente.
 
 **[⬆ Volver a índice](#índice)**
 
 ---
 
 #### ¿Cómo puedo validar las propiedades de un objeto con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { title: { text: string; color: string } }`.
 
 Para validar una prop de tipo objeto se suele usar `PropTypes.shape`, donde defines la estructura esperada campo por campo.
 
@@ -3243,6 +3210,8 @@ App.propTypes = {
 ---
 
 #### ¿Cómo puedo validar las propiedades de un array con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { items: { text: string }[] }`.
 
 Para validar arrays en PropTypes se usa `PropTypes.arrayOf`, indicando el tipo que debe tener cada elemento.
 
@@ -3389,21 +3358,22 @@ export default ListaItems
 El hook `useTransition` etiqueta como “no urgentes” las actualizaciones que envuelves con `startTransition`, permitiendo que la UI siga respondiendo a interacciones prioritarias mientras React calcula los cambios costosos. Devuelve `[isPending, startTransition]`; `isPending` indica si hay una transición en curso.
 
 ```jsx
-import { useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 
 function FilterableList({ items }) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState(items)
+  const [filter, setFilter] = useState('')
+  const results = useMemo(
+    () => items.filter(item => item.toLowerCase().includes(filter)),
+    [items, filter]
+  )
   const [isPending, startTransition] = useTransition()
 
   const handleChange = event => {
     const value = event.target.value
     setQuery(value)
     startTransition(() => {
-      const filtered = items.filter(item =>
-        item.toLowerCase().includes(value.toLowerCase())
-      )
-      setResults(filtered)
+      setFilter(value.toLowerCase())
     })
   }
 
@@ -3421,7 +3391,7 @@ function FilterableList({ items }) {
 }
 ```
 
-Úsalo cuando una actualización de estado dispara renders pesados (filtrar, ordenar, pintar cientos de filas) y quieres mantener la sensación de fluidez.
+El campo se actualiza de inmediato. El filtro cambia en una transición y React puede interrumpir el render de los resultados. El callback de `startTransition` se ejecuta inmediatamente, así que hacer el cálculo pesado dentro de él bloquearía igualmente el hilo principal.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3429,36 +3399,31 @@ function FilterableList({ items }) {
 
 #### ¿Para qué sirve el hook `useActionState`?
 
-`useActionState` simplifica el ciclo de vida de formularios que ejecutan Server Actions. Devuelve `[state, action, isPending]`: `state` es la respuesta más reciente, `action` se pasa al `<form action={...}>` y `isPending` indica si hay una petición en curso.
+[`useActionState`](https://react.dev/reference/react/useActionState) guarda el último resultado de una acción y expone si hay trabajo pendiente. La función recibe el estado anterior como primer argumento. Cuando la conectas a un formulario, el segundo es el `FormData`.
 
 ```jsx
-'use client'
-
 import { useActionState } from 'react'
 
-async function createTodo(prevState, formData) {
-  'use server'
-  const title = formData.get('title')
-  if (!title) return { error: 'El título es obligatorio' }
-  await saveTodoInDb(title)
-  return { ok: true }
-}
+function Lista({ guardar }) {
+  async function crear(anterior, datos) {
+    const titulo = datos.get('titulo')?.trim()
+    if (!titulo) return { ...anterior, error: 'Escribe un título' }
+    await guardar(titulo)
+    return { total: anterior.total + 1, error: null }
+  }
 
-export function TodoForm() {
-  const [state, action, isPending] = useActionState(createTodo, { ok: false })
-
+  const [estado, accion, pendiente] = useActionState(crear, { total: 0 })
   return (
-    <form action={action}>
-      <input name='title' placeholder='Comprar leche' />
-      <button disabled={isPending}>{isPending ? 'Creando…' : 'Crear'}</button>
-      {state.error && <p>{state.error}</p>}
-      {state.ok && <p>Todo creado ✅</p>}
+    <form action={accion}>
+      <input name="titulo" required />
+      <button disabled={pendiente}>Añadir</button>
+      <p role="status">{estado.error ?? 'Guardadas: ' + estado.total}</p>
     </form>
   )
 }
 ```
 
-Así evitas crear estados manuales para “loading”, errores o resultados.
+La acción puede ejecutarse en el cliente o ser una función de servidor. Si llamas a `accion` manualmente fuera de una prop de acción, envuelve la llamada en `startTransition` para que React gestione el estado pendiente.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3466,49 +3431,40 @@ Así evitas crear estados manuales para “loading”, errores o resultados.
 
 #### ¿Qué problema resuelve el hook `useOptimistic`?
 
-`useOptimistic` permite mostrar datos temporales (optimistas) inmediatamente tras la interacción del usuario, antes de recibir la confirmación del servidor. Devuelve `[optimisticState, addOptimisticValue]` y una función reductora que decide cómo combinar el estado actual con el optimista.
+[`useOptimistic`](https://react.dev/reference/react/useOptimistic) permite mostrar el resultado esperado mientras una acción está pendiente. Al terminar la acción, React vuelve a mostrar el valor confirmado.
 
 ```jsx
-'use client'
+import { useOptimistic, useState } from 'react'
 
-import { useOptimistic } from 'react'
+function Favorito({ inicial, guardar }) {
+  const [guardado, confirmar] = useState(inicial)
+  const [visible, anticipar] = useOptimistic(guardado)
+  const [error, setError] = useState(null)
 
-export function Comments({ initialComments, submitComment }) {
-  const [comments, addOptimisticComment] = useOptimistic(
-    initialComments,
-    (current, optimistic) => [optimistic, ...current]
-  )
-
-  const handleSubmit = async event => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const message = formData.get('message')?.toString() ?? ''
-    const id = crypto.randomUUID()
-
-    addOptimisticComment({ id, message, pending: true })
-    await submitComment(formData)
-    event.currentTarget.reset()
+  async function cambiar() {
+    const siguiente = !guardado
+    anticipar(siguiente)
+    setError(null)
+    try {
+      await guardar(siguiente)
+      confirmar(siguiente)
+    } catch {
+      setError('No se pudo guardar. Vuelve a intentarlo.')
+    }
   }
 
   return (
-    <>
-      <form onSubmit={handleSubmit}>
-        <textarea name='message' />
-        <button>Enviar</button>
-      </form>
-      <ul>
-        {comments.map(comment => (
-          <li key={comment.id}>
-            {comment.message} {comment.pending && <small>(enviando…)</small>}
-          </li>
-        ))}
-      </ul>
-    </>
+    <form action={cambiar}>
+      <button disabled={visible !== guardado} aria-pressed={visible}>
+        {visible ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+      </button>
+      <p role="status">{error}</p>
+    </form>
   )
 }
 ```
 
-Si la acción falla, deberás revertir manualmente el estado optimista (por ejemplo, eliminando el comentario temporal y mostrando un error).
+Llama al actualizador optimista dentro de una acción, como `<form action>`, o de `startTransition`. Si falla `guardar`, el valor confirmado sigue intacto y el cambio temporal desaparece automáticamente.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3516,7 +3472,7 @@ Si la acción falla, deberás revertir manualmente el estado optimista (por ejem
 
 #### ¿Cómo funciona el hook `useFormStatus` y qué aporta junto a las Server Actions?
 
-`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y el `formData` más reciente. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
+`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y `data` (el `FormData` durante el envío). El hook lee un formulario antecesor, así que debes llamarlo en un componente hijo. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
 
 ```jsx
 'use client'
@@ -3548,38 +3504,24 @@ Cada botón o indicador dentro del formulario accede al mismo estado sin necesid
 
 #### ¿Qué es el hook `useFormState` y cuándo conviene usarlo?
 
-`useFormState` enlaza el resultado más reciente de una Server Action con la UI del formulario. Recibe la acción y el estado inicial y devuelve `[state, formAction]`. Es perfecto para mostrar mensajes de error o éxito justo después del envío.
+`useFormState` era el nombre de una API de React DOM en versiones Canary. [React 19 la renombró a `useActionState`](https://react.dev/blog/2024/12/05/react-19#new-hook-useactionstate). Si encuentras el nombre anterior en un tutorial, cambia el import y aprovecha el tercer valor de la tupla.
 
 ```jsx
-'use client'
+import { useActionState } from 'react'
 
-import { useFormState } from 'react-dom'
-
-async function updatePassword(prevState, formData) {
-  'use server'
-  const password = formData.get('password')?.toString() ?? ''
-  if (password.length < 12) {
-    return { error: 'Debe tener al menos 12 caracteres' }
-  }
-  await savePassword(password)
-  return { success: true }
-}
-
-export function PasswordForm() {
-  const [state, action] = useFormState(updatePassword, { success: false })
-
+function Formulario({ actualizar }) {
+  const [mensaje, enviar, pendiente] = useActionState(actualizar, '')
   return (
-    <form action={action}>
-      <input name='password' type='password' />
-      <button>Cambiar contraseña</button>
-      {state.error && <p>{state.error}</p>}
-      {state.success && <p>Contraseña actualizada ✅</p>}
+    <form action={enviar}>
+      <input name="nombre" />
+      <button disabled={pendiente}>Guardar</button>
+      <p role="status">{mensaje}</p>
     </form>
   )
 }
 ```
 
-Mantienes toda la lógica de validación en el servidor mientras la UI reacciona al instante.
+Aquí `actualizar(mensajeAnterior, formData)` devuelve el nuevo mensaje. Si un botón anidado solo necesita saber si el formulario se está enviando, puede usar `useFormStatus`.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3587,30 +3529,41 @@ Mantienes toda la lógica de validación en el servidor mientras la UI reacciona
 
 #### ¿Qué son las Server Actions y cómo se usan con formularios en React?
 
-Las Server Actions son funciones marcadas con `'use server'` que React ejecuta en el backend. Pueden acceder a bases de datos, secretos o SDKs privados y se integran directamente con formularios y botones.
+Una Server Action es una función de servidor usada como acción. En un framework compatible, pasarla a `<form action>` permite enviar `FormData` al servidor. Define la función en un módulo separado para importarla desde el cliente.
 
-```jsx
+```js
+// actions.js
 'use server'
 
-export async function createPost(formData) {
-  const title = formData.get('title')
-  await db.post.create({ data: { title } })
+import { exigirAutor, guardarPost } from './datos'
+
+export async function publicar(datos) {
+  const autor = await exigirAutor()
+  const titulo = datos.get('titulo')
+  if (typeof titulo !== 'string' || !titulo.trim()) {
+    throw new Error('Falta el título')
+  }
+  await guardarPost({ autorId: autor.id, titulo: titulo.trim() })
 }
+```
 
-;('use client')
-import { createPost } from './actions'
+```jsx
+// Editor.jsx
+'use client'
 
-export function PostForm() {
+import { publicar } from './actions'
+
+export function Editor() {
   return (
-    <form action={createPost}>
-      <input name='title' />
+    <form action={publicar}>
+      <input name="titulo" required />
       <button>Publicar</button>
     </form>
   )
 }
 ```
 
-Cuando envías el formulario, React serializa el `FormData`, ejecuta la acción en el servidor y retorna la respuesta al cliente sin que tengas que crear endpoints manuales.
+Trata [los argumentos como datos externos](https://react.dev/reference/rsc/use-server#security). Aquí `exigirAutor` debe comprobar la sesión y el permiso para publicar en cada llamada. El cliente podría cambiar cualquier campo, incluso los ocultos.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3639,7 +3592,7 @@ export function EditorForm() {
 }
 ```
 
-Ambas props aceptan una URL o una Server Action; elige `formAction` para botones alternativos sin duplicar formularios.
+Ambas props aceptan una URL o una función (de cliente o de servidor); elige `formAction` para botones alternativos sin duplicar formularios.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3647,9 +3600,11 @@ Ambas props aceptan una URL o una Server Action; elige `formAction` para botones
 
 #### ¿Qué diferencia hay entre componentes de servidor y componentes de cliente en React/Next.js?
 
-Los componentes de servidor se renderizan en el backend, pueden acceder a datos protegidos y devuelven HTML y payloads serializados. No pueden usar hooks del navegador (`useState`, `useEffect`). Los componentes de cliente se ejecutan en el navegador, escuchan eventos y pueden usar todos los hooks tradicionales.
+Un [Server Component](https://react.dev/reference/rsc/server-components) se ejecuta durante la compilación o en el servidor. Puede esperar datos con `await`. React envía una representación serializada del resultado y el código del componente se queda en el servidor.
 
-Para marcar un archivo como componente de cliente añade `'use client'` en la primera línea. Las Server Actions usan `'use server'` dentro de la función. Combinar ambos tipos te permite cargar datos en el servidor y mantener la interactividad solo donde es necesaria, reduciendo el JavaScript que llega al cliente.
+La directiva [`'use client'`](https://react.dev/reference/rsc/use-client) marca una frontera en el árbol de módulos. El código de ese módulo y sus dependencias de cliente llega al navegador para manejar eventos, estado y efectos. El framework también puede generar su HTML inicial en el servidor y luego hidratarlo.
+
+Por ejemplo, una ficha de producto puede consultar el catálogo en el servidor y pasar solo el identificador y el precio al botón de compra interactivo. Las props que cruzan la frontera deben ser serializables por React. `'use server'` identifica funciones de servidor, no componentes.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -3990,7 +3945,7 @@ const InputLegacy = forwardRef(function Input(props, ref) {
 })
 ```
 
-`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefieren la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
+`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefiere la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -4315,7 +4270,7 @@ En este caso el modal se renderiza en el nodo `#modal` del DOM.
 
 En desarrollo, `StrictMode` fuerza ejecuciones adicionales de ciertos ciclos (incluyendo render y efectos) para ayudarte a detectar errores que en producción suelen ser más difíciles de reproducir.
 
-No es un bug: es una herramienta de diagnóstico.
+En [React 19.3](https://react.dev/blog/2026/09/09/react-19-3#changelog), la comprobación adicional de efectos también se aplica durante la hidratación con `StrictMode` en la raíz. Una suscripción debe soportar la secuencia conectar, desconectar y volver a conectar sin duplicar listeners.
 
 Su objetivo principal es destapar problemas como:
 
@@ -4573,24 +4528,29 @@ const stream = renderToPipeableStream(<App />, {
 
 #### ¿Para qué sirve el hook `useDeferredValue`?
 
-El hook `useDeferredValue` nos permite renderizar un valor con una prioridad baja. Esto es útil para renderizar un valor que no es crítico para la interacción del usuario.
+[`useDeferredValue`](https://react.dev/reference/react/useDeferredValue) permite que una parte lenta de la interfaz siga mostrando el valor anterior mientras React prepara la siguiente vista.
 
 ```jsx
-function App() {
-  const [text, setText] = useState('¡Hola mundo!')
-  const deferredText = useDeferredValue(text, { timeoutMs: 2000 })
+import { useDeferredValue, useState } from 'react'
+import Resultados from './Resultados'
 
+function Buscador() {
+  const [texto, setTexto] = useState('')
+  const consulta = useDeferredValue(texto)
   return (
-    <div className='App'>
-      {/* Seguimos pasando el texto actual como valor del input */}
-      <input value={text} onChange={handleChange} />
-      ...
-      {/* Pero la lista de resultados se podría renderizar más tarde si fuera necesario */}
-      <MySlowList text={deferredText} />
-    </div>
+    <>
+      <input value={texto} onChange={e => setTexto(e.target.value)} />
+      <div aria-busy={texto !== consulta}>
+        <Resultados consulta={consulta} />
+      </div>
+    </>
   )
 }
 ```
+
+Si `Resultados` está memoizado, puede saltarse el render urgente que conserva la consulta anterior. React reintenta el render en segundo plano y puede interrumpirlo si sigues escribiendo.
+
+Desde React 19, el segundo argumento opcional es el **valor inicial**. El hook carece de un retraso fijo y por sí solo no reduce las peticiones de red.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -4598,7 +4558,7 @@ function App() {
 
 #### ¿Para qué sirve el método `renderToReadableStream()`?
 
-Este método es similar a `renderToNodeStream`, pero está pensado para entornos que soporten Web Streams como `Deno`.
+[`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream) genera HTML progresivamente con Web Streams. En Node.js también está disponible desde React 19.2, aunque React recomienda `renderToPipeableStream` con los streams nativos de Node.
 
 Un ejemplo de uso sería el siguiente:
 
@@ -4647,34 +4607,30 @@ try {
 
 #### ¿Qué es la función `use` en React y para qué se utiliza?
 
-La función `use` permite esperar promesas o leer recursos asíncronos directamente dentro de un componente sin tener que encadenar hooks adicionales. React suspende el componente hasta que la promesa se resuelva (o se rechace) y reanuda el render con el valor devuelto.
-
-Se usa principalmente en componentes de servidor, pero también funciona en componentes cliente que reciben recursos que implementan el contrato de suspenso.
+[`use`](https://react.dev/reference/react/use) permite leer un contexto o el resultado de una promesa durante el render. Mientras la promesa está pendiente, React suspende esa parte del árbol. Si se rechaza, el error se propaga al Error Boundary más cercano.
 
 ```jsx
-import { use } from 'react'
+'use client'
 
-async function fetchProduct(id) {
-  const response = await fetch(`https://api.example.com/products/${id}`, {
-    cache: 'no-store',
-  })
-  if (!response.ok) throw new Error('Producto no encontrado')
-  return response.json()
+import { Suspense, use } from 'react'
+
+function Producto({ promesa }) {
+  const producto = use(promesa)
+  return <h2>{producto.nombre}</h2>
 }
 
-export default function ProductPage({ params }) {
-  const product = use(fetchProduct(params.id))
-
+export function Ficha({ promesa }) {
   return (
-    <article>
-      <h1>{product.name}</h1>
-      <p>{product.description}</p>
-    </article>
+    <Suspense fallback={<p>Cargando producto…</p>}>
+      <Producto promesa={promesa} />
+    </Suspense>
   )
 }
 ```
 
-También puedes usar `use` con funciones como `cache` o `resources` que devuelven un objeto con un método `read()`, simplificando la lectura de datos sin boilerplate.
+Pasa una promesa estable creada en el servidor o reutilizada desde una caché. Crear una promesa nueva en cada render del cliente puede provocar suspensiones repetidas. En un Server Component asíncrono, suele ser más sencillo usar `await`.
+
+Puedes llamar a `use` en bucles y condiciones dentro de un componente o hook. No lo llames en efectos, manejadores de eventos ni dentro de `try/catch`.
 
 **[⬆ Volver a índice](#índice)**
 
@@ -4822,6 +4778,7 @@ Es una pieza moderna del ecosistema React: conviene conocerla en entrevistas sen
 Para hacer testing de un componente, la opción habitual es **React Testing Library** (`@testing-library/react`). Prioriza probar lo que ve y hace el usuario, no los detalles internos del componente.
 
 ```jsx
+import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -4856,6 +4813,7 @@ Buenas prácticas: consulta por rol/texto (`getByRole`, `getByLabelText`), evita
 Puedes probar un hook con `renderHook` de `@testing-library/react` (ya no hace falta el paquete antiguo `@testing-library/react-hooks` en versiones recientes).
 
 ```jsx
+import { useState } from 'react'
 import { renderHook, act } from '@testing-library/react'
 
 function useCounter() {
@@ -5098,99 +5056,24 @@ Recomendamos revisar las siguientes secciones:
 
 #### Can’t perform a React state update on an unmounted component
 
-Este error se produce cuando intentamos actualizar el estado de un componente que ya no está montado. Esto puede ocurrir cuando el componente se desmonta antes de que se complete una petición asíncrona, por ejemplo:
+Este aviso aparecía en React 17 y versiones anteriores cuando una actualización llegaba después de desmontar un componente. [React 18 retiró el aviso](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-notable-changes). Una promesa que termina tarde no implica por sí sola una fuga de memoria.
+
+Lo importante es liberar recursos que podrían seguir activos indefinidamente. Por ejemplo, al cambiar de sala o salir del chat, cancela la suscripción anterior.
 
 ```jsx
-function Movies() {
-  const [movies, setMovies] = useState([])
+import { useEffect, useState } from 'react'
 
+function Chat({ sala }) {
+  const [mensaje, setMensaje] = useState('')
   useEffect(() => {
-    fetchMovies().then(() => {
-      setMovies(data.results)
-    })
-  })
-
-  if (!movies.length) return null
-
-  return (
-    <section>
-      {movies.map(movie => (
-        <article key={movie.id}>
-          <h2>{movie.title}</h2>
-          <p>{movie.overview}</p>
-        </article>
-      ))}
-    </section>
-  )
+    const cancelar = sala.suscribir(setMensaje)
+    return () => cancelar()
+  }, [sala])
+  return <p>{mensaje}</p>
 }
 ```
 
-Parece un código inofensivo, pero imagina que usamos este componente en una página. Si el usuario navega a otra página antes de que se complete la petición, el componente se desmontará y React lanzará el error, ya que intentará ejecutar el `setMovies` en un componente (Movies) que ya no está montado.
-
-Para evitar este error, podemos usar una variable booleana con `useRef` que nos indique si el componente está montado o no. De esta manera, podemos evitar que se ejecute el `setMovies` si el componente no está montado:
-
-```jsx
-function Movies() {
-  const [movies, setMovies] = useState([])
-  const mounted = useRef(false)
-
-  useEffect(() => {
-    mounted.current = true
-
-    fetchMovies().then(() => {
-      if (mounted.current) {
-        setMovies(data.results)
-      }
-    })
-
-    return () => (mounted.current = false)
-  })
-
-  // ...
-}
-```
-
-Esto soluciona el problema pero **no evita que se haga la petición aunque el componente ya no esté montado**. Para cancelar la petición y así ahorrar transferencia de datos, podemos abortar la petición usando la API `AbortController`:
-
-```jsx
-function Movies() {
-  const [movies, setMovies] = useState([])
-
-  useEffect(() => {
-    // creamos un controlador para abortar la petición
-    const abortController = new AbortController()
-
-    // pasamos el signal al fetch para que sepa que debe abortar
-    fetchMovies({ signal: abortController.signal })
-      .then(() => {
-        setMovies(data.results)
-      })
-      .catch(error => {
-        if (error.name === 'AbortError') {
-          console.log('fetch aborted')
-        }
-      })
-
-    return () => {
-      // al desmontar el componente, abortamos la petición
-      // sólo funcionará si la petición sigue en curso
-      abortController.abort()
-    }
-  })
-
-  // ...
-}
-
-// Debemos pasarle el parámetro signal al `fetch`
-// para que enlace la petición con el controlador
-const fetchMovies = ({ signal }) => {
-  return fetch('https://api.themoviedb.org/3/movie/popular', {
-    signal, // <--- pasamos el signal
-  }).then(response => response.json())
-}
-```
-
-Sólo ten en cuenta la compatibilidad de `AbortController` en los navegadores. En [caniuse](https://caniuse.com/#feat=abortcontroller) puedes ver que no está soportado en Internet Explorer y versiones anteriores de Chrome 66, Safari 12.1 y Edge 16.
+En una búsqueda también conviene cancelar peticiones obsoletas con `AbortController` o ignorar sus resultados. Así una respuesta antigua no sobrescribe la más reciente aunque el componente siga montado.
 
 **[⬆ Volver a índice](#índice)**
 

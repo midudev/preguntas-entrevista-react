@@ -39,11 +39,11 @@
   {
     "id": "que-es-el-strict-mode-en-react-q-2",
     "question_id": "que-es-el-strict-mode-en-react",
-    "question": "¿Que detecta StrictMode?",
+    "question": "¿Qué ayuda a detectar StrictMode?",
     "alternatives": [
       {
         "id": "que-es-el-strict-mode-en-react-a-7",
-        "text": "Componentes que se renderizan innecesariamente y funcionalidades obsoletas.",
+        "text": "Efectos sin limpieza y lógica impura durante el render.",
         "is_correct": true
       },
       {

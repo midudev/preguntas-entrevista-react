@@ -39,36 +39,26 @@
   {
     "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-q-2",
     "question_id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion",
-    "question": "¿Que se preserva cuando StrictMode monta los componentes dos veces?",
+    "question": "¿Qué comprobación añade React 19.3 durante la hidratación con StrictMode en la raíz?",
     "alternatives": [
       {
         "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-7",
-        "text": "El estado y el DOM.",
+        "text": "Repite el ciclo de los efectos en desarrollo.",
         "is_correct": true
       },
       {
         "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-8",
-        "text": "Nada, todo se resetea.",
+        "text": "Duplica las peticiones de producción obligatoriamente.",
         "is_correct": false
       },
       {
         "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-9",
-        "text": "Solo las props.",
+        "text": "Impide usar Suspense.",
         "is_correct": false
       },
       {
         "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-10",
-        "text": "Solo los refs.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-11",
-        "text": "Solo el context.",
-        "is_correct": false
-      },
-      {
-        "id": "por-que-strict-mode-renderiza-dos-veces-la-aplicacion-a-12",
-        "text": "Solo los estilos.",
+        "text": "Desactiva las funciones de limpieza.",
         "is_correct": false
       }
     ]

@@ -2,36 +2,26 @@
   {
     "id": "cant-perform-a-react-state-update-on-an-unmounted-component-q-1",
     "question_id": "cant-perform-a-react-state-update-on-an-unmounted-component",
-    "question": "¿Qué significa este warning?",
+    "question": "¿Desde qué versión dejó React de emitir este aviso al actualizar un componente desmontado?",
     "alternatives": [
       {
         "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-1",
-        "text": "Se intentó hacer setState (o similar) cuando el componente ya no está montado.",
+        "text": "React 18.",
         "is_correct": true
       },
       {
         "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-2",
-        "text": "Que faltan keys en una lista.",
+        "text": "React 16.",
         "is_correct": false
       },
       {
         "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-3",
-        "text": "Que un hook se llamó condicionalmente.",
+        "text": "React 17.",
         "is_correct": false
       },
       {
         "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-4",
-        "text": "Que hay demasiados re-renders.",
-        "is_correct": false
-      },
-      {
-        "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-5",
-        "text": "Que PropTypes falló la validación.",
-        "is_correct": false
-      },
-      {
-        "id": "cant-perform-a-react-state-update-on-an-unmounted-component-a-6",
-        "text": "Que el Virtual DOM está corrupto en disco.",
+        "text": "React 15.",
         "is_correct": false
       }
     ]

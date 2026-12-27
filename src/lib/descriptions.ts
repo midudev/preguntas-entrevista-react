@@ -1,6 +1,6 @@
 export const descriptions: Record<string, string> = {
   'cant-perform-a-react-state-update-on-an-unmounted-component':
-    'Si una operación termina después de desmontar el componente, revisa sus suscripciones y peticiones pendientes. Aprende a limpiar el efecto en React.',
+    'React 18 retiró el aviso de actualización tras el desmontaje. Aprende a limpiar suscripciones y a evitar que una respuesta antigua sobrescriba datos.',
   'como-anadir-un-evento-a-un-componente-en-react':
     'Los eventos en React reciben funciones como props. Así puedes responder a un clic con onClick y evitar que el manejador se ejecute al renderizar.',
   'como-crear-un-componente-en-react':
@@ -56,15 +56,15 @@ export const descriptions: Record<string, string> = {
   'como-puedo-pasar-un-parametro-a-una-funcion-que-maneja-un-evento-en-react':
     'Usa una función como manejador de onClick para pasar el identificador de un elemento y el evento sin ejecutar la acción durante el renderizado.',
   'como-puedo-validar-el-tipo-de-mis-props':
-    'Revisa cómo se declaran las props esperadas con PropTypes y qué indican los avisos de desarrollo en proyectos de React que utilizan esta biblioteca.',
+    'React 19 ignora propTypes. Aprende a tipar props con TypeScript, asignar valores por defecto y validar datos externos en tiempo de ejecución.',
   'como-puedo-validar-las-propiedades-de-un-array-con-prop-types':
-    'Con PropTypes.arrayOf puedes indicar el tipo esperado en cada posición de una lista. Aprende a distinguir un array cualquiera de uno de objetos.',
+    'Cómo funcionaba PropTypes.arrayOf en React 18 y cómo describir una lista de objetos en TypeScript al migrar a React 19.',
   'como-puedo-validar-las-propiedades-de-un-objeto-con-prop-types':
-    'PropTypes.shape permite describir las propiedades de un objeto anidado. Repasa cómo especificar sus tipos y marcar los campos obligatorios.',
+    'Compara PropTypes.shape y exact en React 18 y aprende a describir la estructura de un objeto con TypeScript para React 19.',
   'como-se-complementan-use-memo-use-callback-use-transition-y-use-deferred-value-para-optimizar-el-rendimiento':
     'Compara cuatro herramientas de React para memorizar valores y funciones o posponer trabajo costoso. Identifica el problema que resuelve cada una.',
   'como-se-puede-renderizar-un-context-desde-un-server-component':
-    'Para compartir contexto con componentes interactivos, sitúa el proveedor en el cliente. Aprende dónde colocar ese límite en una página de servidor.',
+    'Desde React 19.3 puedes renderizar un contexto de cliente directamente en un Server Component. Descubre dónde crearlo y cómo pasar su valor.',
   'como-se-transforma-el-jsx':
     'El compilador convierte JSX en llamadas de JavaScript. Sigue el paso de una etiqueta con atributos e hijos al objeto que React utiliza para renderizar.',
   'como-suscribirse-a-un-evento-en-use-effect':
@@ -168,7 +168,7 @@ export const descriptions: Record<string, string> = {
   'que-es-el-hook-use-debug-value':
     'Añade una etiqueta a un hook personalizado con useDebugValue para reconocer su estado en React DevTools y facilitar la depuración del componente.',
   'que-es-el-hook-use-form-state-y-cuando-conviene-usarlo':
-    'useFormState conecta el resultado de una acción con el formulario. Identifica el estado inicial y cómo se muestra la respuesta después del envío.',
+    'Migra de useFormState a useActionState en React 19. Aprende a leer el resultado de una acción y a desactivar el botón mientras se envía el formulario.',
   'que-es-el-profiler-en-react':
     'Profiler mide el trabajo de renderizado de una parte del árbol de React. Revisa los datos que recibe onRender para localizar actualizaciones costosas.',
   'que-es-el-react-compiler-y-que-ventajas-aporta':

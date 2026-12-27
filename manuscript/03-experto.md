@@ -230,7 +230,7 @@ En este caso el modal se renderiza en el nodo `#modal` del DOM.
 
 En desarrollo, `StrictMode` fuerza ejecuciones adicionales de ciertos ciclos (incluyendo render y efectos) para ayudarte a detectar errores que en producción suelen ser más difíciles de reproducir.
 
-No es un bug: es una herramienta de diagnóstico.
+En [React 19.3](https://react.dev/blog/2026/09/09/react-19-3#changelog), la comprobación adicional de efectos también se aplica durante la hidratación con `StrictMode` en la raíz. Una suscripción debe soportar la secuencia conectar, desconectar y volver a conectar sin duplicar listeners.
 
 Su objetivo principal es destapar problemas como:
 
@@ -253,12 +253,12 @@ Punto importante: este comportamiento extra ocurre en desarrollo, no en producci
 - **c)** Solo ocurre en produccion.
 - **d)** Es un bug de React.
 
-**2.** ¿Que se preserva cuando StrictMode monta los componentes dos veces?
+**2.** ¿Qué comprobación añade React 19.3 durante la hidratación con StrictMode en la raíz?
 
-- **a)** Solo el context.
-- **b)** Solo las props.
-- **c)** Solo los refs.
-- **d)** El estado y el DOM.
+- **a)** Duplica las peticiones de producción obligatoriamente.
+- **b)** Impide usar Suspense.
+- **c)** Desactiva las funciones de limpieza.
+- **d)** Repite el ciclo de los efectos en desarrollo.
 
 **3.** ¿Que tipo de problemas ayuda a detectar el doble renderizado de StrictMode?
 
@@ -742,24 +742,29 @@ const stream = renderToPipeableStream(<App />, {
 
 ## ¿Para qué sirve el hook `useDeferredValue`?
 
-El hook `useDeferredValue` nos permite renderizar un valor con una prioridad baja. Esto es útil para renderizar un valor que no es crítico para la interacción del usuario.
+[`useDeferredValue`](https://react.dev/reference/react/useDeferredValue) permite que una parte lenta de la interfaz siga mostrando el valor anterior mientras React prepara la siguiente vista.
 
 ```javascript
-function App() {
-  const [text, setText] = useState('¡Hola mundo!')
-  const deferredText = useDeferredValue(text, { timeoutMs: 2000 })
+import { useDeferredValue, useState } from 'react'
+import Resultados from './Resultados'
 
+function Buscador() {
+  const [texto, setTexto] = useState('')
+  const consulta = useDeferredValue(texto)
   return (
-    <div className='App'>
-      {/* Seguimos pasando el texto actual como valor del input */}
-      <input value={text} onChange={handleChange} />
-      ...
-      {/* Pero la lista de resultados se podría renderizar más tarde si fuera necesario */}
-      <MySlowList text={deferredText} />
-    </div>
+    <>
+      <input value={texto} onChange={e => setTexto(e.target.value)} />
+      <div aria-busy={texto !== consulta}>
+        <Resultados consulta={consulta} />
+      </div>
+    </>
   )
 }
 ```
+
+Si `Resultados` está memoizado, puede saltarse el render urgente que conserva la consulta anterior. React reintenta el render en segundo plano y puede interrumpirlo si sigues escribiendo.
+
+Desde React 19, el segundo argumento opcional es el **valor inicial**. El hook carece de un retraso fijo y por sí solo no reduce las peticiones de red.
 
 
 ##### Pon a prueba
@@ -773,12 +778,12 @@ function App() {
 - **c)** Renderizar un valor con prioridad baja.
 - **d)** Crear animaciones.
 
-**2.** ¿Cuando es util usar useDeferredValue?
+**2.** ¿Qué representa el segundo argumento de useDeferredValue en React 19?
 
-- **a)** Solo para valores de input.
-- **b)** Siempre en todos los componentes.
-- **c)** Nunca, esta deprecado.
-- **d)** Para valores no criticos para la interaccion del usuario.
+- **a)** Un retraso en milisegundos.
+- **b)** Un controlador de red.
+- **c)** Un número de reintentos.
+- **d)** Un valor inicial opcional.
 
 **3.** ¿Cual es un caso de uso tipico de useDeferredValue?
 
@@ -791,7 +796,7 @@ function App() {
 
 ## ¿Para qué sirve el método `renderToReadableStream()`?
 
-Este método es similar a `renderToNodeStream`, pero está pensado para entornos que soporten Web Streams como `Deno`.
+[`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream) genera HTML progresivamente con Web Streams. En Node.js también está disponible desde React 19.2, aunque React recomienda `renderToPipeableStream` con los streams nativos de Node.
 
 Un ejemplo de uso sería el siguiente:
 
@@ -846,12 +851,12 @@ try {
 - **c)** Para cualquier entorno JavaScript.
 - **d)** Solo para Node.js.
 
-**2.** ¿A que metodo es similar renderToReadableStream?
+**2.** ¿Qué API de Node permite enviar HTML progresivamente con streams nativos?
 
-- **a)** renderToString
-- **b)** No es similar a ningun otro.
-- **c)** renderToNodeStream
-- **d)** ReactDOM.render
+- **a)** hydrateRoot
+- **b)** renderToStaticMarkup
+- **c)** renderToPipeableStream
+- **d)** createRoot
 
 **3.** ¿Que propiedad se puede usar para esperar todo el HTML antes de enviarlo?
 
@@ -864,34 +869,30 @@ try {
 
 ## ¿Qué es la función `use` en React y para qué se utiliza?
 
-La función `use` permite esperar promesas o leer recursos asíncronos directamente dentro de un componente sin tener que encadenar hooks adicionales. React suspende el componente hasta que la promesa se resuelva (o se rechace) y reanuda el render con el valor devuelto.
-
-Se usa principalmente en componentes de servidor, pero también funciona en componentes cliente que reciben recursos que implementan el contrato de suspenso.
+[`use`](https://react.dev/reference/react/use) permite leer un contexto o el resultado de una promesa durante el render. Mientras la promesa está pendiente, React suspende esa parte del árbol. Si se rechaza, el error se propaga al Error Boundary más cercano.
 
 ```javascript
-import { use } from 'react'
+'use client'
 
-async function fetchProduct(id) {
-  const response = await fetch(`https://api.example.com/products/${id}`, {
-    cache: 'no-store',
-  })
-  if (!response.ok) throw new Error('Producto no encontrado')
-  return response.json()
+import { Suspense, use } from 'react'
+
+function Producto({ promesa }) {
+  const producto = use(promesa)
+  return <h2>{producto.nombre}</h2>
 }
 
-export default function ProductPage({ params }) {
-  const product = use(fetchProduct(params.id))
-
+export function Ficha({ promesa }) {
   return (
-    <article>
-      <h1>{product.name}</h1>
-      <p>{product.description}</p>
-    </article>
+    <Suspense fallback={<p>Cargando producto…</p>}>
+      <Producto promesa={promesa} />
+    </Suspense>
   )
 }
 ```
 
-También puedes usar `use` con funciones como `cache` o `resources` que devuelven un objeto con un método `read()`, simplificando la lectura de datos sin boilerplate.
+Pasa una promesa estable creada en el servidor o reutilizada desde una caché. Crear una promesa nueva en cada render del cliente puede provocar suspensiones repetidas. En un Server Component asíncrono, suele ser más sencillo usar `await`.
+
+Puedes llamar a `use` en bucles y condiciones dentro de un componente o hook. No lo llames en efectos, manejadores de eventos ni dentro de `try/catch`.
 
 
 ##### Pon a prueba
@@ -905,19 +906,19 @@ También puedes usar `use` con funciones como `cache` o `resources` que devuelve
 - **c)** Validar props.
 - **d)** Suspender la renderizacion hasta que una promesa se resuelva.
 
-**2.** ¿En que tipo de componentes se puede usar 'use' directamente para esperar datos?
+**2.** ¿Qué promesa conviene pasar a use en el cliente?
 
-- **a)** En Server Components.
-- **b)** No se puede usar en ningun componente.
-- **c)** Solo en hooks personalizados.
-- **d)** Solo en Client Components.
+- **a)** Una promesa estable creada en el servidor o reutilizada desde una caché.
+- **b)** Una que se crea en cada llamada a Date.now().
+- **c)** Una nueva en cada render.
+- **d)** Solo promesas rechazadas.
 
-**3.** ¿Donde se puede usar 'use' en Client Components?
+**3.** ¿Dónde puedes llamar a use en un componente de cliente?
 
-- **a)** En async event handlers o efectos.
-- **b)** En cualquier parte del componente.
-- **c)** No se puede usar en Client Components.
-- **d)** Directamente en el render.
+- **a)** Durante el render, incluso dentro de una condición.
+- **b)** En un manejador de clic.
+- **c)** En el cuerpo de useEffect.
+- **d)** En la limpieza de un efecto.
 
 ---
 
@@ -1190,6 +1191,7 @@ Es una pieza moderna del ecosistema React: conviene conocerla en entrevistas sen
 Para hacer testing de un componente, la opción habitual es **React Testing Library** (`@testing-library/react`). Prioriza probar lo que ve y hace el usuario, no los detalles internos del componente.
 
 ```javascript
+import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -1248,6 +1250,7 @@ Buenas prácticas: consulta por rol/texto (`getByRole`, `getByLabelText`), evita
 Puedes probar un hook con `renderHook` de `@testing-library/react` (ya no hace falta el paquete antiguo `@testing-library/react-hooks` en versiones recientes).
 
 ```javascript
+import { useState } from 'react'
 import { renderHook, act } from '@testing-library/react'
 
 function useCounter() {
@@ -1382,7 +1385,7 @@ export async function Layout({ children }) {
 }
 ```
 
-Es especialmente útil cuando el Context solo existe para **pasar datos del servidor al árbol de cliente**. La creación sigue siendo del lado cliente; el servidor solo lo *renderiza* con un `value`.
+Es especialmente útil cuando el Context solo existe para **pasar datos del servidor al árbol de cliente**. La creación sigue siendo del lado cliente; el servidor solo lo _renderiza_ con un `value`.
 
 
 ##### Pon a prueba
@@ -1571,7 +1574,7 @@ Cambiar de pestaña no tiene que esperar a que termine el filtrado anterior. El 
 ### ¿Por qué `StrictMode` renderiza dos veces la aplicación?
 
 1. **a)** Para encontrar efectos que necesitan limpieza y exponer problemas de race conditions.
-2. **d)** El estado y el DOM.
+2. **d)** Repite el ciclo de los efectos en desarrollo.
 3. **a)** Race conditions y efectos sin limpieza.
 
 ### ¿Qué problemas crees que pueden aparecer en una aplicación al querer visualizar listas de miles/millones de datos?
@@ -1633,20 +1636,20 @@ Cambiar de pestaña no tiene que esperar a que termine el filtrado anterior. El 
 ### ¿Para qué sirve el hook `useDeferredValue`?
 
 1. **c)** Renderizar un valor con prioridad baja.
-2. **d)** Para valores no criticos para la interaccion del usuario.
+2. **d)** Un valor inicial opcional.
 3. **d)** Actualizar una lista de resultados mientras el input sigue respondiendo.
 
 ### ¿Para qué sirve el método `renderToReadableStream()`?
 
 1. **b)** Entornos que soporten Web Streams como Deno.
-2. **c)** renderToNodeStream
+2. **c)** renderToPipeableStream
 3. **c)** stream.allReady
 
 ### ¿Qué es la función `use` en React y para qué se utiliza?
 
 1. **d)** Suspender la renderizacion hasta que una promesa se resuelva.
-2. **a)** En Server Components.
-3. **a)** En async event handlers o efectos.
+2. **a)** Una promesa estable creada en el servidor o reutilizada desde una caché.
+3. **a)** Durante el render, incluso dentro de una condición.
 
 ### ¿Para qué sirve el hook `useInsertionEffect`?
 

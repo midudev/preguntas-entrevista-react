@@ -39,36 +39,26 @@
   {
     "id": "para-que-sirve-el-hook-use-deferred-value-q-2",
     "question_id": "para-que-sirve-el-hook-use-deferred-value",
-    "question": "¿Cuando es util usar useDeferredValue?",
+    "question": "¿Qué representa el segundo argumento de useDeferredValue en React 19?",
     "alternatives": [
       {
         "id": "para-que-sirve-el-hook-use-deferred-value-a-7",
-        "text": "Para valores no criticos para la interaccion del usuario.",
+        "text": "Un valor inicial opcional.",
         "is_correct": true
       },
       {
         "id": "para-que-sirve-el-hook-use-deferred-value-a-8",
-        "text": "Siempre en todos los componentes.",
+        "text": "Un retraso en milisegundos.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-deferred-value-a-9",
-        "text": "Solo para formularios.",
+        "text": "Un controlador de red.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-deferred-value-a-10",
-        "text": "Solo en componentes de clase.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-deferred-value-a-11",
-        "text": "Solo para valores de input.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-deferred-value-a-12",
-        "text": "Nunca, esta deprecado.",
+        "text": "Un número de reintentos.",
         "is_correct": false
       }
     ]

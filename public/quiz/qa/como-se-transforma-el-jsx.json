@@ -39,36 +39,26 @@
   {
     "id": "como-se-transforma-el-jsx-q-2",
     "question_id": "como-se-transforma-el-jsx",
-    "question": "¿Cual es el transpilador mas famoso para transformar JSX?",
+    "question": "¿Qué importa automáticamente la transformación moderna de JSX?",
     "alternatives": [
       {
         "id": "como-se-transforma-el-jsx-a-7",
-        "text": "Babel.",
+        "text": "Funciones del runtime de JSX.",
         "is_correct": true
       },
       {
         "id": "como-se-transforma-el-jsx-a-8",
-        "text": "TypeScript.",
+        "text": "Un componente de clase.",
         "is_correct": false
       },
       {
         "id": "como-se-transforma-el-jsx-a-9",
-        "text": "Webpack.",
+        "text": "Los estilos de la aplicación.",
         "is_correct": false
       },
       {
         "id": "como-se-transforma-el-jsx-a-10",
-        "text": "ESLint.",
-        "is_correct": false
-      },
-      {
-        "id": "como-se-transforma-el-jsx-a-11",
-        "text": "Prettier.",
-        "is_correct": false
-      },
-      {
-        "id": "como-se-transforma-el-jsx-a-12",
-        "text": "npm.",
+        "text": "Una copia del DOM.",
         "is_correct": false
       }
     ]
@@ -76,36 +66,26 @@
   {
     "id": "como-se-transforma-el-jsx-q-3",
     "question_id": "como-se-transforma-el-jsx",
-    "question": "¿Existe algun entorno donde no sea necesario transpilar JSX?",
+    "question": "¿Qué transformación requiere React 19?",
     "alternatives": [
       {
         "id": "como-se-transforma-el-jsx-a-13",
-        "text": "Si, Deno tiene soporte nativo para la sintaxis JSX.",
+        "text": "La transformación moderna de JSX.",
         "is_correct": true
       },
       {
         "id": "como-se-transforma-el-jsx-a-14",
-        "text": "No, siempre es necesario transpilar JSX.",
+        "text": "La transformación clásica exclusivamente.",
         "is_correct": false
       },
       {
         "id": "como-se-transforma-el-jsx-a-15",
-        "text": "Si, todos los navegadores modernos soportan JSX.",
+        "text": "Convertir componentes en cadenas HTML.",
         "is_correct": false
       },
       {
         "id": "como-se-transforma-el-jsx-a-16",
-        "text": "Si, Node.js soporta JSX de forma nativa.",
-        "is_correct": false
-      },
-      {
-        "id": "como-se-transforma-el-jsx-a-17",
-        "text": "No, JSX solo funciona con Babel instalado.",
-        "is_correct": false
-      },
-      {
-        "id": "como-se-transforma-el-jsx-a-18",
-        "text": "Si, Chrome tiene un flag experimental para JSX.",
+        "text": "Usar siempre Babel sin plugins.",
         "is_correct": false
       }
     ]

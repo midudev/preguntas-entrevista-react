@@ -102,12 +102,12 @@ Además, cada efecto tiene su propio ciclo de vida: React ejecuta o limpia cada 
 - **c)** Maximo tres useEffect.
 - **d)** Solo uno por componente.
 
-**2.** ¿Cuando se ejecuta cada useEffect de un componente?
+**2.** ¿Qué determina si un efecto se vuelve a ejecutar tras un cambio?
 
-- **a)** Se ejecutan en paralelo en hilos diferentes.
-- **b)** Cuando se renderiza el componente o cuando cambian sus dependencias.
-- **c)** Solo el primero se ejecuta, los demas se ignoran.
-- **d)** Solo cuando el usuario interactua con el componente.
+- **a)** Su posición en el archivo.
+- **b)** Sus propias dependencias. Si se omiten, se ejecuta tras cada render confirmado.
+- **c)** El número de efectos del padre.
+- **d)** La cantidad de nodos del DOM.
 
 ---
 
@@ -152,12 +152,12 @@ Esto es muy útil para limpiar recursos que se hayan creado en el componente, co
 - **c)** Para limpiar recursos como eventos del navegador o cancelar peticiones a APIs.
 - **d)** Para actualizar el estado antes de desmontar.
 
-**3.** ¿Cuando se ejecuta la funcion retornada por useEffect?
+**3.** ¿Qué sucede con la limpieza si cambia una dependencia?
 
-- **a)** Nunca se ejecuta automaticamente.
-- **b)** Cuando el componente se desmonta del arbol de componentes.
-- **c)** Solo cuando hay un error en el componente.
-- **d)** Solo cuando el usuario cierra el navegador.
+- **a)** Solo se ejecuta al cerrar la pestaña.
+- **b)** Se ejecuta antes de volver a configurar el efecto.
+- **c)** Desaparece al cambiar el estado.
+- **d)** Se ejecuta únicamente durante el render del servidor.
 
 ---
 
@@ -257,6 +257,8 @@ Los hooks en React tienen dos reglas fundamentales, y respetarlas es clave para 
 
 ¿Por qué existe esta restricción? Porque React identifica cada hook por su orden de ejecución. Si ese orden cambia entre renderizados, React puede mezclar estados y efectos, generando bugs difíciles de depurar.
 
+La API [`use`](https://react.dev/reference/react/use) admite bucles y condiciones. Debes llamarla durante el render de un componente o un hook y fuera de bloques `try/catch`.
+
 Ejemplo incorrecto:
 
 ```javascript
@@ -324,13 +326,12 @@ Para ayudarte a cumplir estas reglas de forma consistente, es muy recomendable u
 
 ## ¿Qué diferencia hay entre `useEffect` y `useLayoutEffect`?
 
-Aunque ambos son muy parecidos, tienen una pequeña diferencia en el momento en el que se ejecutan.
+Ambos efectos pueden leer el DOM actualizado. La diferencia es cuándo puede pintar el navegador.
 
-`useLayoutEffect` se ejecuta de forma síncrona inmediatamente después que React haya actualizado completamente el DOM tras el renderizado. Puede ser útil si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla.
+- `useLayoutEffect` se ejecuta tras actualizar el DOM y bloquea el pintado hasta que termina. Sirve para medir un tooltip y corregir su posición antes de que el usuario vea un salto.
+- `useEffect` suele dejar pintar primero, aunque React puede ejecutarlo antes si responde a una interacción. Es la opción habitual para suscripciones o conexiones.
 
-`useEffect` se ejecuta de forma asíncrona tras el renderizado, pero no asegura que el DOM se haya actualizado. Es decir, si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla, no podrás hacerlo con `useEffect` porque no tienes la garantía de que el DOM se haya actualizado.
-
-Normalmente, el 99% de las veces, vas a querer utilizar `useEffect` y, además, tiene mejor rendimiento, ya que no bloquea el renderizado.
+Ninguno se ejecuta al generar HTML en el servidor. [Cuándo usar useLayoutEffect](https://react.dev/reference/react/useLayoutEffect).
 
 
 ##### Pon a prueba
@@ -358,12 +359,12 @@ Normalmente, el 99% de las veces, vas a querer utilizar `useEffect` y, además, 
 - **c)** Para crear custom hooks.
 - **d)** Cuando necesitas acceder a las dimensiones o posicion de un elemento del DOM.
 
-**4.** ¿Cual es la principal diferencia entre useEffect y useLayoutEffect?
+**4.** ¿Qué distingue a useLayoutEffect de useEffect?
 
-- **a)** useEffect solo funciona en el servidor.
-- **b)** useLayoutEffect no acepta dependencias.
-- **c)** El momento en que se ejecutan: useLayoutEffect es sincrono y useEffect es asincrono.
-- **d)** useEffect no puede tener funcion de limpieza.
+- **a)** Es el único que puede leer el DOM.
+- **b)** Se ejecuta antes de que exista el DOM.
+- **c)** Bloquea el pintado mientras se ejecuta después de actualizar el DOM.
+- **d)** Solo se ejecuta en el servidor.
 
 ---
 
@@ -582,7 +583,7 @@ app.get('/', (req, res) => {
 Esto nos devolverá el HTML de la aplicación al acceder a la ruta `/`.
 
 ```html
-<h1 data-reactroot="">Hola mundo</h1>
+<h1>Hola mundo</h1>
 ```
 
 
@@ -1602,12 +1603,12 @@ function App() {
 - **c)** Un componente que activa comprobaciones de desarrollo para detectar problemas.
 - **d)** Un metodo de ciclo de vida.
 
-**2.** ¿Que detecta StrictMode?
+**2.** ¿Qué ayuda a detectar StrictMode?
 
 - **a)** Errores de sintaxis en el codigo.
 - **b)** Solo errores de TypeScript.
 - **c)** Solo errores de red.
-- **d)** Componentes que se renderizan innecesariamente y funcionalidades obsoletas.
+- **d)** Efectos sin limpieza y lógica impura durante el render.
 
 **3.** ¿Como se usa StrictMode en una aplicacion React?
 
@@ -2254,6 +2255,8 @@ Por ahora no existe una forma nativa de crear un Error Boundary en una función 
 
 ## ¿Qué son las Forward Refs?
 
+En React 19 puedes recibir `ref` directamente como prop en componentes de función. El ejemplo usa `forwardRef` para mantener compatibilidad con React 18.
+
 El reenvío de referencia o _Forward Refs_ es una técnica que nos permite acceder a una referencia de un componente hijo desde un componente padre.
 
 ```javascript
@@ -2317,72 +2320,49 @@ Para la gran mayoría de componentes esto no es necesario pero puede ser útil p
 
 ## ¿Cómo puedo validar el tipo de mis props?
 
-React proporciona una forma de validar el tipo de las props de un componente en tiempo de ejecución y en modo desarrollo. Esto es útil para asegurarnos de que los componentes se están utilizando correctamente.
+En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops-for-functions). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
 
-El paquete se llama `prop-types` y se puede instalar con `npm install prop-types`.
+```typescript
+type SaludoProps = { nombre: string; idioma?: 'es' | 'en' }
 
-```javascript
-import PropTypes from 'prop-types'
-
-function App(props) {
-  return <h1>{props.title}</h1>
-}
-
-App.propTypes = {
-  title: PropTypes.string.isRequired,
+function Saludo({ nombre, idioma = 'es' }: SaludoProps) {
+  return <h1>{idioma === 'es' ? 'Hola' : 'Hello'}, {nombre}</h1>
 }
 ```
 
-En este ejemplo, estamos validando que la prop `title` sea de tipo `string` y que sea obligatoria.
-
-Existen una colección de _PropTypes_ ya definidas para ayudarte a comprobar los tipos de las props más comunes:
-
-```javascript
-PropTypes.number // número
-PropTypes.string // string
-PropTypes.array // array
-PropTypes.object // objeto
-PropTypes.bool // un booleano
-PropTypes.func // función
-PropTypes.node // cualquier cosa renderizable en React, como un número, string, elemento, array, etc.
-PropTypes.element // un elemento React
-PropTypes.symbol // un Symbol de JavaScript
-PropTypes.any // cualquier tipo de dato
-```
-
-A todas estas se le puede añadir la propiedad `isRequired` para indicar que es obligatoria.
-
-> Otra opción es usar TypeScript, un lenguaje de programación que compila a JavaScript y que ofrece validación de tipos de forma estática. Ten en cuenta que mientras que TypeScript comprueba los tipos en tiempo de compilación, las PropTypes lo hacen en tiempo de ejecución.
+TypeScript detecta durante el desarrollo que falta `nombre` o que `idioma` tiene un valor inválido. Los tipos desaparecen al compilar. Si el dato viene de una API, comprueba su estructura en tiempo de ejecución antes de pasarlo al componente.
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Que paquete se usa para validar el tipo de las props en React?
+**1.** ¿Qué hace React 19 con las declaraciones propTypes?
 
-- **a)** No se puede validar props en React.
-- **b)** react-validator
-- **c)** react-types
-- **d)** prop-types
+- **a)** Lanza una excepción en producción.
+- **b)** Genera tipos automáticamente.
+- **c)** Las convierte en atributos HTML.
+- **d)** Ignora esas comprobaciones.
 
-**2.** ¿Como se indica que una prop es obligatoria con PropTypes?
+**2.** ¿Cómo se expresa una prop opcional en TypeScript?
 
-- **a)** Usando PropTypes.mandatory.
-- **b)** No se puede hacer obligatoria.
-- **c)** Todas las props son obligatorias por defecto.
-- **d)** Anadiendo .isRequired al tipo.
+- **a)** Con isRequired.
+- **b)** Con el atributo required del formulario.
+- **c)** Con useState.
+- **d)** Con un signo de interrogación tras el nombre, por ejemplo idioma?: string.
 
-**3.** ¿Cuando se ejecuta la validacion de PropTypes?
+**3.** ¿Qué necesitas para comprobar datos externos en tiempo de ejecución?
 
-- **a)** Solo en produccion.
-- **b)** En tiempo de ejecucion y solo en modo desarrollo.
-- **c)** Nunca se ejecuta automaticamente.
-- **d)** En tiempo de compilacion.
+- **a)** Asignar propTypes en React 19.
+- **b)** Validar la estructura de los datos recibidos.
+- **c)** Solo un comentario de documentación.
+- **d)** Solo una anotación de TypeScript.
 
 ---
 
 ## ¿Cómo puedo validar las propiedades de un objeto con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { title: { text: string; color: string } }`.
 
 Para validar una prop de tipo objeto se suele usar `PropTypes.shape`, donde defines la estructura esperada campo por campo.
 
@@ -2437,6 +2417,8 @@ App.propTypes = {
 ---
 
 ## ¿Cómo puedo validar las propiedades de un array con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { items: { text: string }[] }`.
 
 Para validar arrays en PropTypes se usa `PropTypes.arrayOf`, indicando el tipo que debe tener cada elemento.
 
@@ -2672,21 +2654,22 @@ export default ListaItems
 El hook `useTransition` etiqueta como “no urgentes” las actualizaciones que envuelves con `startTransition`, permitiendo que la UI siga respondiendo a interacciones prioritarias mientras React calcula los cambios costosos. Devuelve `[isPending, startTransition]`; `isPending` indica si hay una transición en curso.
 
 ```javascript
-import { useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 
 function FilterableList({ items }) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState(items)
+  const [filter, setFilter] = useState('')
+  const results = useMemo(
+    () => items.filter(item => item.toLowerCase().includes(filter)),
+    [items, filter]
+  )
   const [isPending, startTransition] = useTransition()
 
   const handleChange = event => {
     const value = event.target.value
     setQuery(value)
     startTransition(() => {
-      const filtered = items.filter(item =>
-        item.toLowerCase().includes(value.toLowerCase())
-      )
-      setResults(filtered)
+      setFilter(value.toLowerCase())
     })
   }
 
@@ -2704,7 +2687,7 @@ function FilterableList({ items }) {
 }
 ```
 
-Úsalo cuando una actualización de estado dispara renders pesados (filtrar, ordenar, pintar cientos de filas) y quieres mantener la sensación de fluidez.
+El campo se actualiza de inmediato. El filtro cambia en una transición y React puede interrumpir el render de los resultados. El callback de `startTransition` se ejecuta inmediatamente, así que hacer el cálculo pesado dentro de él bloquearía igualmente el hilo principal.
 
 
 ##### Pon a prueba
@@ -2743,36 +2726,31 @@ function FilterableList({ items }) {
 
 ## ¿Para qué sirve el hook `useActionState`?
 
-`useActionState` simplifica el ciclo de vida de formularios que ejecutan Server Actions. Devuelve `[state, action, isPending]`: `state` es la respuesta más reciente, `action` se pasa al `<form action={...}>` y `isPending` indica si hay una petición en curso.
+[`useActionState`](https://react.dev/reference/react/useActionState) guarda el último resultado de una acción y expone si hay trabajo pendiente. La función recibe el estado anterior como primer argumento. Cuando la conectas a un formulario, el segundo es el `FormData`.
 
 ```javascript
-'use client'
-
 import { useActionState } from 'react'
 
-async function createTodo(prevState, formData) {
-  'use server'
-  const title = formData.get('title')
-  if (!title) return { error: 'El título es obligatorio' }
-  await saveTodoInDb(title)
-  return { ok: true }
-}
+function Lista({ guardar }) {
+  async function crear(anterior, datos) {
+    const titulo = datos.get('titulo')?.trim()
+    if (!titulo) return { ...anterior, error: 'Escribe un título' }
+    await guardar(titulo)
+    return { total: anterior.total + 1, error: null }
+  }
 
-export function TodoForm() {
-  const [state, action, isPending] = useActionState(createTodo, { ok: false })
-
+  const [estado, accion, pendiente] = useActionState(crear, { total: 0 })
   return (
-    <form action={action}>
-      <input name='title' placeholder='Comprar leche' />
-      <button disabled={isPending}>{isPending ? 'Creando…' : 'Crear'}</button>
-      {state.error && <p>{state.error}</p>}
-      {state.ok && <p>Todo creado ✅</p>}
+    <form action={accion}>
+      <input name="titulo" required />
+      <button disabled={pendiente}>Añadir</button>
+      <p role="status">{estado.error ?? 'Guardadas: ' + estado.total}</p>
     </form>
   )
 }
 ```
 
-Así evitas crear estados manuales para “loading”, errores o resultados.
+La acción puede ejecutarse en el cliente o ser una función de servidor. Si llamas a `accion` manualmente fuera de una prop de acción, envuelve la llamada en `startTransition` para que React gestione el estado pendiente.
 
 
 ##### Pon a prueba
@@ -2786,19 +2764,19 @@ Así evitas crear estados manuales para “loading”, errores o resultados.
 - **c)** [formData, submit]
 - **d)** Solo el estado actual
 
-**2.** ¿Para que se usa principalmente useActionState?
+**2.** ¿Qué acciones admite useActionState?
 
-- **a)** Manejar animaciones CSS.
-- **b)** Gestionar el estado global de la aplicacion.
-- **c)** Simplificar el ciclo de vida de formularios con Server Actions.
-- **d)** Validar props de componentes.
+- **a)** Solo acciones del servidor.
+- **b)** Solo funciones sin argumentos.
+- **c)** Funciones de cliente y funciones de servidor.
+- **d)** Solo eventos del navegador.
 
-**3.** ¿Que guarda el valor 'state' retornado por useActionState?
+**3.** ¿Qué guarda el estado tras completarse una acción de useActionState?
 
-- **a)** El metodo HTTP utilizado.
-- **b)** El estado anterior del componente.
-- **c)** El numero de envios del formulario.
-- **d)** La respuesta mas reciente del servidor.
+- **a)** El último evento de teclado.
+- **b)** Un historial completo de peticiones.
+- **c)** El nodo DOM del formulario.
+- **d)** El resultado que devuelve la acción.
 
 **4.** ¿Donde se pasa el 'action' retornado por useActionState?
 
@@ -2811,49 +2789,40 @@ Así evitas crear estados manuales para “loading”, errores o resultados.
 
 ## ¿Qué problema resuelve el hook `useOptimistic`?
 
-`useOptimistic` permite mostrar datos temporales (optimistas) inmediatamente tras la interacción del usuario, antes de recibir la confirmación del servidor. Devuelve `[optimisticState, addOptimisticValue]` y una función reductora que decide cómo combinar el estado actual con el optimista.
+[`useOptimistic`](https://react.dev/reference/react/useOptimistic) permite mostrar el resultado esperado mientras una acción está pendiente. Al terminar la acción, React vuelve a mostrar el valor confirmado.
 
 ```javascript
-'use client'
+import { useOptimistic, useState } from 'react'
 
-import { useOptimistic } from 'react'
+function Favorito({ inicial, guardar }) {
+  const [guardado, confirmar] = useState(inicial)
+  const [visible, anticipar] = useOptimistic(guardado)
+  const [error, setError] = useState(null)
 
-export function Comments({ initialComments, submitComment }) {
-  const [comments, addOptimisticComment] = useOptimistic(
-    initialComments,
-    (current, optimistic) => [optimistic, ...current]
-  )
-
-  const handleSubmit = async event => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const message = formData.get('message')?.toString() ?? ''
-    const id = crypto.randomUUID()
-
-    addOptimisticComment({ id, message, pending: true })
-    await submitComment(formData)
-    event.currentTarget.reset()
+  async function cambiar() {
+    const siguiente = !guardado
+    anticipar(siguiente)
+    setError(null)
+    try {
+      await guardar(siguiente)
+      confirmar(siguiente)
+    } catch {
+      setError('No se pudo guardar. Vuelve a intentarlo.')
+    }
   }
 
   return (
-    <>
-      <form onSubmit={handleSubmit}>
-        <textarea name='message' />
-        <button>Enviar</button>
-      </form>
-      <ul>
-        {comments.map(comment => (
-          <li key={comment.id}>
-            {comment.message} {comment.pending && <small>(enviando…)</small>}
-          </li>
-        ))}
-      </ul>
-    </>
+    <form action={cambiar}>
+      <button disabled={visible !== guardado} aria-pressed={visible}>
+        {visible ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+      </button>
+      <p role="status">{error}</p>
+    </form>
   )
 }
 ```
 
-Si la acción falla, deberás revertir manualmente el estado optimista (por ejemplo, eliminando el comentario temporal y mostrando un error).
+Llama al actualizador optimista dentro de una acción, como `<form action>`, o de `startTransition`. Si falla `guardar`, el valor confirmado sigue intacto y el cambio temporal desaparece automáticamente.
 
 
 ##### Pon a prueba
@@ -2881,18 +2850,18 @@ Si la acción falla, deberás revertir manualmente el estado optimista (por ejem
 - **c)** Cuando quieres evitar parpadeos o latencias perceptibles (likes, toggles, formularios simples).
 - **d)** Solo para operaciones de base de datos complejas.
 
-**4.** ¿Que hace addOptimistic en useOptimistic?
+**4.** ¿Dónde puedes llamar al actualizador de useOptimistic?
 
-- **a)** Aplica un cambio inmediato (optimista) antes de la confirmacion del servidor.
-- **b)** Guarda el estado en localStorage.
-- **c)** Cancela la operacion en curso.
-- **d)** Envia datos al servidor.
+- **a)** En una acción del formulario o dentro de startTransition.
+- **b)** Solo en la función de limpieza.
+- **c)** En cualquier render.
+- **d)** Al importar el módulo.
 
 ---
 
 ## ¿Cómo funciona el hook `useFormStatus` y qué aporta junto a las Server Actions?
 
-`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y el `formData` más reciente. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
+`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y `data` (el `FormData` durante el envío). El hook lee un formulario antecesor, así que debes llamarlo en un componente hijo. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
 
 ```javascript
 'use client'
@@ -2944,111 +2913,108 @@ Cada botón o indicador dentro del formulario accede al mismo estado sin necesid
 - **c)** Si el formulario tiene errores.
 - **d)** Si hay una peticion en curso.
 
-**4.** ¿De que formulario lee el estado useFormStatus?
+**4.** ¿De qué formulario lee el estado useFormStatus?
 
-- **a)** Del <form> mas cercano que ejecuta una Server Action.
-- **b)** Del primer formulario del DOM.
-- **c)** De ningun formulario, crea uno virtual.
-- **d)** Del formulario especificado manualmente.
+- **a)** Del formulario antecesor más cercano.
+- **b)** De todos los formularios a la vez.
+- **c)** Del formulario que devuelve el mismo componente.
+- **d)** Del primero del documento.
 
 ---
 
 ## ¿Qué es el hook `useFormState` y cuándo conviene usarlo?
 
-`useFormState` enlaza el resultado más reciente de una Server Action con la UI del formulario. Recibe la acción y el estado inicial y devuelve `[state, formAction]`. Es perfecto para mostrar mensajes de error o éxito justo después del envío.
+`useFormState` era el nombre de una API de React DOM en versiones Canary. [React 19 la renombró a `useActionState`](https://react.dev/blog/2024/12/05/react-19#new-hook-useactionstate). Si encuentras el nombre anterior en un tutorial, cambia el import y aprovecha el tercer valor de la tupla.
 
 ```javascript
-'use client'
+import { useActionState } from 'react'
 
-import { useFormState } from 'react-dom'
-
-async function updatePassword(prevState, formData) {
-  'use server'
-  const password = formData.get('password')?.toString() ?? ''
-  if (password.length < 12) {
-    return { error: 'Debe tener al menos 12 caracteres' }
-  }
-  await savePassword(password)
-  return { success: true }
-}
-
-export function PasswordForm() {
-  const [state, action] = useFormState(updatePassword, { success: false })
-
+function Formulario({ actualizar }) {
+  const [mensaje, enviar, pendiente] = useActionState(actualizar, '')
   return (
-    <form action={action}>
-      <input name='password' type='password' />
-      <button>Cambiar contraseña</button>
-      {state.error && <p>{state.error}</p>}
-      {state.success && <p>Contraseña actualizada ✅</p>}
+    <form action={enviar}>
+      <input name="nombre" />
+      <button disabled={pendiente}>Guardar</button>
+      <p role="status">{mensaje}</p>
     </form>
   )
 }
 ```
 
-Mantienes toda la lógica de validación en el servidor mientras la UI reacciona al instante.
+Aquí `actualizar(mensajeAnterior, formData)` devuelve el nuevo mensaje. Si un botón anidado solo necesita saber si el formulario se está enviando, puede usar `useFormStatus`.
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Que devuelve el hook useFormState?
+**1.** ¿Qué API reemplaza a useFormState en React 19?
 
-- **a)** [state, setState]
-- **b)** { pending, data }
-- **c)** Una promesa
-- **d)** [state, formAction]
+- **a)** useFormStatus de react
+- **b)** useState de react-dom
+- **c)** useReducer de react-dom
+- **d)** useActionState de react
 
-**2.** ¿Que representa 'state' en useFormState?
+**2.** ¿Qué devuelve useActionState?
 
-- **a)** La URL del endpoint.
-- **b)** El resultado acumulado de la Server Action.
-- **c)** Los errores de validacion.
-- **d)** El metodo HTTP usado.
+- **a)** Solo una promesa.
+- **b)** El estado, una función para lanzar la acción y el indicador de actividad.
+- **c)** El estado y el elemento form.
+- **d)** Solo la función de envío.
 
-**3.** ¿Cuando conviene usar useFormState?
+**3.** ¿Qué recibe primero una acción conectada mediante useActionState?
 
-- **a)** Cuando quieres manejar el estado de un formulario ligado a una Server Action sin handlers manuales.
-- **b)** Siempre en todos los formularios.
-- **c)** Unicamente en componentes de clase.
-- **d)** Nunca, esta deprecado.
+- **a)** El estado anterior.
+- **b)** La URL del formulario.
+- **c)** El nodo del botón.
+- **d)** Un evento de teclado.
 
-**4.** ¿Que hook se usa junto a useFormState para mostrar estados de carga?
+**4.** ¿Cómo lee un botón hijo el estado de envío de su formulario?
 
-- **a)** useTransition
-- **b)** useEffect
-- **c)** usePending
-- **d)** useFormStatus
+- **a)** Con useLayoutEffect durante el render.
+- **b)** Con useRef sin argumentos.
+- **c)** Con useId.
+- **d)** Con useFormStatus de react-dom.
 
 ---
 
 ## ¿Qué son las Server Actions y cómo se usan con formularios en React?
 
-Las Server Actions son funciones marcadas con `'use server'` que React ejecuta en el backend. Pueden acceder a bases de datos, secretos o SDKs privados y se integran directamente con formularios y botones.
+Una Server Action es una función de servidor usada como acción. En un framework compatible, pasarla a `<form action>` permite enviar `FormData` al servidor. Define la función en un módulo separado para importarla desde el cliente.
 
 ```javascript
+// actions.js
 'use server'
 
-export async function createPost(formData) {
-  const title = formData.get('title')
-  await db.post.create({ data: { title } })
+import { exigirAutor, guardarPost } from './datos'
+
+export async function publicar(datos) {
+  const autor = await exigirAutor()
+  const titulo = datos.get('titulo')
+  if (typeof titulo !== 'string' || !titulo.trim()) {
+    throw new Error('Falta el título')
+  }
+  await guardarPost({ autorId: autor.id, titulo: titulo.trim() })
 }
+```
 
-;('use client')
-import { createPost } from './actions'
+```javascript
+// Editor.jsx
+'use client'
 
-export function PostForm() {
+import { publicar } from './actions'
+
+export function Editor() {
   return (
-    <form action={createPost}>
-      <input name='title' />
+    <form action={publicar}>
+      <input name="titulo" required />
       <button>Publicar</button>
     </form>
   )
 }
 ```
 
-Cuando envías el formulario, React serializa el `FormData`, ejecuta la acción en el servidor y retorna la respuesta al cliente sin que tengas que crear endpoints manuales.
+Trata [los argumentos como datos externos](https://react.dev/reference/rsc/use-server#security). Aquí `exigirAutor` debe comprobar la sesión y el permiso para publicar en cada llamada. El cliente podría cambiar cualquier campo, incluso los ocultos.
 
 
 ##### Pon a prueba
@@ -3108,7 +3074,7 @@ export function EditorForm() {
 }
 ```
 
-Ambas props aceptan una URL o una Server Action; elige `formAction` para botones alternativos sin duplicar formularios.
+Ambas props aceptan una URL o una función (de cliente o de servidor); elige `formAction` para botones alternativos sin duplicar formularios.
 
 
 ##### Pon a prueba
@@ -3140,9 +3106,11 @@ Ambas props aceptan una URL o una Server Action; elige `formAction` para botones
 
 ## ¿Qué diferencia hay entre componentes de servidor y componentes de cliente en React/Next.js?
 
-Los componentes de servidor se renderizan en el backend, pueden acceder a datos protegidos y devuelven HTML y payloads serializados. No pueden usar hooks del navegador (`useState`, `useEffect`). Los componentes de cliente se ejecutan en el navegador, escuchan eventos y pueden usar todos los hooks tradicionales.
+Un [Server Component](https://react.dev/reference/rsc/server-components) se ejecuta durante la compilación o en el servidor. Puede esperar datos con `await`. React envía una representación serializada del resultado y el código del componente se queda en el servidor.
 
-Para marcar un archivo como componente de cliente añade `'use client'` en la primera línea. Las Server Actions usan `'use server'` dentro de la función. Combinar ambos tipos te permite cargar datos en el servidor y mantener la interactividad solo donde es necesaria, reduciendo el JavaScript que llega al cliente.
+La directiva [`'use client'`](https://react.dev/reference/rsc/use-client) marca una frontera en el árbol de módulos. El código de ese módulo y sus dependencias de cliente llega al navegador para manejar eventos, estado y efectos. El framework también puede generar su HTML inicial en el servidor y luego hidratarlo.
+
+Por ejemplo, una ficha de producto puede consultar el catálogo en el servidor y pasar solo el identificador y el precio al botón de compra interactivo. Las props que cruzan la frontera deben ser serializables por React. `'use server'` identifica funciones de servidor, no componentes.
 
 
 ##### Pon a prueba
@@ -3583,7 +3551,7 @@ Usa estado solo para datos **independientes** que cambian con el tiempo por inte
 
 ---
 
-## ¿Qué es una *stale closure* y cómo afecta a los hooks?
+## ¿Qué es una _stale closure_ y cómo afecta a los hooks?
 
 Una **stale closure** (clausura obsoleta) ocurre cuando una función “recuerda” valores de un render anterior en lugar de los más recientes. Es un clásico con `useEffect`, `setTimeout`, suscripciones o callbacks memorizados.
 
@@ -3823,7 +3791,7 @@ const InputLegacy = forwardRef(function Input(props, ref) {
 })
 ```
 
-`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefieren la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
+`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefiere la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
 
 
 ##### Pon a prueba
@@ -3891,9 +3859,9 @@ function Panel() {
 
 Solo se anima si el cambio va **marcado como Transition**: `startTransition`, un reveal de `<Suspense>` o una actualización de `useDeferredValue`. Un `setState` urgente no dispara la animación, porque React lo considera inmediato.
 
-Por defecto hace un *cross-fade*. Puedes personalizar cada tipo con una [clase de View Transition](https://react.dev/reference/react/ViewTransition#view-transition-class) en CSS, o con las props de evento `onEnter`, `onExit`, `onShare` y `onUpdate`.
+Por defecto hace un _cross-fade_. Puedes personalizar cada tipo con una [clase de View Transition](https://react.dev/reference/react/ViewTransition#view-transition-class) en CSS, o con las props de evento `onEnter`, `onExit`, `onShare` y `onUpdate`.
 
-También se integra con `Suspense`. Si envuelves el boundary, React anima el paso del fallback al contenido final. Para que la UI no se sienta lenta cuando ya está en caché, conviene animar solo el *update*:
+También se integra con `Suspense`. Si envuelves el boundary, React anima el paso del fallback al contenido final. Para que la UI no se sienta lenta cuando ya está en caché, conviene animar solo el _update_:
 
 ```javascript
 <ViewTransition update='auto' default='none'>
@@ -3947,7 +3915,7 @@ Enlaces de interés:
 
 ## ¿Para qué sirve `addTransitionType`?
 
-`addTransitionType` añade información sobre la **causa** de una Transition. Sirve cuando el mismo `setState` debe animarse distinto según de dónde venga: por ejemplo, un carrusel que va *hacia delante* o *hacia atrás* aunque ambos dejen `currentSlide` en 3.
+`addTransitionType` añade información sobre la **causa** de una Transition. Sirve cuando el mismo `setState` debe animarse distinto según de dónde venga: por ejemplo, un carrusel que va _hacia delante_ o _hacia atrás_ aunque ambos dejen `currentSlide` en 3.
 
 Se llama **dentro** de `startTransition`, junto a la actualización de estado:
 
@@ -4195,13 +4163,13 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 ### ¿Cuántos `useEffect` puede tener un componente?
 
 1. **b)** Tantos como queramos, no hay limite.
-2. **b)** Cuando se renderiza el componente o cuando cambian sus dependencias.
+2. **b)** Sus propias dependencias. Si se omiten, se ejecuta tras cada render confirmado.
 
 ### ¿Cómo podemos ejecutar código cuando el componente se desmonta del árbol?
 
 1. **c)** Retornando una funcion dentro del useEffect.
 2. **c)** Para limpiar recursos como eventos del navegador o cancelar peticiones a APIs.
-3. **b)** Cuando el componente se desmonta del arbol de componentes.
+3. **b)** Se ejecuta antes de volver a configurar el efecto.
 
 ### Cómo puedes cancelar una petición a una API en `useEffect` correctamente
 
@@ -4222,7 +4190,7 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 1. **c)** De forma sincrona inmediatamente despues de que React actualice el DOM.
 2. **b)** useEffect, porque tiene mejor rendimiento al no bloquear el renderizado.
 3. **d)** Cuando necesitas acceder a las dimensiones o posicion de un elemento del DOM.
-4. **c)** El momento en que se ejecutan: useLayoutEffect es sincrono y useEffect es asincrono.
+4. **c)** Bloquea el pintado mientras se ejecuta después de actualizar el DOM.
 
 ### ¿Qué son mejores los componentes de clase o los componentes funcionales?
 
@@ -4370,7 +4338,7 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 ### ¿Qué es el `StrictMode` en React?
 
 1. **c)** Un componente que activa comprobaciones de desarrollo para detectar problemas.
-2. **d)** Componentes que se renderizan innecesariamente y funcionalidades obsoletas.
+2. **d)** Efectos sin limpieza y lógica impura durante el render.
 3. **a)** Envolviendo los componentes con el componente <StrictMode>.
 
 ### ¿Por qué es recomendable exportar los componentes de React de forma nombrada?
@@ -4435,9 +4403,9 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 
 ### ¿Cómo puedo validar el tipo de mis props?
 
-1. **d)** prop-types
-2. **d)** Anadiendo .isRequired al tipo.
-3. **b)** En tiempo de ejecucion y solo en modo desarrollo.
+1. **d)** Ignora esas comprobaciones.
+2. **d)** Con un signo de interrogación tras el nombre, por ejemplo idioma?: string.
+3. **b)** Validar la estructura de los datos recibidos.
 
 ### ¿Cómo puedo validar las propiedades de un objeto con PropTypes?
 
@@ -4477,8 +4445,8 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 ### ¿Para qué sirve el hook `useActionState`?
 
 1. **b)** [state, action, isPending]
-2. **c)** Simplificar el ciclo de vida de formularios con Server Actions.
-3. **d)** La respuesta mas reciente del servidor.
+2. **c)** Funciones de cliente y funciones de servidor.
+3. **d)** El resultado que devuelve la acción.
 4. **a)** Al atributo action del formulario: <form action={formAction}>
 
 ### ¿Qué problema resuelve el hook `useOptimistic`?
@@ -4486,21 +4454,21 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 1. **d)** [optimisticValue, addOptimistic]
 2. **a)** Mostrar un estado optimista en la UI mientras una accion asincrona se completa.
 3. **c)** Cuando quieres evitar parpadeos o latencias perceptibles (likes, toggles, formularios simples).
-4. **a)** Aplica un cambio inmediato (optimista) antes de la confirmacion del servidor.
+4. **a)** En una acción del formulario o dentro de startTransition.
 
 ### ¿Cómo funciona el hook `useFormStatus` y qué aporta junto a las Server Actions?
 
 1. **c)** { pending, data, method, action }
 2. **d)** react-dom
 3. **d)** Si hay una peticion en curso.
-4. **a)** Del <form> mas cercano que ejecuta una Server Action.
+4. **a)** Del formulario antecesor más cercano.
 
 ### ¿Qué es el hook `useFormState` y cuándo conviene usarlo?
 
-1. **d)** [state, formAction]
-2. **b)** El resultado acumulado de la Server Action.
-3. **a)** Cuando quieres manejar el estado de un formulario ligado a una Server Action sin handlers manuales.
-4. **d)** useFormStatus
+1. **d)** useActionState de react
+2. **b)** El estado, una función para lanzar la acción y el indicador de actividad.
+3. **a)** El estado anterior.
+4. **d)** Con useFormStatus de react-dom.
 
 ### ¿Qué son las Server Actions y cómo se usan con formularios en React?
 
@@ -4573,7 +4541,7 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 2. **a)** Evita desincronización y dobles actualizaciones; hay una sola fuente de verdad.
 3. **b)** useMemo con las dependencias correctas.
 
-### ¿Qué es una *stale closure* y cómo afecta a los hooks?
+### ¿Qué es una _stale closure_ y cómo afecta a los hooks?
 
 1. **a)** Una función que captura valores de un render anterior en lugar de los actuales.
 2. **b)** En useEffect, setInterval, suscripciones o callbacks con deps incompletas.

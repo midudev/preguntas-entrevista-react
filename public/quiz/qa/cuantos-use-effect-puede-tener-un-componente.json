@@ -39,36 +39,26 @@
   {
     "id": "cuantos-use-effect-puede-tener-un-componente-q-2",
     "question_id": "cuantos-use-effect-puede-tener-un-componente",
-    "question": "¿Cuando se ejecuta cada useEffect de un componente?",
+    "question": "¿Qué determina si un efecto se vuelve a ejecutar tras un cambio?",
     "alternatives": [
       {
         "id": "cuantos-use-effect-puede-tener-un-componente-a-7",
-        "text": "Cuando se renderiza el componente o cuando cambian sus dependencias.",
+        "text": "Sus propias dependencias. Si se omiten, se ejecuta tras cada render confirmado.",
         "is_correct": true
       },
       {
         "id": "cuantos-use-effect-puede-tener-un-componente-a-8",
-        "text": "Solo el primero se ejecuta, los demas se ignoran.",
+        "text": "El número de efectos del padre.",
         "is_correct": false
       },
       {
         "id": "cuantos-use-effect-puede-tener-un-componente-a-9",
-        "text": "Se ejecutan de forma aleatoria.",
+        "text": "Su posición en el archivo.",
         "is_correct": false
       },
       {
         "id": "cuantos-use-effect-puede-tener-un-componente-a-10",
-        "text": "Solo cuando el usuario interactua con el componente.",
-        "is_correct": false
-      },
-      {
-        "id": "cuantos-use-effect-puede-tener-un-componente-a-11",
-        "text": "Se ejecutan en paralelo en hilos diferentes.",
-        "is_correct": false
-      },
-      {
-        "id": "cuantos-use-effect-puede-tener-un-componente-a-12",
-        "text": "Solo se ejecuta el ultimo definido.",
+        "text": "La cantidad de nodos del DOM.",
         "is_correct": false
       }
     ]

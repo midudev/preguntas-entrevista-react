@@ -113,36 +113,26 @@
   {
     "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-q-4",
     "question_id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions",
-    "question": "¿De que formulario lee el estado useFormStatus?",
+    "question": "¿De qué formulario lee el estado useFormStatus?",
     "alternatives": [
       {
         "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-19",
-        "text": "Del <form> mas cercano que ejecuta una Server Action.",
+        "text": "Del formulario antecesor más cercano.",
         "is_correct": true
       },
       {
         "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-20",
-        "text": "De todos los formularios de la pagina.",
+        "text": "Del primero del documento.",
         "is_correct": false
       },
       {
         "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-21",
-        "text": "Solo del formulario con id='main'.",
+        "text": "Del formulario que devuelve el mismo componente.",
         "is_correct": false
       },
       {
         "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-22",
-        "text": "Del formulario especificado manualmente.",
-        "is_correct": false
-      },
-      {
-        "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-23",
-        "text": "Del primer formulario del DOM.",
-        "is_correct": false
-      },
-      {
-        "id": "como-funciona-el-hook-use-form-status-y-que-aporta-junto-a-las-server-actions-a-24",
-        "text": "De ningun formulario, crea uno virtual.",
+        "text": "De todos los formularios a la vez.",
         "is_correct": false
       }
     ]

@@ -113,36 +113,26 @@
   {
     "id": "que-problema-resuelve-el-hook-use-optimistic-q-4",
     "question_id": "que-problema-resuelve-el-hook-use-optimistic",
-    "question": "¿Que hace addOptimistic en useOptimistic?",
+    "question": "¿Dónde puedes llamar al actualizador de useOptimistic?",
     "alternatives": [
       {
         "id": "que-problema-resuelve-el-hook-use-optimistic-a-19",
-        "text": "Aplica un cambio inmediato (optimista) antes de la confirmacion del servidor.",
+        "text": "En una acción del formulario o dentro de startTransition.",
         "is_correct": true
       },
       {
         "id": "que-problema-resuelve-el-hook-use-optimistic-a-20",
-        "text": "Envia datos al servidor.",
+        "text": "Al importar el módulo.",
         "is_correct": false
       },
       {
         "id": "que-problema-resuelve-el-hook-use-optimistic-a-21",
-        "text": "Cancela la operacion en curso.",
+        "text": "En cualquier render.",
         "is_correct": false
       },
       {
         "id": "que-problema-resuelve-el-hook-use-optimistic-a-22",
-        "text": "Valida los datos del formulario.",
-        "is_correct": false
-      },
-      {
-        "id": "que-problema-resuelve-el-hook-use-optimistic-a-23",
-        "text": "Resetea el estado al valor inicial.",
-        "is_correct": false
-      },
-      {
-        "id": "que-problema-resuelve-el-hook-use-optimistic-a-24",
-        "text": "Guarda el estado en localStorage.",
+        "text": "Solo en la función de limpieza.",
         "is_correct": false
       }
     ]

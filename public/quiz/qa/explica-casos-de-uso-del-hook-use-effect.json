@@ -76,36 +76,26 @@
   {
     "id": "explica-casos-de-uso-del-hook-use-effect-q-3",
     "question_id": "explica-casos-de-uso-del-hook-use-effect",
-    "question": "¿Se puede usar useEffect para validar formularios?",
+    "question": "¿Dónde calcularías un error que depende solo de los campos actuales?",
     "alternatives": [
       {
         "id": "explica-casos-de-uso-del-hook-use-effect-a-13",
-        "text": "Si, para actualizar la UI mostrando errores cada vez que cambia el estado.",
+        "text": "Durante el render.",
         "is_correct": true
       },
       {
         "id": "explica-casos-de-uso-del-hook-use-effect-a-14",
-        "text": "No, la validacion debe hacerse solo con HTML5.",
+        "text": "En un efecto que copie el error a otro estado.",
         "is_correct": false
       },
       {
         "id": "explica-casos-de-uso-del-hook-use-effect-a-15",
-        "text": "No, se debe usar el hook useValidation().",
+        "text": "En la limpieza de una suscripción.",
         "is_correct": false
       },
       {
         "id": "explica-casos-de-uso-del-hook-use-effect-a-16",
-        "text": "Solo si se usa una libreria externa de validacion.",
-        "is_correct": false
-      },
-      {
-        "id": "explica-casos-de-uso-del-hook-use-effect-a-17",
-        "text": "No, useEffect solo funciona con peticiones HTTP.",
-        "is_correct": false
-      },
-      {
-        "id": "explica-casos-de-uso-del-hook-use-effect-a-18",
-        "text": "Solo en formularios con menos de 5 campos.",
+        "text": "Dentro de un temporizador.",
         "is_correct": false
       }
     ]

@@ -39,36 +39,26 @@
   {
     "id": "para-que-sirve-el-hook-use-action-state-q-2",
     "question_id": "para-que-sirve-el-hook-use-action-state",
-    "question": "¿Para que se usa principalmente useActionState?",
+    "question": "¿Qué acciones admite useActionState?",
     "alternatives": [
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-7",
-        "text": "Simplificar el ciclo de vida de formularios con Server Actions.",
+        "text": "Funciones de cliente y funciones de servidor.",
         "is_correct": true
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-8",
-        "text": "Manejar animaciones CSS.",
+        "text": "Solo acciones del servidor.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-9",
-        "text": "Crear rutas dinamicas.",
+        "text": "Solo funciones sin argumentos.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-10",
-        "text": "Gestionar el estado global de la aplicacion.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-action-state-a-11",
-        "text": "Validar props de componentes.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-action-state-a-12",
-        "text": "Cachear resultados de funciones.",
+        "text": "Solo eventos del navegador.",
         "is_correct": false
       }
     ]
@@ -76,36 +66,26 @@
   {
     "id": "para-que-sirve-el-hook-use-action-state-q-3",
     "question_id": "para-que-sirve-el-hook-use-action-state",
-    "question": "¿Que guarda el valor 'state' retornado por useActionState?",
+    "question": "¿Qué guarda el estado tras completarse una acción de useActionState?",
     "alternatives": [
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-13",
-        "text": "La respuesta mas reciente del servidor.",
+        "text": "El resultado que devuelve la acción.",
         "is_correct": true
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-14",
-        "text": "Los datos del formulario.",
+        "text": "El nodo DOM del formulario.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-15",
-        "text": "El estado anterior del componente.",
+        "text": "El último evento de teclado.",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-hook-use-action-state-a-16",
-        "text": "El numero de envios del formulario.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-action-state-a-17",
-        "text": "La URL del servidor.",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-hook-use-action-state-a-18",
-        "text": "El metodo HTTP utilizado.",
+        "text": "Un historial completo de peticiones.",
         "is_correct": false
       }
     ]

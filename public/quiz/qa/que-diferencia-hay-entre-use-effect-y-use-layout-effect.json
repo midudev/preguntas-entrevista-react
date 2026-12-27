@@ -113,36 +113,26 @@
   {
     "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-q-4",
     "question_id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect",
-    "question": "¿Cual es la principal diferencia entre useEffect y useLayoutEffect?",
+    "question": "¿Qué distingue a useLayoutEffect de useEffect?",
     "alternatives": [
       {
         "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-19",
-        "text": "El momento en que se ejecutan: useLayoutEffect es sincrono y useEffect es asincrono.",
+        "text": "Bloquea el pintado mientras se ejecuta después de actualizar el DOM.",
         "is_correct": true
       },
       {
         "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-20",
-        "text": "useLayoutEffect solo funciona en componentes de clase.",
+        "text": "Solo se ejecuta en el servidor.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-21",
-        "text": "useEffect no puede tener funcion de limpieza.",
+        "text": "Es el único que puede leer el DOM.",
         "is_correct": false
       },
       {
         "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-22",
-        "text": "No hay ninguna diferencia, son sinonimos.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-23",
-        "text": "useLayoutEffect no acepta dependencias.",
-        "is_correct": false
-      },
-      {
-        "id": "que-diferencia-hay-entre-use-effect-y-use-layout-effect-a-24",
-        "text": "useEffect solo funciona en el servidor.",
+        "text": "Se ejecuta antes de que exista el DOM.",
         "is_correct": false
       }
     ]

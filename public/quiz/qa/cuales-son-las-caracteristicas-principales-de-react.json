@@ -6,7 +6,7 @@
     "alternatives": [
       {
         "id": "cuales-son-las-caracteristicas-principales-de-react-a-1",
-        "text": "La componetización, dividiendo la UI en componentes independientes y reutilizables.",
+        "text": "La componentización, que divide la interfaz en piezas reutilizables.",
         "is_correct": true
       },
       {
@@ -38,7 +38,7 @@
     "alternatives": [
       {
         "id": "cuales-son-las-caracteristicas-principales-de-react-a-6",
-        "text": "Para optimizar el rendimiento, comparando la representación en memoria con el DOM real y aplicando solo los cambios necesarios.",
+        "text": "Para comparar árboles de elementos en memoria y calcular qué cambios aplicar al DOM.",
         "is_correct": true
       },
       {
@@ -166,7 +166,7 @@
     "alternatives": [
       {
         "id": "cuales-son-las-caracteristicas-principales-de-react-a-26",
-        "text": "React actualiza el DOM Virtual, lo compara con el DOM real para encontrar las diferencias y aplica solo esos cambios de forma eficiente.",
+        "text": "React compara el árbol nuevo con el anterior y confirma los cambios necesarios en el DOM.",
         "is_correct": true
       },
       {

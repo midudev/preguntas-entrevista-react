@@ -6,7 +6,7 @@ Preguntas de nivel **Principiante**. Tras cada explicación puedes encontrar un 
 
 ## ¿Qué es React?
 
-**React es una biblioteca de JavaScript de código abierto para construir interfaces de usuario.** Está basada en la componetización de la UI: la interfaz se divide en componentes independientes que pueden tener estado local y recibir datos por props. Cuando cambian los datos relevantes de un componente, React vuelve a renderizar la interfaz.
+**React es una biblioteca de JavaScript de código abierto para construir interfaces de usuario.** Está basada en la componentización de la UI: la interfaz se divide en componentes independientes que pueden tener estado local y recibir datos por props. Cuando cambian los datos relevantes de un componente, React vuelve a renderizar la interfaz.
 
 Esto hace que React sea una herramienta muy útil para construir interfaces complejas, ya que permite dividir la interfaz en piezas más pequeñas y reutilizables.
 
@@ -17,9 +17,9 @@ Es una biblioteca muy popular y es usada por muchas empresas como Facebook, Netf
 Enlaces de interés:
 
 - [Curso de React.js](https://midu.link/react)
-- [Documentación oficial de React en Español](https://es.reactjs.org/)
+- [Documentación oficial de React en Español](https://es.react.dev/)
 - [Introduction to React.js de Facebook (2013)](https://www.youtube.com/watch?v=XxVg_s8xAms)
-- [Documentación oficial de React actualizada](https://beta.reactjs.org/) en inglés
+- [Documentación oficial de React actualizada](https://react.dev/) en inglés
 
 
 ##### Pon a prueba
@@ -46,9 +46,9 @@ Enlaces de interés:
 
 Las características principales de React son:
 
-- **Componentes**: React está basado en la componetización de la UI. La interfaz se divide en componentes independientes, que contienen su propio estado. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz.
+- **Componentes**: React está basado en la componentización de la UI. La interfaz se divide en componentes independientes, que contienen su propio estado. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz.
 
-- **Virtual DOM**: React usa un DOM virtual para renderizar los componentes. El DOM virtual es una representación en memoria del DOM real. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz. En lugar de modificar el DOM real, React modifica el DOM virtual y, a continuación, compara el DOM virtual con el DOM real. De esta forma, React sabe qué cambios se deben aplicar al DOM real.
+- **Reconciliación**. React compara el árbol de elementos nuevo con el anterior. Durante el _commit_ aplica al DOM los cambios que necesita la interfaz.
 
 - **Declarativo**: React es declarativo, lo que significa que no se especifica cómo se debe realizar una tarea, sino qué se debe realizar. Esto hace que el código sea más fácil de entender y de mantener.
 
@@ -63,7 +63,7 @@ Las características principales de React son:
 
 **1.** ¿Cuál es el concepto fundamental en React para construir la interfaz de usuario, donde cada pieza gestiona su propio estado?
 
-- **a)** La componetización, dividiendo la UI en componentes independientes y reutilizables.
+- **a)** La componentización, que divide la interfaz en piezas reutilizables.
 - **b)** El uso de plantillas HTML separadas, como en otros frameworks.
 - **c)** La manipulación directa del DOM para mayor control.
 - **d)** La herencia de clases como pilar principal de la arquitectura.
@@ -72,7 +72,7 @@ Las características principales de React son:
 
 - **a)** Para ejecutar código de servidor directamente en el cliente de forma segura.
 - **b)** Para almacenar el estado de la aplicación de forma persistente en el navegador.
-- **c)** Para optimizar el rendimiento, comparando la representación en memoria con el DOM real y aplicando solo los cambios necesarios.
+- **c)** Para comparar árboles de elementos en memoria y calcular qué cambios aplicar al DOM.
 - **d)** Para reemplazar completamente el DOM del navegador, ya que es obsoleto.
 
 **3.** Cuando se dice que React es 'declarativo', ¿a qué se refiere?
@@ -100,7 +100,7 @@ Las características principales de React son:
 
 - **a)** El componente afectado se elimina del DOM y se vuelve a crear desde cero, sin importar la magnitud del cambio.
 - **b)** El flujo de datos bidireccional informa al padre, que decide si vuelve a renderizar todo el árbol de componentes.
-- **c)** React actualiza el DOM Virtual, lo compara con el DOM real para encontrar las diferencias y aplica solo esos cambios de forma eficiente.
+- **c)** React compara el árbol nuevo con el anterior y confirma los cambios necesarios en el DOM.
 - **d)** Recarga toda la página desde el servidor para asegurar la consistencia, siguiendo su naturaleza universal.
 
 ---
@@ -210,7 +210,7 @@ import { createElement } from 'react'
 
 function Hello() {
   // un componente es una función! 👀
-  return React.createElement(
+  return createElement(
     'h1', // elemento a renderizar
     null, // atributos del elemento
     'Hola Mundo 👋🌍!' // contenido del elemento
@@ -218,7 +218,7 @@ function Hello() {
 }
 ```
 
-Esto es muy tedioso y poco legible. Por eso, React usa JSX para declarar qué debe renderizar. Por eso usamos JSX de esta forma:
+Con JSX podemos expresar el mismo árbol de forma más concisa.
 
 ```javascript
 function Hello() {
@@ -258,11 +258,25 @@ Ambos códigos son equivalentes.
 
 ## ¿Cómo se transforma el JSX?
 
-**El JSX se transforma en código JavaScript compatible en el navegador usando un _transpilador_ o _compilador_**. El más famoso es a día de hoy Babel, que utiliza una serie de plugins para ser compatible con la transformación, pero existen otros como SWC.
+El compilador (por ejemplo, Babel o SWC) transforma JSX en llamadas de JavaScript. Con la transformación moderna, este componente:
 
-Puedes ver cómo se transforma el JSX en el [playground de código de Babel](https://babeljs.io/repl#?browsers=defaults%2C%20not%20ie%2011%2C%20not%20ie_mob%2011&build=&builtIns=false&corejs=3.21&spec=false&loose=false&code_lz=GYVwdgxgLglg9mABACQKYBt10QCgJSIDeAUIogE6pQjlIA8AFgIwB8yc6AhogLLgAm2QLwbgaR3APBuBYfYCEdAPTMWxAL5A&debug=false&forceAllTransforms=false&modules=false&shippedProposals=false&evaluate=false&fileSize=false&timeTravel=false&sourceType=module&lineWrap=true&presets=env%2Creact%2Cstage-2&prettier=false&targets=&version=7.25.3&externalPlugins=&assumptions=%7B%7D).
+```javascript
+export function Saludo() {
+  return <h1>Hola</h1>
+}
+```
 
-Hay casos especiales en los que un transpilador no es necesario. Por ejemplo, **Deno tiene soporte nativo para la sintaxis JSX** y no es necesario transformar el código para hacerlo compatible.
+se convierte en algo equivalente a:
+
+```javascript
+import { jsx } from 'react/jsx-runtime'
+
+export function Saludo() {
+  return jsx('h1', { children: 'Hola' })
+}
+```
+
+El compilador añade el import automáticamente. La transformación clásica usaba `React.createElement`. [React 19 requiere la transformación moderna](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#new-jsx-transform-is-now-required) para soportar funcionalidades como `ref` en las props.
 
 
 ##### Pon a prueba
@@ -276,19 +290,19 @@ Hay casos especiales en los que un transpilador no es necesario. Por ejemplo, **
 - **c)** Node.js tiene soporte nativo para JSX sin configuracion.
 - **d)** Usando un transpilador o compilador como Babel o SWC.
 
-**2.** ¿Cual es el transpilador mas famoso para transformar JSX?
+**2.** ¿Qué importa automáticamente la transformación moderna de JSX?
 
-- **a)** npm.
-- **b)** Prettier.
-- **c)** Babel.
-- **d)** ESLint.
+- **a)** Los estilos de la aplicación.
+- **b)** Un componente de clase.
+- **c)** Funciones del runtime de JSX.
+- **d)** Una copia del DOM.
 
-**3.** ¿Existe algun entorno donde no sea necesario transpilar JSX?
+**3.** ¿Qué transformación requiere React 19?
 
-- **a)** Si, Deno tiene soporte nativo para la sintaxis JSX.
-- **b)** Si, Chrome tiene un flag experimental para JSX.
-- **c)** Si, todos los navegadores modernos soportan JSX.
-- **d)** No, siempre es necesario transpilar JSX.
+- **a)** La transformación moderna de JSX.
+- **b)** La transformación clásica exclusivamente.
+- **c)** Convertir componentes en cadenas HTML.
+- **d)** Usar siempre Babel sin plugins.
 
 ---
 
@@ -1437,71 +1451,65 @@ Con esto, lo que hemos hecho es _elevar el estado_. Lo hemos movido desde el com
 
 ## ¿Qué hace el hook `useEffect`?
 
-El hook `useEffect` se usa para ejecutar código cuando se renderiza el componente o cuando cambian las dependencias del efecto.
-
-Recibe dos parámetros:
-
-- La función que se ejecutará al cambiar las dependencias o al renderizar el componente.
-- Un array de dependencias. Si cambia el valor de alguna dependencia, ejecutará la función.
-
-En este ejemplo mostramos un mensaje en consola cuando carga el componente y cada vez que cambia el valor de `count`:
+`useEffect` sincroniza el componente con algo externo, como un reproductor de vídeo. React ejecuta el efecto en el cliente después de confirmar los cambios en el DOM.
 
 ```javascript
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-function Counter() {
-  const [count, setCount] = useState(0)
-
+function Video({ src, reproduciendo }) {
+  const ref = useRef(null)
   useEffect(() => {
-    console.log('El contador se ha actualizado')
-  }, [count])
-
-  return (
-    <>
-      <p>Contador: {count}</p>
-      <button onClick={() => setCount(count + 1)}>Aumentar</button>
-    </>
-  )
+    const video = ref.current
+    if (reproduciendo) video.play().catch(console.error)
+    else video.pause()
+  }, [src, reproduciendo])
+  return <video muted ref={ref} src={src} />
 }
 ```
+
+- Sin segundo argumento, el efecto se ejecuta tras cada render confirmado.
+- Con `[]` se ejecuta al montar. En desarrollo, `StrictMode` puede repetir el ciclo para comprobar la limpieza.
+- Con `[src, reproduciendo]` se ejecuta al montar y cuando cambia algún valor según `Object.is`.
+
+Si devuelves una función de limpieza, React la llama antes de volver a ejecutar el efecto con otras dependencias y al desmontar. [Referencia de useEffect](https://react.dev/reference/react/useEffect).
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Para que se usa el hook useEffect?
+**1.** ¿Para qué se usa useEffect?
 
-- **a)** Para validar las props del componente.
-- **b)** Para ejecutar codigo cuando se renderiza el componente o cuando cambian las dependencias.
-- **c)** Para crear variables de estado.
-- **d)** Para memorizar valores calculados.
+- **a)** Para calcular el JSX antes de cada render.
+- **b)** Para sincronizar un componente con un sistema externo.
+- **c)** Para generar el HTML del servidor.
+- **d)** Para declarar una variable de estado.
 
-**2.** ¿Que parametros recibe useEffect?
+**2.** ¿Qué argumentos recibe useEffect?
 
 - **a)** Una referencia y un callback.
 - **b)** Solo una funcion, sin mas parametros.
 - **c)** Tres parametros: funcion, dependencias y timeout.
-- **d)** Una funcion y un array de dependencias.
+- **d)** Una función y, opcionalmente, una lista de dependencias.
 
-**3.** ¿Cuando se ejecuta la funcion de useEffect?
+**3.** ¿Cuándo se ejecuta un efecto con [src] en el cliente?
 
-- **a)** Solo cuando el usuario interactua con el componente.
-- **b)** Antes de que se renderice el componente.
-- **c)** Cada segundo automaticamente.
-- **d)** Cuando se renderiza el componente y cuando cambia alguna dependencia del array.
+- **a)** Al crear el archivo del componente.
+- **b)** Antes de cada render.
+- **c)** Solo al desmontar.
+- **d)** Al montar y tras confirmar cambios de src.
 
 ---
 
 ## Explica casos de uso del hook `useEffect`
 
-Podemos usar el hook `useEffect` de diferentes formas, tales como:
+Usa `useEffect` para mantener sincronizado un recurso externo mientras el componente está en pantalla.
 
-- Ejecutar código cuando se renderiza el componente, cuando cambian las dependencias del efecto o cuando se desmonta el componente.
-- Por eso puede ser útil para hacer llamadas a APIs, ya que sea nada más montar el componente o cuando cambian las dependencias.
-- Realizar tracking de eventos, como Google Analytics, para saber qué páginas visitan los usuarios.
-- Podemos validar un formulario para que cada vez que cambie el estado, podamos actualizar la UI y mostrar dónde están los errores.
-- Podemos suscribirnos a eventos del navegador, como por ejemplo el evento `resize` para saber cuando el usuario cambia el tamaño de la ventana.
+- Conecta un chat a la sala seleccionada y desconéctalo al cambiar de sala.
+- Suscríbete a un evento del navegador y elimina el manejador al desmontar.
+- Si cargas datos al cambiar una búsqueda, cancela la petición anterior o ignora las respuestas obsoletas.
+
+Si el error de un formulario se deduce de sus campos, puedes calcularlo durante el render. Si quieres enviar los datos al pulsar un botón, usa el manejador del evento o una acción del formulario. [Cuándo puedes evitar un efecto](https://react.dev/learn/you-might-not-need-an-effect).
 
 
 ##### Pon a prueba
@@ -1522,12 +1530,12 @@ Podemos usar el hook `useEffect` de diferentes formas, tales como:
 - **c)** Para suscribirse a eventos como resize y desuscribirse al desmontar.
 - **d)** Para reemplazar los eventos nativos por eventos de React.
 
-**3.** ¿Se puede usar useEffect para validar formularios?
+**3.** ¿Dónde calcularías un error que depende solo de los campos actuales?
 
-- **a)** Si, para actualizar la UI mostrando errores cada vez que cambia el estado.
-- **b)** No, useEffect solo funciona con peticiones HTTP.
-- **c)** No, la validacion debe hacerse solo con HTML5.
-- **d)** Solo si se usa una libreria externa de validacion.
+- **a)** Durante el render.
+- **b)** Dentro de un temporizador.
+- **c)** En la limpieza de una suscripción.
+- **d)** En un efecto que copie el error a otro estado.
 
 ---
 
@@ -1574,12 +1582,12 @@ function Window() {
 - **c)** Llamando a useEffect.cleanup() manualmente.
 - **d)** Devolviendo una funcion de limpieza que llama a removeEventListener.
 
-**3.** ¿Cuando se ejecuta la funcion de limpieza (cleanup) de useEffect?
+**3.** ¿Cuándo limpia React un efecto con dependencias?
 
-- **a)** Inmediatamente despues de montar el componente.
-- **b)** Cuando el componente se desmonta del arbol de componentes.
-- **c)** Solo al refrescar la pagina.
-- **d)** Nunca se ejecuta automaticamente.
+- **a)** Antes de crear el componente.
+- **b)** Al desmontar y antes de ejecutarlo de nuevo si cambian las dependencias.
+- **c)** Solo al iniciar el navegador.
+- **d)** Únicamente si falla un evento.
 
 ---
 
@@ -1672,7 +1680,7 @@ Como ves en `App` estamos usando el componente dos veces. Si pusieramos una id a
 
 ## ¿Cómo podemos ejecutar código cuando el componente se monta?
 
-Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` sin pasarle ninguna dependencia. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
+Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` con un array de dependencias vacío (`[]`). Si omites el array, se repetirá tras cada render confirmado. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
 
 ```javascript
 import { useEffect } from 'react'
@@ -1682,7 +1690,7 @@ function Component() {
     console.log('El componente se ha montado')
   }, [])
 
-  return <p>Abre la consola y re-dimensiona la ventana</p>
+  return <p>Abre la consola para ver el mensaje</p>
 }
 ```
 
@@ -1691,9 +1699,9 @@ function Component() {
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Como se ejecuta codigo solo cuando el componente se monta?
+**1.** ¿Cómo declaras un efecto sin dependencias reactivas?
 
-- **a)** Usando useEffect con un array de dependencias vacio [].
+- **a)** Con un array vacío como segundo argumento de useEffect.
 - **b)** Usando el hook useMount().
 - **c)** Usando useEffect sin segundo parametro.
 - **d)** Llamando al codigo directamente en el cuerpo de la funcion.
@@ -1878,58 +1886,37 @@ Enlaces de interés:
 
 ## ¿Cómo puedes inicializar un proyecto de React desde cero?
 
-Existen diversas formas de inicializar un proyecto de React desde cero. Entre las más populares están:
-
-- [Vite](https://vitejs.dev/guide/#scaffolding-your-first-vite-project)
+Si quieres aprender React o crear una aplicación de cliente, puedes empezar con [Vite](https://vite.dev/guide/). Elige la plantilla `react-ts` si prefieres TypeScript.
 
 ```bash
-npm create vite@latest my-app -- --template react
+npm create vite@latest mi-app -- --template react
+cd mi-app
+npm install
+npm run dev
 ```
 
-- [Create React App](https://create-react-app.dev/docs/getting-started)
+Para una aplicación con rutas, carga de datos y renderizado en el servidor, [React recomienda empezar con un framework](https://react.dev/learn/creating-a-react-app) como React Router o Next.js. Con Vite puedes elegir esas piezas por separado.
 
-```bash
-npx create-react-app my-app
-```
-
-> La opción más popular y recomendada hoy en día es Vite. <small>Fuente [npm trends](https://npmtrends.com/@vitejs/plugin-react-vs-create-react-app).</small>
-
-Usando un Framework, entre las más populares están:
-
-- [Nextjs](https://nextjs.org/docs/getting-started)
-
-```bash
-npx create-next-app@latest my-app
-```
-
-- [Gatsby](https://www.gatsbyjs.com/docs/quick-start/)
-
-```bash
-npm init gatsby
-```
-
-> La opción más popular y recomendada hoy en día es Nextjs. <small>Fuente [npm trends](https://npmtrends.com/gatsby-vs-next)</small>
-
-Cada uno de ellos es un empaquetador de aplicaciones web. Se encargan de resolver las dependencias de tu proyecto, levantar un entorno de desarrollo que se refresca automáticamente con cada cambio y de empaquetar tu aplicación para producción con todos los archivos estáticos necesarios y mucho más.
+[Create React App quedó en desuso](https://react.dev/blog/2025/02/14/sunsetting-create-react-app). Si lo encuentras en un proyecto antiguo, planifica la migración según las necesidades de la aplicación.
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Cual es la herramienta mas popular y recomendada para inicializar un proyecto React hoy en dia?
+**1.** ¿Qué herramienta permite crear una aplicación de cliente con la plantilla react-ts?
 
-- **a)** Parcel
-- **b)** Create React App
+- **a)** React DOM
+- **b)** TypeScript por sí solo
 - **c)** Vite
-- **d)** Webpack
+- **d)** React DevTools
 
-**2.** ¿Cual es el framework de React mas popular actualmente?
+**2.** ¿Qué recomienda React para una aplicación nueva que necesita rutas y SSR?
 
-- **a)** RedwoodJS
-- **b)** Next.js
-- **c)** Astro
-- **d)** Remix
+- **a)** Instalar solo React DOM.
+- **b)** Empezar con un framework como Next.js o React Router.
+- **c)** Usar exclusivamente JSX.
+- **d)** Configurar Create React App.
 
 **3.** ¿Que funcion tienen los empaquetadores como Vite o Webpack?
 
@@ -2637,12 +2624,12 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 
 ### ¿Cuáles son las características principales de React?
 
-1. **a)** La componetización, dividiendo la UI en componentes independientes y reutilizables.
-2. **c)** Para optimizar el rendimiento, comparando la representación en memoria con el DOM real y aplicando solo los cambios necesarios.
+1. **a)** La componentización, que divide la interfaz en piezas reutilizables.
+2. **c)** Para comparar árboles de elementos en memoria y calcular qué cambios aplicar al DOM.
 3. **d)** A que el desarrollador describe qué se debe mostrar, y React se encarga del cómo hacerlo.
 4. **a)** Que los datos fluyen en una sola dirección, típicamente de componentes padres a componentes hijos.
 5. **d)** Ejecutarse tanto en el cliente como en el servidor, y usarse para crear apps nativas (React Native).
-6. **c)** React actualiza el DOM Virtual, lo compara con el DOM real para encontrar las diferencias y aplica solo esos cambios de forma eficiente.
+6. **c)** React compara el árbol nuevo con el anterior y confirma los cambios necesarios en el DOM.
 
 ### ¿Qué significa exactamente que sea declarativo?
 
@@ -2665,8 +2652,8 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 ### ¿Cómo se transforma el JSX?
 
 1. **d)** Usando un transpilador o compilador como Babel o SWC.
-2. **c)** Babel.
-3. **a)** Si, Deno tiene soporte nativo para la sintaxis JSX.
+2. **c)** Funciones del runtime de JSX.
+3. **a)** La transformación moderna de JSX.
 
 ### ¿Cuál es la diferencia entre componente y elemento en React?
 
@@ -2781,21 +2768,21 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 
 ### ¿Qué hace el hook `useEffect`?
 
-1. **b)** Para ejecutar codigo cuando se renderiza el componente o cuando cambian las dependencias.
-2. **d)** Una funcion y un array de dependencias.
-3. **d)** Cuando se renderiza el componente y cuando cambia alguna dependencia del array.
+1. **b)** Para sincronizar un componente con un sistema externo.
+2. **d)** Una función y, opcionalmente, una lista de dependencias.
+3. **d)** Al montar y tras confirmar cambios de src.
 
 ### Explica casos de uso del hook `useEffect`
 
 1. **c)** Hacer llamadas a APIs cuando se monta el componente.
 2. **c)** Para suscribirse a eventos como resize y desuscribirse al desmontar.
-3. **a)** Si, para actualizar la UI mostrando errores cada vez que cambia el estado.
+3. **a)** Durante el render.
 
 ### Cómo suscribirse a un evento en `useEffect`
 
 1. **a)** Para evitar fugas de memoria cuando el componente se desmonta.
 2. **d)** Devolviendo una funcion de limpieza que llama a removeEventListener.
-3. **b)** Cuando el componente se desmonta del arbol de componentes.
+3. **b)** Al desmontar y antes de ejecutarlo de nuevo si cambian las dependencias.
 
 ### ¿Qué hace el hook `useId`?
 
@@ -2805,7 +2792,7 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 
 ### ¿Cómo podemos ejecutar código cuando el componente se monta?
 
-1. **a)** Usando useEffect con un array de dependencias vacio [].
+1. **a)** Con un array vacío como segundo argumento de useEffect.
 2. **a)** Porque al no haber dependencias, no hay nada que pueda cambiar y disparar el efecto de nuevo.
 
 ### ¿Qué son los Fragments en React?
@@ -2828,7 +2815,7 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 ### ¿Cómo puedes inicializar un proyecto de React desde cero?
 
 1. **c)** Vite
-2. **b)** Next.js
+2. **b)** Empezar con un framework como Next.js o React Router.
 3. **d)** Resolver dependencias, levantar entorno de desarrollo y empaquetar para produccion.
 
 ### ¿Qué es React DOM?

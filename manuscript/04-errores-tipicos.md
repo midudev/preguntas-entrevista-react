@@ -114,7 +114,7 @@ function Counter() {
 
 Recomendamos revisar las siguientes secciones:
 
-- [¿Cuáles son las reglas de los hooks en React?](#cuales-son-las-reglas-de-los-hooks-en-react)
+- [¿Cuáles son las reglas de los hooks en React?](#cuáles-son-las-reglas-de-los-hooks-en-react)
 
 
 ##### Pon a prueba
@@ -146,111 +146,36 @@ Recomendamos revisar las siguientes secciones:
 
 ## Can’t perform a React state update on an unmounted component
 
-Este error se produce cuando intentamos actualizar el estado de un componente que ya no está montado. Esto puede ocurrir cuando el componente se desmonta antes de que se complete una petición asíncrona, por ejemplo:
+Este aviso aparecía en React 17 y versiones anteriores cuando una actualización llegaba después de desmontar un componente. [React 18 retiró el aviso](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-notable-changes). Una promesa que termina tarde no implica por sí sola una fuga de memoria.
+
+Lo importante es liberar recursos que podrían seguir activos indefinidamente. Por ejemplo, al cambiar de sala o salir del chat, cancela la suscripción anterior.
 
 ```javascript
-function Movies() {
-  const [movies, setMovies] = useState([])
+import { useEffect, useState } from 'react'
 
+function Chat({ sala }) {
+  const [mensaje, setMensaje] = useState('')
   useEffect(() => {
-    fetchMovies().then(() => {
-      setMovies(data.results)
-    })
-  })
-
-  if (!movies.length) return null
-
-  return (
-    <section>
-      {movies.map(movie => (
-        <article key={movie.id}>
-          <h2>{movie.title}</h2>
-          <p>{movie.overview}</p>
-        </article>
-      ))}
-    </section>
-  )
+    const cancelar = sala.suscribir(setMensaje)
+    return () => cancelar()
+  }, [sala])
+  return <p>{mensaje}</p>
 }
 ```
 
-Parece un código inofensivo, pero imagina que usamos este componente en una página. Si el usuario navega a otra página antes de que se complete la petición, el componente se desmontará y React lanzará el error, ya que intentará ejecutar el `setMovies` en un componente (Movies) que ya no está montado.
-
-Para evitar este error, podemos usar una variable booleana con `useRef` que nos indique si el componente está montado o no. De esta manera, podemos evitar que se ejecute el `setMovies` si el componente no está montado:
-
-```javascript
-function Movies() {
-  const [movies, setMovies] = useState([])
-  const mounted = useRef(false)
-
-  useEffect(() => {
-    mounted.current = true
-
-    fetchMovies().then(() => {
-      if (mounted.current) {
-        setMovies(data.results)
-      }
-    })
-
-    return () => (mounted.current = false)
-  })
-
-  // ...
-}
-```
-
-Esto soluciona el problema pero **no evita que se haga la petición aunque el componente ya no esté montado**. Para cancelar la petición y así ahorrar transferencia de datos, podemos abortar la petición usando la API `AbortController`:
-
-```javascript
-function Movies() {
-  const [movies, setMovies] = useState([])
-
-  useEffect(() => {
-    // creamos un controlador para abortar la petición
-    const abortController = new AbortController()
-
-    // pasamos el signal al fetch para que sepa que debe abortar
-    fetchMovies({ signal: abortController.signal })
-      .then(() => {
-        setMovies(data.results)
-      })
-      .catch(error => {
-        if (error.name === 'AbortError') {
-          console.log('fetch aborted')
-        }
-      })
-
-    return () => {
-      // al desmontar el componente, abortamos la petición
-      // sólo funcionará si la petición sigue en curso
-      abortController.abort()
-    }
-  })
-
-  // ...
-}
-
-// Debemos pasarle el parámetro signal al `fetch`
-// para que enlace la petición con el controlador
-const fetchMovies = ({ signal }) => {
-  return fetch('https://api.themoviedb.org/3/movie/popular', {
-    signal, // <--- pasamos el signal
-  }).then(response => response.json())
-}
-```
-
-Sólo ten en cuenta la compatibilidad de `AbortController` en los navegadores. En [caniuse](https://caniuse.com/#feat=abortcontroller) puedes ver que no está soportado en Internet Explorer y versiones anteriores de Chrome 66, Safari 12.1 y Edge 16.
+En una búsqueda también conviene cancelar peticiones obsoletas con `AbortController` o ignorar sus resultados. Así una respuesta antigua no sobrescribe la más reciente aunque el componente siga montado.
 
 
 ##### Pon a prueba
 
 *Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
 
-**1.** ¿Qué significa este warning?
+**1.** ¿Desde qué versión dejó React de emitir este aviso al actualizar un componente desmontado?
 
-- **a)** Se intentó hacer setState (o similar) cuando el componente ya no está montado.
-- **b)** Que faltan keys en una lista.
-- **c)** Que hay demasiados re-renders.
-- **d)** Que PropTypes falló la validación.
+- **a)** React 18.
+- **b)** React 15.
+- **c)** React 17.
+- **d)** React 16.
 
 **2.** ¿Cuál es una causa típica?
 
@@ -586,7 +511,7 @@ Sí quieres saber más comparto el siguiente enlace:
 
 ### Can’t perform a React state update on an unmounted component
 
-1. **a)** Se intentó hacer setState (o similar) cuando el componente ya no está montado.
+1. **a)** React 18.
 2. **a)** Una petición async o un timer que resuelve después de desmontar el componente.
 3. **b)** Cancelar la petición/timer en el cleanup del useEffect o ignorar el resultado si se desmontó.
 

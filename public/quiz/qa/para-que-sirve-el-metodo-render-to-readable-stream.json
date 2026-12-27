@@ -39,36 +39,26 @@
   {
     "id": "para-que-sirve-el-metodo-render-to-readable-stream-q-2",
     "question_id": "para-que-sirve-el-metodo-render-to-readable-stream",
-    "question": "¿A que metodo es similar renderToReadableStream?",
+    "question": "¿Qué API de Node permite enviar HTML progresivamente con streams nativos?",
     "alternatives": [
       {
         "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-7",
-        "text": "renderToNodeStream",
+        "text": "renderToPipeableStream",
         "is_correct": true
       },
       {
         "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-8",
-        "text": "renderToString",
+        "text": "renderToStaticMarkup",
         "is_correct": false
       },
       {
         "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-9",
-        "text": "createRoot",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-10",
         "text": "hydrateRoot",
         "is_correct": false
       },
       {
-        "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-11",
-        "text": "ReactDOM.render",
-        "is_correct": false
-      },
-      {
-        "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-12",
-        "text": "No es similar a ningun otro.",
+        "id": "para-que-sirve-el-metodo-render-to-readable-stream-a-10",
+        "text": "createRoot",
         "is_correct": false
       }
     ]

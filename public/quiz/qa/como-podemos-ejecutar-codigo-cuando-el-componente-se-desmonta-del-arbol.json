@@ -76,36 +76,26 @@
   {
     "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-q-3",
     "question_id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-del-arbol",
-    "question": "¿Cuando se ejecuta la funcion retornada por useEffect?",
+    "question": "¿Qué sucede con la limpieza si cambia una dependencia?",
     "alternatives": [
       {
         "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-13",
-        "text": "Cuando el componente se desmonta del arbol de componentes.",
+        "text": "Se ejecuta antes de volver a configurar el efecto.",
         "is_correct": true
       },
       {
         "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-14",
-        "text": "Inmediatamente despues de montar el componente.",
+        "text": "Solo se ejecuta al cerrar la pestaña.",
         "is_correct": false
       },
       {
         "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-15",
-        "text": "Cada vez que se re-renderiza el componente.",
+        "text": "Desaparece al cambiar el estado.",
         "is_correct": false
       },
       {
         "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-16",
-        "text": "Solo cuando hay un error en el componente.",
-        "is_correct": false
-      },
-      {
-        "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-17",
-        "text": "Nunca se ejecuta automaticamente.",
-        "is_correct": false
-      },
-      {
-        "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-desmonta-a-18",
-        "text": "Solo cuando el usuario cierra el navegador.",
+        "text": "Se ejecuta únicamente durante el render del servidor.",
         "is_correct": false
       }
     ]

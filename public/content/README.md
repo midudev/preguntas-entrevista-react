@@ -13,9 +13,9 @@ Es una biblioteca muy popular y es usada por muchas empresas como Facebook, Netf
 Enlaces de interés:
 
 - [Curso de React.js](https://midu.link/react)
-- [Documentación oficial de React en Español](https://es.reactjs.org/)
+- [Documentación oficial de React en Español](https://es.react.dev/)
 - [Introduction to React.js de Facebook (2013)](https://www.youtube.com/watch?v=XxVg_s8xAms)
-- [Documentación oficial de React actualizada](https://beta.reactjs.org/) en inglés
+- [Documentación oficial de React actualizada](https://react.dev/) en inglés
 
 
 
@@ -27,7 +27,7 @@ Las características principales de React son:
 
 - **Componentes**: React está basado en la componentización de la UI. La interfaz se divide en componentes independientes, que contienen su propio estado. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz.
 
-- **Virtual DOM**: React usa un DOM virtual para renderizar los componentes. El DOM virtual es una representación en memoria del DOM real. Cuando el estado de un componente cambia, React vuelve a renderizar la interfaz. En lugar de modificar el DOM real, React modifica el DOM virtual y, a continuación, compara el DOM virtual con el DOM real. De esta forma, React sabe qué cambios se deben aplicar al DOM real.
+- **Reconciliación**. React compara el árbol de elementos nuevo con el anterior. Durante el _commit_ aplica al DOM los cambios que necesita la interfaz.
 
 - **Declarativo**: React es declarativo, lo que significa que no se especifica cómo se debe realizar una tarea, sino qué se debe realizar. Esto hace que el código sea más fácil de entender y de mantener.
 
@@ -93,14 +93,14 @@ Sin JSX, deberíamos usar `React.createElement` para crear los elementos de la i
 
 <span class="token keyword">function</span> <span class="token function">Hello</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token comment">// un componente es una función! 👀</span>
-  <span class="token keyword">return</span> React<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span>
+  <span class="token keyword">return</span> <span class="token function">createElement</span><span class="token punctuation">(</span>
     <span class="token string">'h1'</span><span class="token punctuation">,</span> <span class="token comment">// elemento a renderizar</span>
     <span class="token keyword">null</span><span class="token punctuation">,</span> <span class="token comment">// atributos del elemento</span>
     <span class="token string">'Hola Mundo 👋🌍!'</span> <span class="token comment">// contenido del elemento</span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Esto es muy tedioso y poco legible. Por eso, React usa JSX para declarar qué debe renderizar. Por eso usamos JSX de esta forma:
+Con JSX podemos expresar el mismo árbol de forma más concisa.
 
 <pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">Hello</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span><span class="token plain-text">Hola Mundo 👋🌍!</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span>
@@ -114,11 +114,21 @@ Ambos códigos son equivalentes.
 
 #### ¿Cómo se transforma el JSX?
 
-**El JSX se transforma en código JavaScript compatible en el navegador usando un _transpilador_ o _compilador_**. El más famoso es a día de hoy Babel, que utiliza una serie de plugins para ser compatible con la transformación, pero existen otros como SWC.
+El compilador (por ejemplo, Babel o SWC) transforma JSX en llamadas de JavaScript. Con la transformación moderna, este componente:
 
-Puedes ver cómo se transforma el JSX en el [playground de código de Babel](https://babeljs.io/repl#?browsers=defaults%2C%20not%20ie%2011%2C%20not%20ie_mob%2011&build=&builtIns=false&corejs=3.21&spec=false&loose=false&code_lz=GYVwdgxgLglg9mABACQKYBt10QCgJSIDeAUIogE6pQjlIA8AFgIwB8yc6AhogLLgAm2QLwbgaR3APBuBYfYCEdAPTMWxAL5A&debug=false&forceAllTransforms=false&modules=false&shippedProposals=false&evaluate=false&fileSize=false&timeTravel=false&sourceType=module&lineWrap=true&presets=env%2Creact%2Cstage-2&prettier=false&targets=&version=7.25.3&externalPlugins=&assumptions=%7B%7D).
+<pre><code class="language-jsx"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">Saludo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span><span class="token plain-text">Hola</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span>
+<span class="token punctuation">}</span></code></pre>
 
-Hay casos especiales en los que un transpilador no es necesario. Por ejemplo, **Deno tiene soporte nativo para la sintaxis JSX** y no es necesario transformar el código para hacerlo compatible.
+se convierte en algo equivalente a:
+
+<pre><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> jsx <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react/jsx-runtime'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">Saludo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">jsx</span><span class="token punctuation">(</span><span class="token string">'h1'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">children</span><span class="token operator">:</span> <span class="token string">'Hola'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre>
+
+El compilador añade el import automáticamente. La transformación clásica usaba `React.createElement`. [React 19 requiere la transformación moderna](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#new-jsx-transform-is-now-required) para soportar funcionalidades como `ref` en las props.
 
 
 
@@ -774,31 +784,25 @@ Con esto, lo que hemos hecho es _elevar el estado_. Lo hemos movido desde el com
 
 #### ¿Qué hace el hook `useEffect`?
 
-El hook `useEffect` se usa para ejecutar código cuando se renderiza el componente o cuando cambian las dependencias del efecto.
+`useEffect` sincroniza el componente con algo externo, como un reproductor de vídeo. React ejecuta el efecto en el cliente después de confirmar los cambios en el DOM.
 
-Recibe dos parámetros:
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useRef <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
-- La función que se ejecutará al cambiar las dependencias o al renderizar el componente.
-- Un array de dependencias. Si cambia el valor de alguna dependencia, ejecutará la función.
-
-En este ejemplo mostramos un mensaje en consola cuando carga el componente y cada vez que cambia el valor de `count`:
-
-<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
-
-<span class="token keyword">function</span> <span class="token function">Counter</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>count<span class="token punctuation">,</span> setCount<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span>
-
+<span class="token keyword">function</span> <span class="token function">Video</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> src<span class="token punctuation">,</span> reproduciendo <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> ref <span class="token operator">=</span> <span class="token function">useRef</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span>
   <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'El contador se ha actualizado'</span><span class="token punctuation">)</span>
-  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>count<span class="token punctuation">]</span><span class="token punctuation">)</span>
-
-  <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Contador: </span><span class="token punctuation">{</span>count<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">onClick</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">setCount</span><span class="token punctuation">(</span>count <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">Aumentar</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
-    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
-  <span class="token punctuation">)</span>
+    <span class="token keyword">const</span> video <span class="token operator">=</span> ref<span class="token punctuation">.</span>current
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>reproduciendo<span class="token punctuation">)</span> video<span class="token punctuation">.</span><span class="token function">play</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span>console<span class="token punctuation">.</span>error<span class="token punctuation">)</span>
+    <span class="token keyword">else</span> video<span class="token punctuation">.</span><span class="token function">pause</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>src<span class="token punctuation">,</span> reproduciendo<span class="token punctuation">]</span><span class="token punctuation">)</span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>video</span> <span class="token attr-name">muted</span> <span class="token attr-name">ref</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>ref<span class="token punctuation">}</span></span> <span class="token attr-name">src</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>src<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span>
 <span class="token punctuation">}</span></code></pre>
+
+- Sin segundo argumento, el efecto se ejecuta tras cada render confirmado.
+- Con `[]` se ejecuta al montar. En desarrollo, `StrictMode` puede repetir el ciclo para comprobar la limpieza.
+- Con `[src, reproduciendo]` se ejecuta al montar y cuando cambia algún valor según `Object.is`.
+
+Si devuelves una función de limpieza, React la llama antes de volver a ejecutar el efecto con otras dependencias y al desmontar. [Referencia de useEffect](https://react.dev/reference/react/useEffect).
 
 
 
@@ -806,13 +810,13 @@ En este ejemplo mostramos un mensaje en consola cuando carga el componente y cad
 
 #### Explica casos de uso del hook `useEffect`
 
-Podemos usar el hook `useEffect` de diferentes formas, tales como:
+Usa `useEffect` para mantener sincronizado un recurso externo mientras el componente está en pantalla.
 
-- Ejecutar código cuando se renderiza el componente, cuando cambian las dependencias del efecto o cuando se desmonta el componente.
-- Por eso puede ser útil para hacer llamadas a APIs, ya que sea nada más montar el componente o cuando cambian las dependencias.
-- Realizar tracking de eventos, como Google Analytics, para saber qué páginas visitan los usuarios.
-- Podemos validar un formulario para que cada vez que cambie el estado, podamos actualizar la UI y mostrar dónde están los errores.
-- Podemos suscribirnos a eventos del navegador, como por ejemplo el evento `resize` para saber cuando el usuario cambia el tamaño de la ventana.
+- Conecta un chat a la sala seleccionada y desconéctalo al cambiar de sala.
+- Suscríbete a un evento del navegador y elimina el manejador al desmontar.
+- Si cargas datos al cambiar una búsqueda, cancela la petición anterior o ignora las respuestas obsoletas.
+
+Si el error de un formulario se deduce de sus campos, puedes calcularlo durante el render. Si quieres enviar los datos al pulsar un botón, usa el manejador del evento o una acción del formulario. [Cuándo puedes evitar un efecto](https://react.dev/learn/you-might-not-need-an-effect).
 
 
 
@@ -903,7 +907,7 @@ Como ves en `App` estamos usando el componente dos veces. Si pusieramos una id a
 
 #### ¿Cómo podemos ejecutar código cuando el componente se monta?
 
-Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` sin pasarle ninguna dependencia. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
+Podemos ejecutar código cuando el componente se monta usando el hook `useEffect` con un array de dependencias vacío (`[]`). Si omites el array, se repetirá tras cada render confirmado. En este caso, la función que se pasa como primer parámetro se ejecutará cuando el componente se monte.
 
 <pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useEffect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
@@ -912,7 +916,7 @@ Podemos ejecutar código cuando el componente se monta usando el hook `useEffect
     console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'El componente se ha montado'</span><span class="token punctuation">)</span>
   <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Abre la consola y re-dimensiona la ventana</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Abre la consola para ver el mensaje</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span>
 <span class="token punctuation">}</span></code></pre>
 
 
@@ -1015,31 +1019,16 @@ Enlaces de interés:
 
 #### ¿Cómo puedes inicializar un proyecto de React desde cero?
 
-Existen diversas formas de inicializar un proyecto de React desde cero. Entre las más populares están:
+Si quieres aprender React o crear una aplicación de cliente, puedes empezar con [Vite](https://vite.dev/guide/). Elige la plantilla `react-ts` si prefieres TypeScript.
 
-- [Vite](https://vitejs.dev/guide/#scaffolding-your-first-vite-project)
+<pre><code class="language-bash"><span class="token function">npm</span> create vite@latest mi-app -- <span class="token parameter variable">--template</span> react
+<span class="token builtin class-name">cd</span> mi-app
+<span class="token function">npm</span> <span class="token function">install</span>
+<span class="token function">npm</span> run dev</code></pre>
 
-<pre><code class="language-bash"><span class="token function">npm</span> create vite@latest my-app -- <span class="token parameter variable">--template</span> react</code></pre>
+Para una aplicación con rutas, carga de datos y renderizado en el servidor, [React recomienda empezar con un framework](https://react.dev/learn/creating-a-react-app) como React Router o Next.js. Con Vite puedes elegir esas piezas por separado.
 
-- [Create React App](https://create-react-app.dev/docs/getting-started)
-
-<pre><code class="language-bash">npx create-react-app my-app</code></pre>
-
-> La opción más popular y recomendada hoy en día es Vite. <small>Fuente [npm trends](https://npmtrends.com/@vitejs/plugin-react-vs-create-react-app).</small>
-
-Usando un Framework, entre las más populares están:
-
-- [Nextjs](https://nextjs.org/docs/getting-started)
-
-<pre><code class="language-bash">npx create-next-app@latest my-app</code></pre>
-
-- [Gatsby](https://www.gatsbyjs.com/docs/quick-start/)
-
-<pre><code class="language-bash"><span class="token function">npm</span> init gatsby</code></pre>
-
-> La opción más popular y recomendada hoy en día es Nextjs. <small>Fuente [npm trends](https://npmtrends.com/gatsby-vs-next)</small>
-
-Cada uno de ellos es un empaquetador de aplicaciones web. Se encargan de resolver las dependencias de tu proyecto, levantar un entorno de desarrollo que se refresca automáticamente con cada cambio y de empaquetar tu aplicación para producción con todos los archivos estáticos necesarios y mucho más.
+[Create React App quedó en desuso](https://react.dev/blog/2025/02/14/sunsetting-create-react-app). Si lo encuentras en un proyecto antiguo, planifica la migración según las necesidades de la aplicación.
 
 
 
@@ -1687,6 +1676,8 @@ Los hooks en React tienen dos reglas fundamentales, y respetarlas es clave para 
 
 ¿Por qué existe esta restricción? Porque React identifica cada hook por su orden de ejecución. Si ese orden cambia entre renderizados, React puede mezclar estados y efectos, generando bugs difíciles de depurar.
 
+La API [`use`](https://react.dev/reference/react/use) admite bucles y condiciones. Debes llamarla durante el render de un componente o un hook y fuera de bloques `try/catch`.
+
 Ejemplo incorrecto:
 
 <pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">Component</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> isOpen <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
@@ -1719,13 +1710,12 @@ Para ayudarte a cumplir estas reglas de forma consistente, es muy recomendable u
 
 #### ¿Qué diferencia hay entre `useEffect` y `useLayoutEffect`?
 
-Aunque ambos son muy parecidos, tienen una pequeña diferencia en el momento en el que se ejecutan.
+Ambos efectos pueden leer el DOM actualizado. La diferencia es cuándo puede pintar el navegador.
 
-`useLayoutEffect` se ejecuta de forma síncrona inmediatamente después que React haya actualizado completamente el DOM tras el renderizado. Puede ser útil si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla.
+- `useLayoutEffect` se ejecuta tras actualizar el DOM y bloquea el pintado hasta que termina. Sirve para medir un tooltip y corregir su posición antes de que el usuario vea un salto.
+- `useEffect` suele dejar pintar primero, aunque React puede ejecutarlo antes si responde a una interacción. Es la opción habitual para suscripciones o conexiones.
 
-`useEffect` se ejecuta de forma asíncrona tras el renderizado, pero no asegura que el DOM se haya actualizado. Es decir, si necesitas recuperar un elemento del DOM y acceder a sus dimensiones o posición en pantalla, no podrás hacerlo con `useEffect` porque no tienes la garantía de que el DOM se haya actualizado.
-
-Normalmente, el 99% de las veces, vas a querer utilizar `useEffect` y, además, tiene mejor rendimiento, ya que no bloquea el renderizado.
+Ninguno se ejecuta al generar HTML en el servidor. [Cuándo usar useLayoutEffect](https://react.dev/reference/react/useLayoutEffect).
 
 
 
@@ -1836,7 +1826,7 @@ app<span class="token punctuation">.</span><span class="token function">get</spa
 
 Esto nos devolverá el HTML de la aplicación al acceder a la ruta `/`.
 
-<pre><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span> <span class="token attr-name">data-reactroot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Hola mundo<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span></code></pre>
+<pre><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span>Hola mundo<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span></code></pre>
 
 
 
@@ -2707,6 +2697,8 @@ Por ahora no existe una forma nativa de crear un Error Boundary en una función 
 
 #### ¿Qué son las Forward Refs?
 
+En React 19 puedes recibir `ref` directamente como prop en componentes de función. El ejemplo usa `forwardRef` para mantener compatibilidad con React 18.
+
 El reenvío de referencia o _Forward Refs_ es una técnica que nos permite acceder a una referencia de un componente hijo desde un componente padre.
 
 <pre><code class="language-jsx"><span class="token comment">// Button.jsx</span>
@@ -2744,44 +2736,23 @@ Para la gran mayoría de componentes esto no es necesario pero puede ser útil p
 
 #### ¿Cómo puedo validar el tipo de mis props?
 
-React proporciona una forma de validar el tipo de las props de un componente en tiempo de ejecución y en modo desarrollo. Esto es útil para asegurarnos de que los componentes se están utilizando correctamente.
+En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops-for-functions). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
 
-El paquete se llama `prop-types` y se puede instalar con `npm install prop-types`.
+<pre><code class="language-tsx">type SaludoProps <span class="token operator">=</span> <span class="token punctuation">{</span> nombre<span class="token operator">:</span> string<span class="token punctuation">;</span> idioma<span class="token operator">?</span><span class="token operator">:</span> <span class="token string">'es'</span> <span class="token operator">|</span> <span class="token string">'en'</span> <span class="token punctuation">}</span>
 
-<pre><code class="language-jsx"><span class="token keyword">import</span> PropTypes <span class="token keyword">from</span> <span class="token string">'prop-types'</span>
-
-<span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>props<span class="token punctuation">.</span>title<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span>
-<span class="token punctuation">}</span>
-
-App<span class="token punctuation">.</span>propTypes <span class="token operator">=</span> <span class="token punctuation">{</span>
-  <span class="token literal-property property">title</span><span class="token operator">:</span> PropTypes<span class="token punctuation">.</span>string<span class="token punctuation">.</span>isRequired<span class="token punctuation">,</span>
+<span class="token keyword">function</span> <span class="token function">Saludo</span><span class="token punctuation">(</span><span class="token punctuation">{</span> nombre<span class="token punctuation">,</span> idioma <span class="token operator">=</span> <span class="token string">'es'</span> <span class="token punctuation">}</span><span class="token operator">:</span> SaludoProps<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>idioma <span class="token operator">===</span> <span class="token string">'es'</span> <span class="token operator">?</span> <span class="token string">'Hola'</span> <span class="token operator">:</span> <span class="token string">'Hello'</span><span class="token punctuation">}</span><span class="token plain-text">, </span><span class="token punctuation">{</span>nombre<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span>
 <span class="token punctuation">}</span></code></pre>
 
-En este ejemplo, estamos validando que la prop `title` sea de tipo `string` y que sea obligatoria.
-
-Existen una colección de _PropTypes_ ya definidas para ayudarte a comprobar los tipos de las props más comunes:
-
-<pre><code class="language-js">PropTypes<span class="token punctuation">.</span>number <span class="token comment">// número</span>
-PropTypes<span class="token punctuation">.</span>string <span class="token comment">// string</span>
-PropTypes<span class="token punctuation">.</span>array <span class="token comment">// array</span>
-PropTypes<span class="token punctuation">.</span>object <span class="token comment">// objeto</span>
-PropTypes<span class="token punctuation">.</span>bool <span class="token comment">// un booleano</span>
-PropTypes<span class="token punctuation">.</span>func <span class="token comment">// función</span>
-PropTypes<span class="token punctuation">.</span>node <span class="token comment">// cualquier cosa renderizable en React, como un número, string, elemento, array, etc.</span>
-PropTypes<span class="token punctuation">.</span>element <span class="token comment">// un elemento React</span>
-PropTypes<span class="token punctuation">.</span>symbol <span class="token comment">// un Symbol de JavaScript</span>
-PropTypes<span class="token punctuation">.</span>any <span class="token comment">// cualquier tipo de dato</span></code></pre>
-
-A todas estas se le puede añadir la propiedad `isRequired` para indicar que es obligatoria.
-
-> Otra opción es usar TypeScript, un lenguaje de programación que compila a JavaScript y que ofrece validación de tipos de forma estática. Ten en cuenta que mientras que TypeScript comprueba los tipos en tiempo de compilación, las PropTypes lo hacen en tiempo de ejecución.
+TypeScript detecta durante el desarrollo que falta `nombre` o que `idioma` tiene un valor inválido. Los tipos desaparecen al compilar. Si el dato viene de una API, comprueba su estructura en tiempo de ejecución antes de pasarlo al componente.
 
 
 
 ---
 
 #### ¿Cómo puedo validar las propiedades de un objeto con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { title: { text: string; color: string } }`.
 
 Para validar una prop de tipo objeto se suele usar `PropTypes.shape`, donde defines la estructura esperada campo por campo.
 
@@ -2815,6 +2786,8 @@ Si quieres una validación más estricta (sin permitir propiedades adicionales),
 ---
 
 #### ¿Cómo puedo validar las propiedades de un array con PropTypes?
+
+Este ejemplo corresponde a React 18 y anteriores. React 19 ignora `propTypes`. En TypeScript puedes expresar estas props con `type Props = { items: { text: string }[] }`.
 
 Para validar arrays en PropTypes se usa `PropTypes.arrayOf`, indicando el tipo que debe tener cada elemento.
 
@@ -2944,21 +2917,22 @@ Ejemplo de cómo utilizar el atributo "key" en React:
 
 El hook `useTransition` etiqueta como “no urgentes” las actualizaciones que envuelves con `startTransition`, permitiendo que la UI siga respondiendo a interacciones prioritarias mientras React calcula los cambios costosos. Devuelve `[isPending, startTransition]`; `isPending` indica si hay una transición en curso.
 
-<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useTransition <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useMemo<span class="token punctuation">,</span> useState<span class="token punctuation">,</span> useTransition <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
 <span class="token keyword">function</span> <span class="token function">FilterableList</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> items <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token keyword">const</span> <span class="token punctuation">[</span>query<span class="token punctuation">,</span> setQuery<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>results<span class="token punctuation">,</span> setResults<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span>items<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>filter<span class="token punctuation">,</span> setFilter<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+  <span class="token keyword">const</span> results <span class="token operator">=</span> <span class="token function">useMemo</span><span class="token punctuation">(</span>
+    <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> items<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token parameter">item</span> <span class="token operator">=></span> item<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span>filter<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span>items<span class="token punctuation">,</span> filter<span class="token punctuation">]</span>
+  <span class="token punctuation">)</span>
   <span class="token keyword">const</span> <span class="token punctuation">[</span>isPending<span class="token punctuation">,</span> startTransition<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useTransition</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
 
   <span class="token keyword">const</span> <span class="token function-variable function">handleChange</span> <span class="token operator">=</span> <span class="token parameter">event</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
     <span class="token keyword">const</span> value <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span>value
     <span class="token function">setQuery</span><span class="token punctuation">(</span>value<span class="token punctuation">)</span>
     <span class="token function">startTransition</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token keyword">const</span> filtered <span class="token operator">=</span> items<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token parameter">item</span> <span class="token operator">=></span>
-        item<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span>value<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-      <span class="token punctuation">)</span>
-      <span class="token function">setResults</span><span class="token punctuation">(</span>filtered<span class="token punctuation">)</span>
+      <span class="token function">setFilter</span><span class="token punctuation">(</span>value<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
     <span class="token punctuation">}</span><span class="token punctuation">)</span>
   <span class="token punctuation">}</span>
 
@@ -2975,7 +2949,7 @@ El hook `useTransition` etiqueta como “no urgentes” las actualizaciones que 
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Úsalo cuando una actualización de estado dispara renders pesados (filtrar, ordenar, pintar cientos de filas) y quieres mantener la sensación de fluidez.
+El campo se actualiza de inmediato. El filtro cambia en una transición y React puede interrumpir el render de los resultados. El callback de `startTransition` se ejecuta inmediatamente, así que hacer el cálculo pesado dentro de él bloquearía igualmente el hilo principal.
 
 
 
@@ -2983,34 +2957,29 @@ El hook `useTransition` etiqueta como “no urgentes” las actualizaciones que 
 
 #### ¿Para qué sirve el hook `useActionState`?
 
-`useActionState` simplifica el ciclo de vida de formularios que ejecutan Server Actions. Devuelve `[state, action, isPending]`: `state` es la respuesta más reciente, `action` se pasa al `<form action={...}>` y `isPending` indica si hay una petición en curso.
+[`useActionState`](https://react.dev/reference/react/useActionState) guarda el último resultado de una acción y expone si hay trabajo pendiente. La función recibe el estado anterior como primer argumento. Cuando la conectas a un formulario, el segundo es el `FormData`.
 
-<pre><code class="language-jsx"><span class="token string">'use client'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useActionState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
-<span class="token keyword">import</span> <span class="token punctuation">{</span> useActionState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">function</span> <span class="token function">Lista</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> guardar <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">crear</span><span class="token punctuation">(</span><span class="token parameter">anterior<span class="token punctuation">,</span> datos</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> titulo <span class="token operator">=</span> datos<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'titulo'</span><span class="token punctuation">)</span><span class="token operator">?.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>titulo<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token operator">...</span>anterior<span class="token punctuation">,</span> <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">'Escribe un título'</span> <span class="token punctuation">}</span>
+    <span class="token keyword">await</span> <span class="token function">guardar</span><span class="token punctuation">(</span>titulo<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">total</span><span class="token operator">:</span> anterior<span class="token punctuation">.</span>total <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token keyword">null</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
 
-<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">createTodo</span><span class="token punctuation">(</span><span class="token parameter">prevState<span class="token punctuation">,</span> formData</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token string">'use server'</span>
-  <span class="token keyword">const</span> title <span class="token operator">=</span> formData<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'title'</span><span class="token punctuation">)</span>
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>title<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">'El título es obligatorio'</span> <span class="token punctuation">}</span>
-  <span class="token keyword">await</span> <span class="token function">saveTodoInDb</span><span class="token punctuation">(</span>title<span class="token punctuation">)</span>
-  <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">ok</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span>
-
-<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">TodoForm</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>state<span class="token punctuation">,</span> action<span class="token punctuation">,</span> isPending<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useActionState</span><span class="token punctuation">(</span>createTodo<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">ok</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>estado<span class="token punctuation">,</span> accion<span class="token punctuation">,</span> pendiente<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useActionState</span><span class="token punctuation">(</span>crear<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">total</span><span class="token operator">:</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>action<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>title<span class="token punctuation">'</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>Comprar leche<span class="token punctuation">'</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">disabled</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>isPending<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token punctuation">{</span>isPending <span class="token operator">?</span> <span class="token string">'Creando…'</span> <span class="token operator">:</span> <span class="token string">'Crear'</span><span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>error <span class="token operator">&amp;&amp;</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>error<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">}</span><span class="token plain-text">
-      </span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>ok <span class="token operator">&amp;&amp;</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Todo creado ✅</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">}</span><span class="token plain-text">
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>accion<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>titulo<span class="token punctuation">"</span></span> <span class="token attr-name">required</span> <span class="token punctuation">/></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">disabled</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>pendiente<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">Añadir</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>status<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token punctuation">{</span>estado<span class="token punctuation">.</span>error <span class="token operator">??</span> <span class="token string">'Guardadas: '</span> <span class="token operator">+</span> estado<span class="token punctuation">.</span>total<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
     </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Así evitas crear estados manuales para “loading”, errores o resultados.
+La acción puede ejecutarse en el cliente o ser una función de servidor. Si llamas a `accion` manualmente fuera de una prop de acción, envuelve la llamada en `startTransition` para que React gestione el estado pendiente.
 
 
 
@@ -3018,47 +2987,38 @@ Así evitas crear estados manuales para “loading”, errores o resultados.
 
 #### ¿Qué problema resuelve el hook `useOptimistic`?
 
-`useOptimistic` permite mostrar datos temporales (optimistas) inmediatamente tras la interacción del usuario, antes de recibir la confirmación del servidor. Devuelve `[optimisticState, addOptimisticValue]` y una función reductora que decide cómo combinar el estado actual con el optimista.
+[`useOptimistic`](https://react.dev/reference/react/useOptimistic) permite mostrar el resultado esperado mientras una acción está pendiente. Al terminar la acción, React vuelve a mostrar el valor confirmado.
 
-<pre><code class="language-jsx"><span class="token string">'use client'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useOptimistic<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
-<span class="token keyword">import</span> <span class="token punctuation">{</span> useOptimistic <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">function</span> <span class="token function">Favorito</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> inicial<span class="token punctuation">,</span> guardar <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>guardado<span class="token punctuation">,</span> confirmar<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span>inicial<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>visible<span class="token punctuation">,</span> anticipar<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useOptimistic</span><span class="token punctuation">(</span>guardado<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>error<span class="token punctuation">,</span> setError<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span>
 
-<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">Comments</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> initialComments<span class="token punctuation">,</span> submitComment <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>comments<span class="token punctuation">,</span> addOptimisticComment<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useOptimistic</span><span class="token punctuation">(</span>
-    initialComments<span class="token punctuation">,</span>
-    <span class="token punctuation">(</span><span class="token parameter">current<span class="token punctuation">,</span> optimistic</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">[</span>optimistic<span class="token punctuation">,</span> <span class="token operator">...</span>current<span class="token punctuation">]</span>
-  <span class="token punctuation">)</span>
-
-  <span class="token keyword">const</span> <span class="token function-variable function">handleSubmit</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token parameter">event</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-    <span class="token keyword">const</span> formData <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">FormData</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>currentTarget<span class="token punctuation">)</span>
-    <span class="token keyword">const</span> message <span class="token operator">=</span> formData<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'message'</span><span class="token punctuation">)</span><span class="token operator">?.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">??</span> <span class="token string">''</span>
-    <span class="token keyword">const</span> id <span class="token operator">=</span> crypto<span class="token punctuation">.</span><span class="token function">randomUUID</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-
-    <span class="token function">addOptimisticComment</span><span class="token punctuation">(</span><span class="token punctuation">{</span> id<span class="token punctuation">,</span> message<span class="token punctuation">,</span> <span class="token literal-property property">pending</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-    <span class="token keyword">await</span> <span class="token function">submitComment</span><span class="token punctuation">(</span>formData<span class="token punctuation">)</span>
-    event<span class="token punctuation">.</span>currentTarget<span class="token punctuation">.</span><span class="token function">reset</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">cambiar</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> siguiente <span class="token operator">=</span> <span class="token operator">!</span>guardado
+    <span class="token function">anticipar</span><span class="token punctuation">(</span>siguiente<span class="token punctuation">)</span>
+    <span class="token function">setError</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+      <span class="token keyword">await</span> <span class="token function">guardar</span><span class="token punctuation">(</span>siguiente<span class="token punctuation">)</span>
+      <span class="token function">confirmar</span><span class="token punctuation">(</span>siguiente<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">{</span>
+      <span class="token function">setError</span><span class="token punctuation">(</span><span class="token string">'No se pudo guardar. Vuelve a intentarlo.'</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
   <span class="token punctuation">}</span>
 
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">onSubmit</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>handleSubmit<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>textarea</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>message<span class="token punctuation">'</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
-        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">Enviar</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span><span class="token plain-text">
-        </span><span class="token punctuation">{</span>comments<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">comment</span> <span class="token operator">=></span> <span class="token punctuation">(</span>
-          <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span> <span class="token attr-name">key</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>comment<span class="token punctuation">.</span>id<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-            </span><span class="token punctuation">{</span>comment<span class="token punctuation">.</span>message<span class="token punctuation">}</span><span class="token plain-text"> </span><span class="token punctuation">{</span>comment<span class="token punctuation">.</span>pending <span class="token operator">&amp;&amp;</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>small</span><span class="token punctuation">></span></span><span class="token plain-text">(enviando…)</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>small</span><span class="token punctuation">></span></span><span class="token punctuation">}</span><span class="token plain-text">
-          </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-        <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span><span class="token plain-text">
-    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>cambiar<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">disabled</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>visible <span class="token operator">!==</span> guardado<span class="token punctuation">}</span></span> <span class="token attr-name">aria-pressed</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>visible<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token punctuation">{</span>visible <span class="token operator">?</span> <span class="token string">'Quitar de favoritos'</span> <span class="token operator">:</span> <span class="token string">'Añadir a favoritos'</span><span class="token punctuation">}</span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>status<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token punctuation">{</span>error<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
+    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Si la acción falla, deberás revertir manualmente el estado optimista (por ejemplo, eliminando el comentario temporal y mostrando un error).
+Llama al actualizador optimista dentro de una acción, como `<form action>`, o de `startTransition`. Si falla `guardar`, el valor confirmado sigue intacto y el cambio temporal desaparece automáticamente.
 
 
 
@@ -3066,7 +3026,7 @@ Si la acción falla, deberás revertir manualmente el estado optimista (por ejem
 
 #### ¿Cómo funciona el hook `useFormStatus` y qué aporta junto a las Server Actions?
 
-`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y el `formData` más reciente. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
+`useFormStatus` (desde `react-dom`) expone el estado de envío del formulario que lo contiene: `pending`, `action`, `method` y `data` (el `FormData` durante el envío). El hook lee un formulario antecesor, así que debes llamarlo en un componente hijo. Es ideal para deshabilitar botones o mostrar feedback sin levantar estados en el componente padre.
 
 <pre><code class="language-jsx"><span class="token string">'use client'</span>
 
@@ -3096,36 +3056,22 @@ Cada botón o indicador dentro del formulario accede al mismo estado sin necesid
 
 #### ¿Qué es el hook `useFormState` y cuándo conviene usarlo?
 
-`useFormState` enlaza el resultado más reciente de una Server Action con la UI del formulario. Recibe la acción y el estado inicial y devuelve `[state, formAction]`. Es perfecto para mostrar mensajes de error o éxito justo después del envío.
+`useFormState` era el nombre de una API de React DOM en versiones Canary. [React 19 la renombró a `useActionState`](https://react.dev/blog/2024/12/05/react-19#new-hook-useactionstate). Si encuentras el nombre anterior en un tutorial, cambia el import y aprovecha el tercer valor de la tupla.
 
-<pre><code class="language-jsx"><span class="token string">'use client'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useActionState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
-<span class="token keyword">import</span> <span class="token punctuation">{</span> useFormState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-dom'</span>
-
-<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">updatePassword</span><span class="token punctuation">(</span><span class="token parameter">prevState<span class="token punctuation">,</span> formData</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token string">'use server'</span>
-  <span class="token keyword">const</span> password <span class="token operator">=</span> formData<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'password'</span><span class="token punctuation">)</span><span class="token operator">?.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">??</span> <span class="token string">''</span>
-  <span class="token keyword">if</span> <span class="token punctuation">(</span>password<span class="token punctuation">.</span>length <span class="token operator">&lt;</span> <span class="token number">12</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">'Debe tener al menos 12 caracteres'</span> <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span>
-  <span class="token keyword">await</span> <span class="token function">savePassword</span><span class="token punctuation">(</span>password<span class="token punctuation">)</span>
-  <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">success</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span>
-
-<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">PasswordForm</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>state<span class="token punctuation">,</span> action<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useFormState</span><span class="token punctuation">(</span>updatePassword<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">success</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
+<span class="token keyword">function</span> <span class="token function">Formulario</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> actualizar <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>mensaje<span class="token punctuation">,</span> enviar<span class="token punctuation">,</span> pendiente<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useActionState</span><span class="token punctuation">(</span>actualizar<span class="token punctuation">,</span> <span class="token string">''</span><span class="token punctuation">)</span>
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>action<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>password<span class="token punctuation">'</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>password<span class="token punctuation">'</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">Cambiar contraseña</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>error <span class="token operator">&amp;&amp;</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>error<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">}</span><span class="token plain-text">
-      </span><span class="token punctuation">{</span>state<span class="token punctuation">.</span>success <span class="token operator">&amp;&amp;</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Contraseña actualizada ✅</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">}</span><span class="token plain-text">
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>enviar<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>nombre<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">disabled</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>pendiente<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">Guardar</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>status<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token punctuation">{</span>mensaje<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
     </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Mantienes toda la lógica de validación en el servidor mientras la UI reacciona al instante.
+Aquí `actualizar(mensajeAnterior, formData)` devuelve el nuevo mensaje. Si un botón anidado solo necesita saber si el formulario se está enviando, puede usar `useFormStatus`.
 
 
 
@@ -3133,28 +3079,37 @@ Mantienes toda la lógica de validación en el servidor mientras la UI reacciona
 
 #### ¿Qué son las Server Actions y cómo se usan con formularios en React?
 
-Las Server Actions son funciones marcadas con `'use server'` que React ejecuta en el backend. Pueden acceder a bases de datos, secretos o SDKs privados y se integran directamente con formularios y botones.
+Una Server Action es una función de servidor usada como acción. En un framework compatible, pasarla a `<form action>` permite enviar `FormData` al servidor. Define la función en un módulo separado para importarla desde el cliente.
 
-<pre><code class="language-jsx"><span class="token string">'use server'</span>
+<pre><code class="language-js"><span class="token comment">// actions.js</span>
+<span class="token string">'use server'</span>
 
-<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">createPost</span><span class="token punctuation">(</span><span class="token parameter">formData</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> title <span class="token operator">=</span> formData<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'title'</span><span class="token punctuation">)</span>
-  <span class="token keyword">await</span> db<span class="token punctuation">.</span>post<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">data</span><span class="token operator">:</span> <span class="token punctuation">{</span> title <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span class="token punctuation">}</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> exigirAutor<span class="token punctuation">,</span> guardarPost <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./datos'</span>
 
-<span class="token punctuation">;</span><span class="token punctuation">(</span><span class="token string">'use client'</span><span class="token punctuation">)</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> createPost <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./actions'</span>
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">publicar</span><span class="token punctuation">(</span><span class="token parameter">datos</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> autor <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">exigirAutor</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">const</span> titulo <span class="token operator">=</span> datos<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'titulo'</span><span class="token punctuation">)</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">typeof</span> titulo <span class="token operator">!==</span> <span class="token string">'string'</span> <span class="token operator">||</span> <span class="token operator">!</span>titulo<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Falta el título'</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">await</span> <span class="token function">guardarPost</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">autorId</span><span class="token operator">:</span> autor<span class="token punctuation">.</span>id<span class="token punctuation">,</span> <span class="token literal-property property">titulo</span><span class="token operator">:</span> titulo<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre>
 
-<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">PostForm</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<pre><code class="language-jsx"><span class="token comment">// Editor.jsx</span>
+<span class="token string">'use client'</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> publicar <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./actions'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">Editor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>createPost<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>title<span class="token punctuation">'</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>publicar<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>titulo<span class="token punctuation">"</span></span> <span class="token attr-name">required</span> <span class="token punctuation">/></span></span><span class="token plain-text">
       </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">Publicar</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span><span class="token plain-text">
     </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Cuando envías el formulario, React serializa el `FormData`, ejecuta la acción en el servidor y retorna la respuesta al cliente sin que tengas que crear endpoints manuales.
+Trata [los argumentos como datos externos](https://react.dev/reference/rsc/use-server#security). Aquí `exigirAutor` debe comprobar la sesión y el permiso para publicar en cada llamada. El cliente podría cambiar cualquier campo, incluso los ocultos.
 
 
 
@@ -3181,7 +3136,7 @@ Cuando envías el formulario, React serializa el `FormData`, ejecuta la acción 
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-Ambas props aceptan una URL o una Server Action; elige `formAction` para botones alternativos sin duplicar formularios.
+Ambas props aceptan una URL o una función (de cliente o de servidor); elige `formAction` para botones alternativos sin duplicar formularios.
 
 
 
@@ -3189,9 +3144,11 @@ Ambas props aceptan una URL o una Server Action; elige `formAction` para botones
 
 #### ¿Qué diferencia hay entre componentes de servidor y componentes de cliente en React/Next.js?
 
-Los componentes de servidor se renderizan en el backend, pueden acceder a datos protegidos y devuelven HTML y payloads serializados. No pueden usar hooks del navegador (`useState`, `useEffect`). Los componentes de cliente se ejecutan en el navegador, escuchan eventos y pueden usar todos los hooks tradicionales.
+Un [Server Component](https://react.dev/reference/rsc/server-components) se ejecuta durante la compilación o en el servidor. Puede esperar datos con `await`. React envía una representación serializada del resultado y el código del componente se queda en el servidor.
 
-Para marcar un archivo como componente de cliente añade `'use client'` en la primera línea. Las Server Actions usan `'use server'` dentro de la función. Combinar ambos tipos te permite cargar datos en el servidor y mantener la interactividad solo donde es necesaria, reduciendo el JavaScript que llega al cliente.
+La directiva [`'use client'`](https://react.dev/reference/rsc/use-client) marca una frontera en el árbol de módulos. El código de ese módulo y sus dependencias de cliente llega al navegador para manejar eventos, estado y efectos. El framework también puede generar su HTML inicial en el servidor y luego hidratarlo.
+
+Por ejemplo, una ficha de producto puede consultar el catálogo en el servidor y pasar solo el identificador y el precio al botón de compra interactivo. Las props que cruzan la frontera deben ser serializables por React. `'use server'` identifica funciones de servidor, no componentes.
 
 
 
@@ -3512,7 +3469,7 @@ En la mayoría de casos **ya no**. Desde React 19, `ref` es una **prop normal** 
   <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">ref</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>ref<span class="token punctuation">}</span></span> <span class="token spread"><span class="token punctuation">{</span><span class="token operator">...</span>props<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span>
 <span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre>
 
-`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefieren la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
+`forwardRef` se mantiene por **compatibilidad** con código y librerías antiguas. En código nuevo, prefiere la prop `ref` directa. Para APIs imperativas expuestas al padre, sigue siendo útil `useImperativeHandle` junto a esa ref.
 
 
 
@@ -3819,7 +3776,7 @@ En este caso el modal se renderiza en el nodo `#modal` del DOM.
 
 En desarrollo, `StrictMode` fuerza ejecuciones adicionales de ciertos ciclos (incluyendo render y efectos) para ayudarte a detectar errores que en producción suelen ser más difíciles de reproducir.
 
-No es un bug: es una herramienta de diagnóstico.
+En [React 19.3](https://react.dev/blog/2026/09/09/react-19-3#changelog), la comprobación adicional de efectos también se aplica durante la hidratación con `StrictMode` en la raíz. Una suscripción debe soportar la secuencia conectar, desconectar y volver a conectar sin duplicar listeners.
 
 Su objetivo principal es destapar problemas como:
 
@@ -4063,22 +4020,27 @@ Aunque puedes usar el método `renderToString` para renderizar el HTML en el ser
 
 #### ¿Para qué sirve el hook `useDeferredValue`?
 
-El hook `useDeferredValue` nos permite renderizar un valor con una prioridad baja. Esto es útil para renderizar un valor que no es crítico para la interacción del usuario.
+[`useDeferredValue`](https://react.dev/reference/react/useDeferredValue) permite que una parte lenta de la interfaz siga mostrando el valor anterior mientras React prepara la siguiente vista.
 
-<pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>text<span class="token punctuation">,</span> setText<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">'¡Hola mundo!'</span><span class="token punctuation">)</span>
-  <span class="token keyword">const</span> deferredText <span class="token operator">=</span> <span class="token function">useDeferredValue</span><span class="token punctuation">(</span>text<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">timeoutMs</span><span class="token operator">:</span> <span class="token number">2000</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useDeferredValue<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> Resultados <span class="token keyword">from</span> <span class="token string">'./Resultados'</span>
 
+<span class="token keyword">function</span> <span class="token function">Buscador</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>texto<span class="token punctuation">,</span> setTexto<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+  <span class="token keyword">const</span> consulta <span class="token operator">=</span> <span class="token function">useDeferredValue</span><span class="token punctuation">(</span>texto<span class="token punctuation">)</span>
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">className</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">'</span>App<span class="token punctuation">'</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token punctuation">{</span><span class="token comment">/* Seguimos pasando el texto actual como valor del input */</span><span class="token punctuation">}</span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">value</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>text<span class="token punctuation">}</span></span> <span class="token attr-name">onChange</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>handleChange<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
-      ...
-      </span><span class="token punctuation">{</span><span class="token comment">/* Pero la lista de resultados se podría renderizar más tarde si fuera necesario */</span><span class="token punctuation">}</span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">MySlowList</span></span> <span class="token attr-name">text</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>deferredText<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
-    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">value</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>texto<span class="token punctuation">}</span></span> <span class="token attr-name">onChange</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span><span class="token parameter">e</span> <span class="token operator">=></span> <span class="token function">setTexto</span><span class="token punctuation">(</span>e<span class="token punctuation">.</span>target<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">aria-busy</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>texto <span class="token operator">!==</span> consulta<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">Resultados</span></span> <span class="token attr-name">consulta</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>consulta<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span><span class="token plain-text">
+    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
+
+Si `Resultados` está memoizado, puede saltarse el render urgente que conserva la consulta anterior. React reintenta el render en segundo plano y puede interrumpirlo si sigues escribiendo.
+
+Desde React 19, el segundo argumento opcional es el **valor inicial**. El hook carece de un retraso fijo y por sí solo no reduce las peticiones de red.
 
 
 
@@ -4086,7 +4048,7 @@ El hook `useDeferredValue` nos permite renderizar un valor con una prioridad baj
 
 #### ¿Para qué sirve el método `renderToReadableStream()`?
 
-Este método es similar a `renderToNodeStream`, pero está pensado para entornos que soporten Web Streams como `Deno`.
+[`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream) genera HTML progresivamente con Web Streams. En Node.js también está disponible desde React 19.2, aunque React recomienda `renderToPipeableStream` con los streams nativos de Node.
 
 Un ejemplo de uso sería el siguiente:
 
@@ -4133,32 +4095,28 @@ Un ejemplo de uso sería el siguiente:
 
 #### ¿Qué es la función `use` en React y para qué se utiliza?
 
-La función `use` permite esperar promesas o leer recursos asíncronos directamente dentro de un componente sin tener que encadenar hooks adicionales. React suspende el componente hasta que la promesa se resuelva (o se rechace) y reanuda el render con el valor devuelto.
+[`use`](https://react.dev/reference/react/use) permite leer un contexto o el resultado de una promesa durante el render. Mientras la promesa está pendiente, React suspende esa parte del árbol. Si se rechaza, el error se propaga al Error Boundary más cercano.
 
-Se usa principalmente en componentes de servidor, pero también funciona en componentes cliente que reciben recursos que implementan el contrato de suspenso.
+<pre><code class="language-jsx"><span class="token string">'use client'</span>
 
-<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> use <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Suspense<span class="token punctuation">,</span> use <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
 
-<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">fetchProduct</span><span class="token punctuation">(</span><span class="token parameter">id</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://api.example.com/products/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>id<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
-    <span class="token literal-property property">cache</span><span class="token operator">:</span> <span class="token string">'no-store'</span><span class="token punctuation">,</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span>
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>response<span class="token punctuation">.</span>ok<span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Producto no encontrado'</span><span class="token punctuation">)</span>
-  <span class="token keyword">return</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">function</span> <span class="token function">Producto</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> promesa <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> producto <span class="token operator">=</span> <span class="token function">use</span><span class="token punctuation">(</span>promesa<span class="token punctuation">)</span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>producto<span class="token punctuation">.</span>nombre<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">></span></span>
 <span class="token punctuation">}</span>
 
-<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">ProductPage</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> params <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> product <span class="token operator">=</span> <span class="token function">use</span><span class="token punctuation">(</span><span class="token function">fetchProduct</span><span class="token punctuation">(</span>params<span class="token punctuation">.</span>id<span class="token punctuation">)</span><span class="token punctuation">)</span>
-
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">Ficha</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> promesa <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>product<span class="token punctuation">.</span>name<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>product<span class="token punctuation">.</span>description<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
-    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">Suspense</span></span> <span class="token attr-name">fallback</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">Cargando producto…</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">Producto</span></span> <span class="token attr-name">promesa</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>promesa<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token class-name">Suspense</span></span><span class="token punctuation">></span></span>
   <span class="token punctuation">)</span>
 <span class="token punctuation">}</span></code></pre>
 
-También puedes usar `use` con funciones como `cache` o `resources` que devuelven un objeto con un método `read()`, simplificando la lectura de datos sin boilerplate.
+Pasa una promesa estable creada en el servidor o reutilizada desde una caché. Crear una promesa nueva en cada render del cliente puede provocar suspensiones repetidas. En un Server Component asíncrono, suele ser más sencillo usar `await`.
+
+Puedes llamar a `use` en bucles y condiciones dentro de un componente o hook. No lo llames en efectos, manejadores de eventos ni dentro de `try/catch`.
 
 
 
@@ -4301,7 +4259,8 @@ Es una pieza moderna del ecosistema React: conviene conocerla en entrevistas sen
 
 Para hacer testing de un componente, la opción habitual es **React Testing Library** (`@testing-library/react`). Prioriza probar lo que ve y hace el usuario, no los detalles internos del componente.
 
-<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> render<span class="token punctuation">,</span> screen <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@testing-library/react'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> render<span class="token punctuation">,</span> screen <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@testing-library/react'</span>
 <span class="token keyword">import</span> userEvent <span class="token keyword">from</span> <span class="token string">'@testing-library/user-event'</span>
 
 <span class="token keyword">function</span> <span class="token function">Counter</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
@@ -4333,7 +4292,8 @@ Buenas prácticas: consulta por rol/texto (`getByRole`, `getByLabelText`), evita
 
 Puedes probar un hook con `renderHook` de `@testing-library/react` (ya no hace falta el paquete antiguo `@testing-library/react-hooks` en versiones recientes).
 
-<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> renderHook<span class="token punctuation">,</span> act <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@testing-library/react'</span>
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> renderHook<span class="token punctuation">,</span> act <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@testing-library/react'</span>
 
 <span class="token keyword">function</span> <span class="token function">useCounter</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
   <span class="token keyword">const</span> <span class="token punctuation">[</span>count<span class="token punctuation">,</span> setCount<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span>
@@ -4558,93 +4518,22 @@ Recomendamos revisar las siguientes secciones:
 
 #### Can’t perform a React state update on an unmounted component
 
-Este error se produce cuando intentamos actualizar el estado de un componente que ya no está montado. Esto puede ocurrir cuando el componente se desmonta antes de que se complete una petición asíncrona, por ejemplo:
+Este aviso aparecía en React 17 y versiones anteriores cuando una actualización llegaba después de desmontar un componente. [React 18 retiró el aviso](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-notable-changes). Una promesa que termina tarde no implica por sí sola una fuga de memoria.
 
-<pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">Movies</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>movies<span class="token punctuation">,</span> setMovies<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+Lo importante es liberar recursos que podrían seguir activos indefinidamente. Por ejemplo, al cambiar de sala o salir del chat, cancela la suscripción anterior.
 
+<pre><code class="language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">Chat</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> sala <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>mensaje<span class="token punctuation">,</span> setMensaje<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
   <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token function">fetchMovies</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token function">setMovies</span><span class="token punctuation">(</span>data<span class="token punctuation">.</span>results<span class="token punctuation">)</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>movies<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token keyword">null</span>
-
-  <span class="token keyword">return</span> <span class="token punctuation">(</span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>section</span><span class="token punctuation">></span></span><span class="token plain-text">
-      </span><span class="token punctuation">{</span>movies<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">movie</span> <span class="token operator">=></span> <span class="token punctuation">(</span>
-        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">key</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>movie<span class="token punctuation">.</span>id<span class="token punctuation">}</span></span><span class="token punctuation">></span></span><span class="token plain-text">
-          </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>movie<span class="token punctuation">.</span>title<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">></span></span><span class="token plain-text">
-          </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>movie<span class="token punctuation">.</span>overview<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span><span class="token plain-text">
-        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">></span></span>
-      <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span><span class="token plain-text">
-    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>section</span><span class="token punctuation">></span></span>
-  <span class="token punctuation">)</span>
+    <span class="token keyword">const</span> cancelar <span class="token operator">=</span> sala<span class="token punctuation">.</span><span class="token function">suscribir</span><span class="token punctuation">(</span>setMensaje<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">cancelar</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>sala<span class="token punctuation">]</span><span class="token punctuation">)</span>
+  <span class="token keyword">return</span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span><span class="token punctuation">{</span>mensaje<span class="token punctuation">}</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span>
 <span class="token punctuation">}</span></code></pre>
 
-Parece un código inofensivo, pero imagina que usamos este componente en una página. Si el usuario navega a otra página antes de que se complete la petición, el componente se desmontará y React lanzará el error, ya que intentará ejecutar el `setMovies` en un componente (Movies) que ya no está montado.
-
-Para evitar este error, podemos usar una variable booleana con `useRef` que nos indique si el componente está montado o no. De esta manera, podemos evitar que se ejecute el `setMovies` si el componente no está montado:
-
-<pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">Movies</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>movies<span class="token punctuation">,</span> setMovies<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
-  <span class="token keyword">const</span> mounted <span class="token operator">=</span> <span class="token function">useRef</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span>
-
-  <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    mounted<span class="token punctuation">.</span>current <span class="token operator">=</span> <span class="token boolean">true</span>
-
-    <span class="token function">fetchMovies</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token keyword">if</span> <span class="token punctuation">(</span>mounted<span class="token punctuation">.</span>current<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-        <span class="token function">setMovies</span><span class="token punctuation">(</span>data<span class="token punctuation">.</span>results<span class="token punctuation">)</span>
-      <span class="token punctuation">}</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span>mounted<span class="token punctuation">.</span>current <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">)</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-  <span class="token comment">// ...</span>
-<span class="token punctuation">}</span></code></pre>
-
-Esto soluciona el problema pero **no evita que se haga la petición aunque el componente ya no esté montado**. Para cancelar la petición y así ahorrar transferencia de datos, podemos abortar la petición usando la API `AbortController`:
-
-<pre><code class="language-jsx"><span class="token keyword">function</span> <span class="token function">Movies</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> <span class="token punctuation">[</span>movies<span class="token punctuation">,</span> setMovies<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
-
-  <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token comment">// creamos un controlador para abortar la petición</span>
-    <span class="token keyword">const</span> abortController <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-
-    <span class="token comment">// pasamos el signal al fetch para que sepa que debe abortar</span>
-    <span class="token function">fetchMovies</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">signal</span><span class="token operator">:</span> abortController<span class="token punctuation">.</span>signal <span class="token punctuation">}</span><span class="token punctuation">)</span>
-      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-        <span class="token function">setMovies</span><span class="token punctuation">(</span>data<span class="token punctuation">.</span>results<span class="token punctuation">)</span>
-      <span class="token punctuation">}</span><span class="token punctuation">)</span>
-      <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token parameter">error</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-        <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">.</span>name <span class="token operator">===</span> <span class="token string">'AbortError'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-          console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'fetch aborted'</span><span class="token punctuation">)</span>
-        <span class="token punctuation">}</span>
-      <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token comment">// al desmontar el componente, abortamos la petición</span>
-      <span class="token comment">// sólo funcionará si la petición sigue en curso</span>
-      abortController<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-  <span class="token comment">// ...</span>
-<span class="token punctuation">}</span>
-
-<span class="token comment">// Debemos pasarle el parámetro signal al `fetch`</span>
-<span class="token comment">// para que enlace la petición con el controlador</span>
-<span class="token keyword">const</span> <span class="token function-variable function">fetchMovies</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> signal <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.themoviedb.org/3/movie/popular'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
-    signal<span class="token punctuation">,</span> <span class="token comment">// &lt;--- pasamos el signal</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token parameter">response</span> <span class="token operator">=></span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-<span class="token punctuation">}</span></code></pre>
-
-Sólo ten en cuenta la compatibilidad de `AbortController` en los navegadores. En [caniuse](https://caniuse.com/#feat=abortcontroller) puedes ver que no está soportado en Internet Explorer y versiones anteriores de Chrome 66, Safari 12.1 y Edge 16.
+En una búsqueda también conviene cancelar peticiones obsoletas con `AbortController` o ignorar sus resultados. Así una respuesta antigua no sobrescribe la más reciente aunque el componente siga montado.
 
 
 

@@ -2,11 +2,11 @@
   {
     "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-monta-q-1",
     "question_id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-monta",
-    "question": "¿Como se ejecuta codigo solo cuando el componente se monta?",
+    "question": "¿Cómo declaras un efecto sin dependencias reactivas?",
     "alternatives": [
       {
         "id": "como-podemos-ejecutar-codigo-cuando-el-componente-se-monta-a-1",
-        "text": "Usando useEffect con un array de dependencias vacio [].",
+        "text": "Con un array vacío como segundo argumento de useEffect.",
         "is_correct": true
       },
       {

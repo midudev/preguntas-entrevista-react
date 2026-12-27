@@ -76,36 +76,26 @@
   {
     "id": "como-suscribirse-a-un-evento-en-use-effect-q-3",
     "question_id": "como-suscribirse-a-un-evento-en-use-effect",
-    "question": "¿Cuando se ejecuta la funcion de limpieza (cleanup) de useEffect?",
+    "question": "¿Cuándo limpia React un efecto con dependencias?",
     "alternatives": [
       {
         "id": "como-suscribirse-a-un-evento-en-use-effect-a-13",
-        "text": "Cuando el componente se desmonta del arbol de componentes.",
+        "text": "Al desmontar y antes de ejecutarlo de nuevo si cambian las dependencias.",
         "is_correct": true
       },
       {
         "id": "como-suscribirse-a-un-evento-en-use-effect-a-14",
-        "text": "Inmediatamente despues de montar el componente.",
+        "text": "Solo al iniciar el navegador.",
         "is_correct": false
       },
       {
         "id": "como-suscribirse-a-un-evento-en-use-effect-a-15",
-        "text": "Solo cuando el usuario cierra la pestana del navegador.",
+        "text": "Antes de crear el componente.",
         "is_correct": false
       },
       {
         "id": "como-suscribirse-a-un-evento-en-use-effect-a-16",
-        "text": "Cada vez que se renderiza el componente.",
-        "is_correct": false
-      },
-      {
-        "id": "como-suscribirse-a-un-evento-en-use-effect-a-17",
-        "text": "Nunca se ejecuta automaticamente.",
-        "is_correct": false
-      },
-      {
-        "id": "como-suscribirse-a-un-evento-en-use-effect-a-18",
-        "text": "Solo al refrescar la pagina.",
+        "text": "Únicamente si falla un evento.",
         "is_correct": false
       }
     ]
