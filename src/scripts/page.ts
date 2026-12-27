@@ -154,47 +154,56 @@ if (topbar) {
 
 // ─── Navigation ───
 
-// Chromium prerenders links with the speculation rules in BaseLayout. Other
-// browsers download the next page when the visitor rests on its link. Safari
-// claims to support speculation rules, but it does not prerender.
-if (!('prerendering' in document)) {
-  const seen = new Set([location.pathname])
-  const canPrefetch = document
-    .createElement('link')
-    .relList?.supports?.('prefetch')
-  const { connection } = navigator as { connection?: { saveData?: boolean } }
-  let timer: ReturnType<typeof setTimeout>
+// Download the next page as soon as the mouse reaches its link, so even a quick
+// click finds it in the HTTP cache. Chromium also prerenders it from there with
+// the speculation rules in BaseLayout, which choose the links on touch screens.
+// Other browsers do not prerender, so they start on touch and focus too.
+//
+// Avoid prefetch hints: Cloudflare answers them with a 503 when it has not
+// cached the page yet.
+const canPrerender = 'prerendering' in document
+const { connection } = navigator as { connection?: { saveData?: boolean } }
+const seen = new Set([location.pathname])
+let timer: ReturnType<typeof setTimeout>
 
-  const prefetch = (path: string) => {
-    seen.add(path)
-    if (canPrefetch) {
-      const hint = document.createElement('link')
-      hint.rel = 'prefetch'
-      hint.href = path
-      document.head.append(hint)
-    } else {
-      // Safari has no prefetch hint. This fills its HTTP cache.
-      fetch(path, { priority: 'low' }).catch(() => {})
-    }
+function download(path: string) {
+  seen.add(path)
+  if (canPrerender) {
+    // Read the whole body: an unfinished response may not be cached.
+    fetch(path, { priority: 'low' })
+      .then(response => response.text())
+      .catch(() => seen.delete(path))
+    return
   }
+  // Safari does not reuse a fetched response when navigating, but it does reuse
+  // the document of a frame. The sandbox keeps its scripts from running.
+  const frame = document.createElement('iframe')
+  frame.sandbox.add('allow-same-origin')
+  frame.hidden = true
+  frame.src = path
+  frame.addEventListener('load', () => frame.remove())
+  document.body.append(frame)
+}
 
-  const onIntent = (event: Event) => {
-    clearTimeout(timer)
-    const link = (event.target as Element).closest?.<HTMLAnchorElement>(
-      'a[href]'
-    )
-    if (
-      !link ||
-      link.origin !== location.origin ||
-      seen.has(link.pathname) ||
-      connection?.saveData
-    ) {
-      return
-    }
-    const delay = event.type === 'pointerover' ? 80 : 0
-    timer = setTimeout(prefetch, delay, link.pathname)
+function onIntent(event: Event) {
+  clearTimeout(timer)
+  if ((event as PointerEvent).pointerType === 'touch') return
+  const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href]')
+  if (
+    !link ||
+    link.origin !== location.origin ||
+    seen.has(link.pathname) ||
+    connection?.saveData
+  ) {
+    return
   }
-  for (const type of ['pointerover', 'touchstart', 'focusin']) {
-    document.addEventListener(type, onIntent, { passive: true })
-  }
+  const delay = event.type === 'pointerover' ? 10 : 0
+  timer = setTimeout(download, delay, link.pathname)
+}
+
+const intents = canPrerender
+  ? ['pointerover']
+  : ['pointerover', 'touchstart', 'focusin']
+for (const type of intents) {
+  document.addEventListener(type, onIntent, { passive: true })
 }
