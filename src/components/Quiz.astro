@@ -1,0 +1,203 @@
+---
+import Icon from './Icon.astro'
+
+type Question = {
+  question: string
+  alternatives: { text: string; is_correct: boolean }[]
+}
+
+interface Props {
+  slug: string
+}
+
+const quizzes = import.meta.glob<Question[]>('../../public/quiz/qa/*.json', {
+  import: 'default',
+  eager: true,
+})
+
+const { slug } = Astro.props
+const data = quizzes[`../../public/quiz/qa/${slug}.json`]?.map(
+  ({ question, alternatives }) => ({
+    question,
+    correct: alternatives.find(a => a.is_correct)!.text,
+    others: alternatives.filter(a => !a.is_correct).map(a => a.text),
+  })
+)
+
+const navButton =
+  'inline-flex min-h-9 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-30 disabled:hover:bg-transparent'
+---
+
+{/* Controls and icons are static HTML. Only lib/quiz.ts runs in the browser. */}
+{
+  !data?.length ? (
+    <p>No se encontró un quiz para este contenido todavía.</p>
+  ) : (
+    <div data-quiz={JSON.stringify(data).replace(/</g, '\\u003c')} hidden>
+      <div
+        data-game
+        class="space-y-6"
+        role="group"
+        aria-labelledby="quiz-question"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex gap-1"
+            role="progressbar"
+            aria-label="Pregunta"
+            aria-valuemin={1}
+            aria-valuemax={data.length}
+          >
+            {data.map(() => <span aria-hidden="true" />)}
+          </div>
+          <span
+            data-count
+            class="ml-auto font-mono text-xs tabular-nums text-[var(--muted)]"
+          />
+        </div>
+
+        <h3
+          id="quiz-question"
+          tabindex="-1"
+          class="scroll-mt-32 text-xl font-semibold leading-snug text-[var(--fg)] outline-none md:text-2xl"
+        />
+        <div
+          role="radiogroup"
+          aria-labelledby="quiz-question"
+          class="space-y-2.5"
+        />
+        <template data-option>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            class="flex min-h-12 w-full items-center gap-3.5 rounded-md border px-4 py-3.5 text-left text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-default md:text-base"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border text-xs font-bold"
+            />
+            <span class="flex-1 text-[var(--fg)]">
+              <span class="sr-only" data-letter />
+              <span data-text />
+            </span>
+          </button>
+        </template>
+
+        <p
+          id="quiz-feedback"
+          class="rounded-md border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--fg)]"
+          role="status"
+        />
+        <div class="flex justify-end">
+          <button
+            data-next
+            type="button"
+            class="home-intro-btn home-intro-btn-primary"
+          >
+            Siguiente <Icon name="arrow-right" />
+          </button>
+          <button
+            data-finish
+            type="button"
+            class="home-intro-btn home-intro-btn-primary"
+          >
+            <Icon name="trophy" /> Ver resultado
+          </button>
+        </div>
+        <div class="flex items-center justify-between border-t border-[var(--hairline)] pt-4">
+          <button data-prev type="button" class={navButton}>
+            <Icon name="arrow-left" size={14} /> Anterior
+          </button>
+          <button data-restart type="button" class={navButton}>
+            <Icon name="refresh" size={14} /> Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <div
+        data-result
+        class="space-y-8 animate-fade-in"
+        role="region"
+        aria-label="Resultado del quiz"
+      >
+        <div class="flex flex-col items-center gap-4 pt-4">
+          <div class="relative">
+            <svg viewBox="0 0 120 120" class="h-36 w-36" aria-hidden="true">
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                class="fill-none stroke-[var(--surface)]"
+                stroke-width="8"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                class="fill-none stroke-blue-500 dark:stroke-blue-400"
+                stroke-width="8"
+                stroke-linecap="round"
+                pathLength="100"
+                stroke-dasharray="100"
+                transform="rotate(-90 60 60)"
+              />
+            </svg>
+            <div data-badge class="absolute inset-0 flex flex-col items-center justify-center">
+              <Icon name="trophy" size={28} class="text-amber-500" />
+              <Icon name="flame" size={28} class="text-orange-500" />
+              <Icon name="mood-sad" size={28} class="text-[var(--muted)]" />
+              <span
+                data-percent
+                class="mt-1 text-2xl font-semibold text-[var(--fg)]"
+              />
+            </div>
+          </div>
+          <div class="text-center">
+            <h3
+              data-message
+              tabindex="-1"
+              class="scroll-mt-80 text-lg font-semibold text-[var(--fg)]"
+              aria-describedby="quiz-score"
+            />
+            <p id="quiz-score" class="mt-1 text-sm text-[var(--muted)]" />
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <button
+            data-restart
+            type="button"
+            class="home-intro-btn home-intro-btn-primary"
+          >
+            <Icon name="refresh" /> Reintentar
+          </button>
+        </div>
+        <details class="group overflow-hidden rounded-md border border-[var(--hairline)]">
+          <summary class="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--fg)]">
+            <Icon
+              name="chevron-down"
+              class="transition-transform group-open:rotate-180"
+            />
+            Ver resumen de respuestas
+          </summary>
+          <ul class="divide-y divide-[var(--hairline-soft)] border-t border-[var(--hairline)]" />
+        </details>
+        <template data-summary>
+          <li class="px-4 py-3 text-sm">
+            <p class="font-medium text-[var(--fg)]" />
+            <div class="mt-1.5 flex items-start gap-1.5 text-red-700 dark:text-red-400">
+              <Icon name="x" size={14} class="mt-0.5 shrink-0" />
+              <span class="sr-only">Tu respuesta: </span>
+              <span data-wrong />
+            </div>
+            <div class="mt-1 flex items-start gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <Icon name="check" size={14} class="mt-0.5 shrink-0" />
+              <span class="sr-only">Respuesta correcta: </span>
+              <span data-correct />
+            </div>
+          </li>
+        </template>
+      </div>
+    </div>
+  )
+}
