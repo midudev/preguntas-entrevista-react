@@ -3265,11 +3265,11 @@ Combínalo con `useCallback` o `useMemo` para mantener estables las props de tip
 
 #### ¿Qué diferencia hay entre `ReactDOM.render`, `createRoot` y `hydrateRoot`?
 
-- `ReactDOM.render` es la API legacy previa a React 18; no habilita las capacidades concurrentes y está en desuso.
+- `ReactDOM.render` es la API legacy previa a React 18; no habilita las capacidades concurrentes, quedó en desuso en React 18 y se eliminó en React 19.
 - `createRoot` crea un root concurrente en el cliente: `const root = createRoot(container); root.render(<App />);`. Activa características como `useTransition`, `Suspense` para datos o el batching automático.
 - `hydrateRoot` conecta HTML generado en el servidor con React en el cliente manteniendo el DOM existente, imprescindible para SSR y streaming.
 
-En proyectos nuevos usa siempre `createRoot` o `hydrateRoot`; `ReactDOM.render` solo se mantiene por compatibilidad y desaparecerá en futuras versiones.
+En proyectos nuevos usa siempre `createRoot` o `hydrateRoot`. Si actualizas un proyecto antiguo a React 19, tendrás que [migrar `ReactDOM.render` a `createRoot`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-reactdom-render).
 
 
 
