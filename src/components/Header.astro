@@ -287,17 +287,31 @@ const total = counter.total
     })
   }
 
+  async function searchIndex(): Promise<IndexItem[]> {
+    // The home page and archive already contain the complete, ordered index.
+    const rows = document.querySelectorAll<HTMLAnchorElement>(
+      '[data-questions-list] a[data-read-title]'
+    )
+    if (rows.length) {
+      return Array.from(rows, row => ({
+        id: row.pathname.slice(1),
+        text: row.dataset.readTitle!,
+      }))
+    }
+    const response = await fetch('/content/index.json')
+    if (!response.ok) throw new Error('Search index unavailable')
+    return response.json()
+  }
+
   async function loadFuse() {
-    // Load Fuse and the search index in parallel, only when the user searches
     const [{ default: FuseCtor }, index] = await Promise.all([
       import('fuse.js'),
-      fetch('/content/index.json').then(response => {
-        if (!response.ok) throw new Error('Search index unavailable')
-        return response.json() as Promise<IndexItem[]>
-      }),
+      searchIndex(),
     ])
     return new FuseCtor(index, {
       keys: ['text'],
+      ignoreDiacritics: true,
+      ignoreLocation: true,
       includeMatches: true,
       minMatchCharLength: 2,
       threshold: 0.35,

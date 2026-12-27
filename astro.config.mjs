@@ -13,8 +13,8 @@ export default defineConfig({
   },
   build: {
     concurrency: 10,
-    // Avoid a render-blocking CSS request on the first visit.
-    inlineStylesheets: 'always',
+    // Cache shared styles across articles while keeping tiny styles inline.
+    inlineStylesheets: 'auto',
   },
   integrations: [react(), sitemap({ filter: url => !url.endsWith('/404') })],
   vite: {

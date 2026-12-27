@@ -20,7 +20,7 @@ export function getStaticPaths() {
 type Props = PostData
 
 const { post } = Astro.params
-const { content, level, title, prev, next } = Astro.props
+const { content, level, title, prev, next, related } = Astro.props
 const example = examples[post!]
 const description = example?.description ?? descriptions[post!] ?? toMetaDescription(content)
 const canonical = `/${post}`
@@ -162,9 +162,17 @@ const jsonLd = [
         <h2>Ejemplo completo</h2>
         <pre><code>{example.code}</code></pre>
         <h2>Errores comunes</h2><p>{example.warning}</p>
-        <h2>Preguntas relacionadas</h2>
-        <ul>{example.links.map(slug => <li><a href={'/' + slug}>{examples[slug].title}</a></li>)}</ul>
       </section>}
+      {related.length > 0 && (
+        <nav class="article-prose mt-8" aria-labelledby="related-heading">
+          <h2 id="related-heading">Preguntas relacionadas</h2>
+          <ul>
+            {related.map(({ id, text }) => (
+              <li><a href={`/${id}`}>{stripMarkdown(text)}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </article>
 
     <section

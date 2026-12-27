@@ -10,6 +10,7 @@
   },
   "scripts": {
     "markdown:lint": "node scripts/lint.mjs",
+    "check:site": "bun scripts/check-site.mjs",
     "content": "node scripts/markdownToJson.mjs",
     "book": "node scripts/exportBook.mjs",
     "dev": "node scripts/markdownToJson.mjs && astro dev",

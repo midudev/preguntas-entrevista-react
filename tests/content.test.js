@@ -36,3 +36,11 @@ for (const { id, text, level } of questions) {
     }
   })
 }
+
+test('los temas solo incluyen preguntas existentes y sin duplicados', async () => {
+  const { topics } = await import('../src/lib/topics')
+  for (const group of Object.values(topics)) {
+    expect(new Set(group).size).toBe(group.length)
+    for (const slug of group) expect(ids.has(slug)).toBe(true)
+  }
+})

@@ -1,4 +1,5 @@
 import index from '../../public/content/index.json'
+import { topics } from './topics'
 import { decodeEntities } from './markdown'
 
 export type PostIndexItem = {
@@ -11,18 +12,44 @@ export type PostData = {
   content: string
   level: number
   title: string
+  related: PostIndexItem[]
   prev: PostIndexItem | null
   next: PostIndexItem | null
 }
 
-const posts = import.meta.glob<PostData>('../../public/content/*.json', {
-  eager: true,
-  import: 'default',
-})
+const posts = import.meta.glob<Pick<PostData, 'title' | 'content' | 'level'>>(
+  '../../public/content/*.json',
+  {
+    eager: true,
+    import: 'default',
+  }
+)
 
 export function readIndex(): PostIndexItem[] {
   return index
 }
+
+// Follow each topic from the current question. Interleave topics for articles
+// that cover several subjects and leave adjacent links to the footer.
+function relatedQuestions(id: string, position: number) {
+  const groups = Object.values(topics).filter(group => group.includes(id))
+  const selected = new Set<string>()
+  for (let offset = 1; groups.some(g => g.length > offset); offset++) {
+    for (const group of groups) {
+      if (group.length <= offset) continue
+      const slug = group[(group.indexOf(id) + offset) % group.length]
+      if (
+        slug !== index[position - 1]?.id &&
+        slug !== index[position + 1]?.id
+      ) {
+        selected.add(slug)
+      }
+    }
+  }
+  return [...selected].slice(0, 3).map(slug => byId.get(slug)!)
+}
+
+const byId = new Map(index.map(q => [q.id, q]))
 
 export function listPosts() {
   return index.map(({ id }, i) => {
@@ -32,6 +59,7 @@ export function listPosts() {
       params: { post: id },
       props: {
         ...post,
+        related: relatedQuestions(id, i),
         prev: index[i - 1] ?? null,
         next: index[i + 1] ?? null,
       },

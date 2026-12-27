@@ -6,7 +6,6 @@ import {
   LEVELS,
   SITE_URL,
   SITE_NAME,
-  DEFAULT_DESCRIPTION,
   absoluteUrl,
 } from '../constants'
 import { readIndex } from '../lib/posts'
@@ -15,21 +14,21 @@ const allQuestions = readIndex()
 const totalQuestions = allQuestions.length
 const title = `${totalQuestions} preguntas de entrevista de React con respuestas`
 const description =
-  `Prepara tu entrevista de React con ${totalQuestions} preguntas y respuestas en español, ejemplos y tests por nivel sobre componentes, hooks, rendimiento y errores.`
+  `Prepara tu entrevista con ${totalQuestions} preguntas de React en español. Practica con ejemplos y tests por nivel sobre hooks, React 19.3, rendimiento y errores.`
 
 const featured = [
   {
     title: '¿Para qué sirve useEffect?',
     excerpt:
-      'El hook useEffect se usa para ejecutar código cuando se renderiza el componente o cuando cambian las dependencias del efecto.',
+      'Sincroniza un componente con un sistema externo y aprende cuándo limpiar un efecto al cambiar sus dependencias.',
     slug: '/que-hace-el-hook-use-effect',
     level: LEVELS.EASY,
   },
   {
-    title: 'Cómo cancelar una petición fetch',
+    title: '¿Qué novedades trae React 19.3?',
     excerpt:
-      'Cuando hacemos una petición a una API, podemos cancelarla para evitar que se ejecute cuando el componente se desmonte usando AbortController como hacemos en este ejemplo',
-    slug: '/como-puedes-cancelar-una-peticion-a-una-api-en-use-effect-correctamente',
+      'Anima cambios de vista con ViewTransition, enfoca grupos con Fragment y decide qué contenido necesita esperar al navegador.',
+    slug: '/que-novedades-trae-react-19-3',
     level: LEVELS.MEDIUM,
   },
   {
@@ -54,10 +53,10 @@ const featured = [
     level: LEVELS.HARD,
   },
   {
-    title: '¿Qué son las Render Props?',
+    title: '¿Cómo investigar un render lento?',
     excerpt:
-      'Las render props son un patrón de diseño de React que nos permite inyectar información en los elementos que renderizamos.',
-    slug: '/que-son-las-render-props',
+      'Usa React Performance Tracks para distinguir el coste de los componentes del trabajo que hace el navegador.',
+    slug: '/como-investigar-un-render-lento-con-react-performance-tracks',
     level: LEVELS.HARD,
   },
 ]
@@ -75,7 +74,7 @@ const jsonLd = [
     '@type': 'WebSite',
     name: SITE_NAME,
     url: SITE_URL,
-    description: DEFAULT_DESCRIPTION,
+    description,
     inLanguage: 'es-ES',
     publisher: {
       '@type': 'Organization',
@@ -110,7 +109,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Preguntas de entrevista de React más buscadas',
+    name: 'Preguntas destacadas de React',
     numberOfItems: featured.length,
     itemListElement: featured.map((item, i) => ({
       '@type': 'ListItem',
@@ -158,13 +157,13 @@ const jsonLd = [
         <span class="home-intro-title-accent">Respuestas con contexto.</span>
       </h2>
       <p class="home-intro-lead">
-        Los temas que más se repiten en procesos de selección, explicados en
-        español y con ejemplos. Practica con criterio, no con definiciones
-        memorizadas. {totalQuestions} preguntas con respuestas.
+        Practica con {totalQuestions} preguntas de entrevista en español, desde
+        los primeros componentes hasta React 19.3. Cada respuesta incluye un
+        test para comprobar lo aprendido.
       </p>
       <div class="home-intro-actions">
         <a href="#featured-heading" class="home-intro-btn home-intro-btn-primary">
-          Ver las más buscadas
+          Ver las destacadas
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7l-7 -7"/></svg>
         </a>
         <a href="#archive-heading" class="home-intro-btn home-intro-btn-ghost">
@@ -204,7 +203,7 @@ const jsonLd = [
   <section class="mt-16 md:mt-20" aria-labelledby="featured-heading">
     <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
       <h2 id="featured-heading" class="mono-label">
-        Las preguntas más buscadas
+        Preguntas destacadas
       </h2>
       <a
         href="/questions"
