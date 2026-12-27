@@ -25,6 +25,12 @@ const {
   noindex = false,
   jsonLd = [],
 } = Astro.props
+
+// Prerender a question when the visitor rests on its link (Chromium). Pages
+// are static, and scripts/page.ts waits for the visit before saving progress.
+const speculationRules = {
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+}
 ---
 
 <!doctype html>
@@ -135,6 +141,11 @@ const {
       aria-atomic="true"
     >
     </div>
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={JSON.stringify(speculationRules)}
+    />
     {/* Keep full collection metadata out of the critical rendering path. */}
     {
       jsonLd.map(item => (

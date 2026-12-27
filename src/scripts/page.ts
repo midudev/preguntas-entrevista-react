@@ -151,3 +151,50 @@ if (topbar) {
     )
   }).observe(topbar)
 }
+
+// ─── Navigation ───
+
+// Chromium prerenders links with the speculation rules in BaseLayout. Other
+// browsers download the next page when the visitor rests on its link. Safari
+// claims to support speculation rules, but it does not prerender.
+if (!('prerendering' in document)) {
+  const seen = new Set([location.pathname])
+  const canPrefetch = document
+    .createElement('link')
+    .relList?.supports?.('prefetch')
+  const { connection } = navigator as { connection?: { saveData?: boolean } }
+  let timer: ReturnType<typeof setTimeout>
+
+  const prefetch = (path: string) => {
+    seen.add(path)
+    if (canPrefetch) {
+      const hint = document.createElement('link')
+      hint.rel = 'prefetch'
+      hint.href = path
+      document.head.append(hint)
+    } else {
+      // Safari has no prefetch hint. This fills its HTTP cache.
+      fetch(path, { priority: 'low' }).catch(() => {})
+    }
+  }
+
+  const onIntent = (event: Event) => {
+    clearTimeout(timer)
+    const link = (event.target as Element).closest?.<HTMLAnchorElement>(
+      'a[href]'
+    )
+    if (
+      !link ||
+      link.origin !== location.origin ||
+      seen.has(link.pathname) ||
+      connection?.saveData
+    ) {
+      return
+    }
+    const delay = event.type === 'pointerover' ? 80 : 0
+    timer = setTimeout(prefetch, delay, link.pathname)
+  }
+  for (const type of ['pointerover', 'touchstart', 'focusin']) {
+    document.addEventListener(type, onIntent, { passive: true })
+  }
+}

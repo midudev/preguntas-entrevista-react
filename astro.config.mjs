@@ -7,10 +7,6 @@ export default defineConfig({
   site: 'https://www.reactjs.wiki',
   output: 'static',
   trailingSlash: 'never',
-  prefetch: {
-    prefetchAll: true,
-    defaultStrategy: 'hover',
-  },
   build: {
     concurrency: 10,
     // A shared stylesheet blocks the first paint for an extra round trip:
