@@ -68,6 +68,9 @@
     - [¿Qué es el Virtual DOM?](#qué-es-el-virtual-dom)
     - [¿Por qué no se debe mutar el estado directamente en React?](#por-qué-no-se-debe-mutar-el-estado-directamente-en-react)
     - [¿Qué es la composición de componentes y por qué React la prefiere a la herencia?](#qué-es-la-composición-de-componentes-y-por-qué-react-la-prefiere-a-la-herencia)
+    - [¿Qué diferencia hay entre render y commit en React?](#qué-diferencia-hay-entre-render-y-commit-en-react)
+    - [¿Cómo reiniciar el estado de un componente con `key`?](#cómo-reiniciar-el-estado-de-un-componente-con-key)
+    - [¿Cómo gestionar el título y los metadatos en React 19?](#cómo-gestionar-el-título-y-los-metadatos-en-react-19)
   - [Intermedio](#intermedio)
     - [¿Cómo crear un hook personalizado (_custom hook_)?](#cómo-crear-un-hook-personalizado-custom-hook)
     - [¿Cuántos `useEffect` puede tener un componente?](#cuántos-useeffect-puede-tener-un-componente)
@@ -141,6 +144,12 @@
     - [¿Para qué sirve `addTransitionType`?](#para-qué-sirve-addtransitiontype)
     - [¿Qué son las Fragment Refs y qué problemas resuelven?](#qué-son-las-fragment-refs-y-qué-problemas-resuelven)
     - [¿Qué hace la API `browser` de React DOM?](#qué-hace-la-api-browser-de-react-dom)
+    - [¿Qué novedades trae React 19.3?](#qué-novedades-trae-react-193)
+    - [¿Cuándo conviene usar `Activity` en React?](#cuándo-conviene-usar-activity-en-react)
+    - [¿Para qué sirve `useEffectEvent`?](#para-qué-sirve-useeffectevent)
+    - [¿Cómo limpiar una ref de callback en React 19?](#cómo-limpiar-una-ref-de-callback-en-react-19)
+    - [¿Cómo animar un elemento compartido con `ViewTransition`?](#cómo-animar-un-elemento-compartido-con-viewtransition)
+    - [¿Cómo enfocar varios campos con una ref de `Fragment`?](#cómo-enfocar-varios-campos-con-una-ref-de-fragment)
   - [Experto](#experto)
     - [¿Es React una biblioteca o un framework? ¿Por qué?](#es-react-una-biblioteca-o-un-framework-por-qué)
     - [¿Para qué sirve el hook `useImperativeHandle`?](#para-qué-sirve-el-hook-useimperativehandle)
@@ -172,6 +181,11 @@
     - [¿Cómo se puede renderizar un Context desde un Server Component?](#cómo-se-puede-renderizar-un-context-desde-un-server-component)
     - [¿Qué son Trusted Types y cómo los soporta React 19.3?](#qué-son-trusted-types-y-cómo-los-soporta-react-193)
     - [¿Qué cambia en las Transitions independientes de React 19.3?](#qué-cambia-en-las-transitions-independientes-de-react-193)
+    - [¿Qué diferencia hay entre SSR y React Server Components?](#qué-diferencia-hay-entre-ssr-y-react-server-components)
+    - [¿Cómo funcionan `cache` y `cacheSignal` en el servidor?](#cómo-funcionan-cache-y-cachesignal-en-el-servidor)
+    - [¿Cómo funciona el prerenderizado parcial en React?](#cómo-funciona-el-prerenderizado-parcial-en-react)
+    - [¿Cómo investigar un render lento con React Performance Tracks?](#cómo-investigar-un-render-lento-con-react-performance-tracks)
+    - [¿Cómo precargar recursos con `preload` y `preinit`?](#cómo-precargar-recursos-con-preload-y-preinit)
   - [Errores Típicos en React](#errores-típicos-en-react)
     - [¿Qué quiere decir: Warning: Each child in a list should have a unique key prop?](#qué-quiere-decir-warning-each-child-in-a-list-should-have-a-unique-key-prop)
     - [React Hook useXXX is called conditionally. React Hooks must be called in the exact same order in every component render](#react-hook-usexxx-is-called-conditionally-react-hooks-must-be-called-in-the-exact-same-order-in-every-component-render)
@@ -179,6 +193,9 @@
     - [Too many re-renders. React limits the number of renders to prevent an infinite loop](#too-many-re-renders-react-limits-the-number-of-renders-to-prevent-an-infinite-loop)
     - [¿Qué diferencia existe entre Shadow DOM y Virtual DOM?](#qué-diferencia-existe-entre-shadow-dom-y-virtual-dom)
     - [¿Qué es el Binding?](#qué-es-el-binding)
+    - [¿Cómo solucionar un error de hidratación en React?](#cómo-solucionar-un-error-de-hidratación-en-react)
+    - [¿Por qué un input cambia de no controlado a controlado?](#por-qué-un-input-cambia-de-no-controlado-a-controlado)
+    - [¿Por qué un efecto se ejecuta en bucle?](#por-qué-un-efecto-se-ejecuta-en-bucle)
 
 ---
 
@@ -1852,6 +1869,64 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 
 ---
 
+#### ¿Qué diferencia hay entre render y commit en React?
+
+El **render** es el cálculo de la interfaz. React llama a los componentes para averiguar qué deben mostrar. En el **commit** aplica los cambios necesarios al DOM. Después, el navegador puede pintar el resultado.
+
+```jsx
+function Paridad({ numero }) {
+  return <p>{numero % 2 === 0 ? 'Par' : 'Impar'}</p>
+}
+```
+
+Al pasar de 2 a 4, React puede volver a llamar a `Paridad` y obtener el mismo texto. El nodo sigue mostrando «Par». Al pasar de 4 a 5, sí cambia el texto.
+
+React puede descartar un render antes de confirmarlo. Por eso [el render debe ser puro](https://react.dev/learn/render-and-commit). Si envías una compra durante el render, podrías procesarla varias veces.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo reiniciar el estado de un componente con `key`?
+
+React asocia el estado al lugar que ocupa un componente en el árbol, a su tipo y a su clave. Si dos conversaciones usan el mismo campo de texto en la misma posición, podrías acabar enviando a Ana el borrador que escribiste para Luis.
+
+```jsx
+function Chat({ contacto }) {
+  return <Editor key={contacto.id} destinatario={contacto} />
+}
+```
+
+Cuando cambia el identificador, React desmonta el editor anterior y monta uno nuevo con su estado inicial. El resto del chat conserva su estado. Una clave aleatoria reiniciaría el editor en cada render del padre.
+
+Si quieres [conservar los borradores](https://react.dev/learn/preserving-and-resetting-state) al volver a cada conversación, guárdalos en el padre por identificador.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo gestionar el título y los metadatos en React 19?
+
+Desde React 19 puedes renderizar `<title>` y `<meta>` junto al contenido de una página. React DOM coloca los metadatos del documento en `<head>`, también al generar HTML en el servidor.
+
+```jsx
+function Ficha({ producto }) {
+  return (
+    <>
+      <title>{producto.nombre + ' | Tienda'}</title>
+      <meta name="description" content={producto.resumen} />
+      <h1>{producto.nombre}</h1>
+    </>
+  )
+}
+```
+
+Mantén un único [título de documento](https://react.dev/reference/react-dom/components/title) activo. Construye una sola cadena para su contenido. Si el framework ya gestiona esos campos, usa una única fuente para evitar duplicados.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
 ### Intermedio
 
 #### ¿Cómo crear un hook personalizado (_custom hook_)?
@@ -3154,7 +3229,7 @@ Para la gran mayoría de componentes esto no es necesario pero puede ser útil p
 
 #### ¿Cómo puedo validar el tipo de mis props?
 
-En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops-for-functions). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
+En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
 
 ```tsx
 type SaludoProps = { nombre: string; idioma?: 'es' | 'en' }
@@ -4152,6 +4227,157 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 
 ---
 
+#### ¿Qué novedades trae React 19.3?
+
+En [React 19.3](https://react.dev/blog/2026/09/09/react-19-3) se estabilizaron dos APIs que antes eran experimentales. En una galería, por ejemplo, puedes usarlas para resolver problemas distintos.
+
+- [`ViewTransition`](#qué-es-el-componente-viewtransition-en-react) anima el paso de una miniatura a la ficha de detalle.
+- Las [refs de Fragment](#qué-son-las-fragment-refs-y-qué-problemas-resuelven) permiten enfocar controles de la galería sin añadir un contenedor al DOM.
+
+En aplicaciones con SSR, [`use(browser())`](#qué-hace-la-api-browser-de-react-dom) permite reservar una parte del árbol para el navegador. Además, `StrictMode` en la raíz repite la comprobación de los efectos al hidratar en desarrollo.
+
+En el servidor puedes [renderizar directamente un contexto importado del cliente](#cómo-se-puede-renderizar-un-context-desde-un-server-component). También cambió la planificación de [transiciones independientes](#qué-cambia-en-las-transitions-independientes-de-react-193) y se añadió soporte para [Trusted Types](#qué-son-trusted-types-y-cómo-los-soporta-react-193).
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cuándo conviene usar `Activity` en React?
+
+Usa [`Activity`](https://react.dev/reference/react/Activity) cuando quieras ocultar una parte de la interfaz y recuperar su estado al volver. Desde React 19.2 puedes mantener un editor con su borrador mientras el usuario consulta una vista previa.
+
+```jsx
+import { Activity } from 'react'
+
+function Panel({ editando }) {
+  return (
+    <Activity mode={editando ? 'visible' : 'hidden'}>
+      <textarea aria-label="Borrador" />
+    </Activity>
+  )
+}
+```
+
+Con `hidden`, React oculta los elementos con CSS, conserva el estado y limpia los efectos. Las actualizaciones del contenido oculto tienen menor prioridad. Al mostrarlo de nuevo se reactivan los efectos.
+
+Si usas `editando && <Editor />`, al ocultarlo se desmonta. Con solo `display: none`, las suscripciones siguen activas. Mantener muchos paneles montados también consume memoria.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Para qué sirve `useEffectEvent`?
+
+[`useEffectEvent`](https://react.dev/reference/react/useEffectEvent) permite que un evento iniciado desde un efecto lea los últimos valores confirmados sin obligar a reiniciar la sincronización. Imagina que cambias el tema de las notificaciones mientras estás en un chat.
+
+```jsx
+import { useEffect, useEffectEvent } from 'react'
+
+function Chat({ sala, tema, notificar }) {
+  const alRecibir = useEffectEvent(mensaje => {
+    notificar(mensaje, tema)
+  })
+
+  useEffect(() => {
+    const cancelar = sala.suscribir(alRecibir)
+    return () => cancelar()
+  }, [sala])
+
+  return <h2>{sala.nombre}</h2>
+}
+```
+
+Si cambia `sala`, necesitas otra suscripción. Si cambia `tema`, basta con que el próximo mensaje use el valor nuevo. No añadas `alRecibir` a las dependencias ni lo pases como prop. Para un clic, utiliza un manejador de eventos normal.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo limpiar una ref de callback en React 19?
+
+Una [ref de callback](https://react.dev/blog/2024/12/05/react-19#cleanup-functions-for-refs) recibe el nodo cuando React lo conecta. Desde React 19 puede devolver una función para liberar el recurso asociado a ese nodo.
+
+```jsx
+function observar(nodo) {
+  const observer = new ResizeObserver(([entrada]) => {
+    console.log(entrada.contentRect.width)
+  })
+  observer.observe(nodo)
+  return () => observer.disconnect()
+}
+
+function Tarjeta({ children }) {
+  return <article ref={observar}>{children}</article>
+}
+```
+
+React ejecuta la limpieza al quitar el nodo o sustituir el callback. Aquí la función está fuera del componente para conservar su identidad. Si solo quieres asignar una referencia, usa llaves en `ref={nodo => { miRef.current = nodo }}` para evitar devolver el nodo por accidente.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo animar un elemento compartido con `ViewTransition`?
+
+Para animar una imagen al abrir su ficha, da el mismo `name` al [`ViewTransition` de origen y al de destino](https://react.dev/reference/react/ViewTransition#animating-a-shared-element). Uno debe salir y el otro entrar en la misma transición.
+
+```jsx
+import { startTransition, useState, ViewTransition } from 'react'
+
+function Foto({ foto }) {
+  const [ampliada, cambiar] = useState(false)
+  const nombre = 'foto-' + foto.id
+  return (
+    <button onClick={() => startTransition(() => cambiar(v => !v))}>
+      {ampliada ? (
+        <ViewTransition key="detalle" name={nombre}>
+          <img width="480" src={foto.grande} alt={foto.titulo} />
+        </ViewTransition>
+      ) : (
+        <ViewTransition key="miniatura" name={nombre}>
+          <img width="120" src={foto.mini} alt={foto.titulo} />
+        </ViewTransition>
+      )}
+    </button>
+  )
+}
+```
+
+Las claves distintas hacen que React sustituya un árbol por otro. El nombre común identifica el par visual. Evita repetir ese nombre en dos elementos visibles a la vez. La navegación debe seguir funcionando aunque el navegador omita la animación.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo enfocar varios campos con una ref de `Fragment`?
+
+En React 19.3 puedes usar [`FragmentInstance`](https://react.dev/reference/react/Fragment) para buscar el primer control enfocable entre los descendientes de un grupo. Es útil cuando el diseño exige que varios campos sean hermanos directos.
+
+```jsx
+import { Fragment, useRef } from 'react'
+
+function Direccion() {
+  const campos = useRef(null)
+  return (
+    <>
+      <button type="button" onClick={() => campos.current?.focus()}>
+        Editar dirección
+      </button>
+      <Fragment ref={campos}>
+        <label>Calle <input name="calle" /></label>
+        <label>Ciudad <input name="ciudad" /></label>
+      </Fragment>
+    </>
+  )
+}
+```
+
+`focus()` recorre los descendientes en profundidad hasta encontrar un elemento enfocable. `focusLast()` busca desde el final. El botón queda fuera del grupo para que el foco vaya a un campo. La sintaxis abreviada `<>` no admite la prop `ref`.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
 ### Experto
 
 #### ¿Es React una biblioteca o un framework? ¿Por qué?
@@ -4960,6 +5186,93 @@ Cambiar de pestaña no tiene que esperar a que termine el filtrado anterior. El 
 
 ---
 
+#### ¿Qué diferencia hay entre SSR y React Server Components?
+
+El **SSR** genera HTML para que el navegador pueda mostrar la página antes de descargar el JavaScript. Los [React Server Components](https://react.dev/reference/rsc/server-components) determinan qué componentes se ejecutan exclusivamente en el servidor y qué resultado se envía al cliente.
+
+En una ficha de producto se pueden combinar ambas técnicas.
+
+1. Un Server Component consulta el catálogo. Su código y la biblioteca de acceso a datos se quedan en el servidor.
+2. El resultado serializado incluye una referencia al componente de cliente `Comprar` y sus props.
+3. En la primera visita, el framework usa ese resultado para generar HTML, incluido el del botón.
+4. El navegador muestra el HTML y React hidrata la parte interactiva.
+
+Una aplicación puede generar HTML en el servidor sin usar Server Components. También puedes ejecutar Server Components durante el build sin tener un servidor de renderizado en cada visita.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo funcionan `cache` y `cacheSignal` en el servidor?
+
+En Server Components, [`cache`](https://react.dev/reference/react/cache) permite reutilizar el resultado de una función para los mismos argumentos durante una petición. [`cacheSignal`](https://react.dev/reference/react/cacheSignal), disponible desde React 19.2, devuelve una señal que se aborta al terminar o cancelar el render.
+
+```js
+import { cache, cacheSignal } from 'react'
+
+export const leerPerfil = cache(async id => {
+  const url = 'https://example.com/perfiles/' + encodeURIComponent(id)
+  const respuesta = await fetch(url, { signal: cacheSignal() })
+  if (!respuesta.ok) throw new Error('Perfil no disponible')
+  return respuesta.json()
+})
+```
+
+Si la cabecera y la ficha llaman a `leerPerfil(42)`, comparten la misma promesa. Exporta una única función memoizada. Dos llamadas independientes a `cache` crean cachés distintas y dos objetos recién creados tampoco son el mismo argumento.
+
+La señal corresponde al render del servidor completo. Para cancelar trabajo en un efecto del navegador puedes usar `AbortController`.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo funciona el prerenderizado parcial en React?
+
+El [prerenderizado parcial](https://react.dev/blog/2025/10/01/react-19-2#partial-pre-rendering) permite preparar por adelantado la parte común de una página y completar el resto al recibir una petición. En una tienda, la descripción del producto puede ser pública mientras el carrito depende de la sesión.
+
+1. Coloca el contenido dinámico bajo un límite de `Suspense`.
+2. Durante la generación, [`prerender`](https://react.dev/reference/react-dom/static/prerender) puede interrumpirse con una señal. El resultado incluye el HTML disponible en `prelude` y el trabajo aplazado en `postponed`.
+3. Si hay trabajo pendiente, [`resume`](https://react.dev/reference/react-dom/server/resume) recibe el mismo árbol y ese estado para continuar y enviar el resto por streaming.
+
+El framework suele coordinar estas fases. Comparte en caché solo contenido público. Los datos del carrito deben resolverse para la sesión de la petición.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo investigar un render lento con React Performance Tracks?
+
+[React Performance Tracks](https://react.dev/reference/dev-tools/react-performance-tracks) añade pistas de React al panel de rendimiento de navegadores compatibles. En una compilación de desarrollo o de perfilado, graba una interacción concreta, por ejemplo escribir una letra en un buscador.
+
+- En **Scheduler**, localiza la actualización urgente, el trabajo de transición y el commit.
+- En **Components**, busca qué ramas han consumido más tiempo. Inspecciona las props que cambiaron cuando esa información esté disponible.
+- Compara la misma ventana temporal con los eventos del navegador. Si el coste está en recalcular el layout de miles de filas, memoizar el filtro puede aportar poco.
+
+Repite la misma interacción con los mismos datos después del cambio. Para comparar tiempos usa una compilación de perfilado y ten en cuenta el coste de la instrumentación.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo precargar recursos con `preload` y `preinit`?
+
+[`preload`](https://react.dev/reference/react-dom/preload) avisa al navegador para que empiece a descargar un recurso que necesitarás pronto. [`preinit`](https://react.dev/reference/react-dom/preinit) también aplica la hoja de estilos o ejecuta el script cuando está disponible.
+
+```jsx
+import { preload } from 'react-dom'
+
+function Portada({ imagen, titulo }) {
+  preload(imagen, { as: 'image', fetchPriority: 'high' })
+  return <img src={imagen} alt={titulo} width="960" height="540" />
+}
+```
+
+La pista es útil si el navegador descubriría la imagen tarde, por ejemplo detrás de una parte del árbol que suspende. Si ya está al principio del HTML, mide antes de añadirla. Precargar toda una galería puede retrasar la imagen principal.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
 ### Errores Típicos en React
 
 #### ¿Qué quiere decir: Warning: Each child in a list should have a unique key prop?
@@ -5278,6 +5591,70 @@ En el caso del **Two-Way Binding**, la cafetera puede verter y recibir café en 
 
 Sí quieres saber más comparto el siguiente enlace:  
 [How To Bind Any Component to Data in React: One-Way Binding](https://www.telerik.com/blogs/how-to-bind-any-component-data-react-one-way-binding)
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Cómo solucionar un error de hidratación en React?
+
+Un [error de hidratación](https://react.dev/reference/react-dom/client/hydrateRoot#hydrating-server-rendered-html) aparece cuando el HTML del servidor y la primera vista del cliente difieren. React puede tener que regenerar parte del árbol. Revisa el primer nodo que señala el diagnóstico.
+
+Una fecha formateada con la zona horaria del servidor puede ser distinta en el navegador. Envía la misma cadena ISO a ambos y localízala después de hidratar.
+
+```jsx
+import { useEffect, useState } from 'react'
+
+function Fecha({ iso }) {
+  const [local, setLocal] = useState(false)
+  useEffect(() => setLocal(true), [])
+  return <time dateTime={iso}>{local ? new Date(iso).toLocaleString() : iso}</time>
+}
+```
+
+Si solo tiene sentido mostrar la hora local, en React 19.3 puedes usar [`use(browser())`](#qué-hace-la-api-browser-de-react-dom) con un fallback estable. Revisa también HTML mal anidado, `Math.random()` y datos iniciales distintos. `suppressHydrationWarning` silencia un aviso puntual y no corrige la causa.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Por qué un input cambia de no controlado a controlado?
+
+Si el primer render pasa `value={undefined}` y el siguiente pasa una cadena, React detecta que ha cambiado quién controla el campo. Es habitual cuando el nombre del usuario llega más tarde desde una API.
+
+```jsx
+function Nombre({ valor, cambiar }) {
+  return (
+    <input
+      aria-label="Nombre"
+      value={valor ?? ''}
+      onChange={evento => cambiar(evento.target.value)}
+    />
+  )
+}
+```
+
+Para un campo de texto controlado, mantén una cadena desde el inicio. En una casilla usa `checked` con un booleano y lee `evento.target.checked`. Si prefieres que el DOM gestione el valor, usa [`defaultValue` o `defaultChecked`](https://react.dev/reference/react-dom/components/input) como valores iniciales.
+
+**[⬆ Volver a índice](#índice)**
+
+---
+
+#### ¿Por qué un efecto se ejecuta en bucle?
+
+Un [bucle de efectos](https://react.dev/reference/react/useEffect#my-effect-keeps-re-running-in-an-infinite-cycle) requiere dos cosas. El efecto actualiza estado y ese cambio provoca otro render que vuelve a disparar el efecto.
+
+Por ejemplo, `const opciones = { sala }` crea una referencia distinta en cada render. Si el efecto depende de `[opciones]` y guarda una conexión nueva en el estado, puede reconectarse sin parar. Construye el objeto dentro del efecto y depende del identificador estable.
+
+```jsx
+useEffect(() => {
+  const conexion = conectar({ sala })
+  conexion.onMensaje(setMensaje)
+  return () => conexion.cerrar()
+}, [sala])
+```
+
+Aquí `sala` es un identificador y `conectar` una función importada. Cambiar el mensaje deja intacta la conexión. Si el efecto solo calcula un valor a partir de las props, calcula ese valor durante el render.
 
 **[⬆ Volver a índice](#índice)**
 

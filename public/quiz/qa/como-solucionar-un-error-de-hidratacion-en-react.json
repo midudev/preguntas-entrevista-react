@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-solucionar-un-error-de-hidratacion-en-react-q-1",
+    "question_id": "como-solucionar-un-error-de-hidratacion-en-react",
+    "question": "¿Qué debe coincidir al hidratar?",
+    "alternatives": [
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-1",
+        "text": "El HTML inicial y el primer render del cliente.",
+        "is_correct": true
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-2",
+        "text": "La hora local de ambos dispositivos.",
+        "is_correct": false
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-3",
+        "text": "Todas las respuestas futuras de la API.",
+        "is_correct": false
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-4",
+        "text": "La versión del sistema operativo.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-solucionar-un-error-de-hidratacion-en-react-q-2",
+    "question_id": "como-solucionar-un-error-de-hidratacion-en-react",
+    "question": "¿Cómo evitas que una fecha cambie durante la hidratación?",
+    "alternatives": [
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-5",
+        "text": "Comparte la cadena inicial y localízala después de hidratar.",
+        "is_correct": true
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-6",
+        "text": "Genera una fecha nueva en cada render.",
+        "is_correct": false
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-7",
+        "text": "Cambia la key en cada visita.",
+        "is_correct": false
+      },
+      {
+        "id": "como-solucionar-un-error-de-hidratacion-en-react-a-8",
+        "text": "Oculta todos los avisos.",
+        "is_correct": false
+      }
+    ]
+  }
+]

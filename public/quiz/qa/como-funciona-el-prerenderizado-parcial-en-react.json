@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-funciona-el-prerenderizado-parcial-en-react-q-1",
+    "question_id": "como-funciona-el-prerenderizado-parcial-en-react",
+    "question": "¿Qué parte del resultado describe el trabajo aplazado?",
+    "alternatives": [
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-1",
+        "text": "postponed",
+        "is_correct": true
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-2",
+        "text": "prelude",
+        "is_correct": false
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-3",
+        "text": "children",
+        "is_correct": false
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-4",
+        "text": "fallback",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-funciona-el-prerenderizado-parcial-en-react-q-2",
+    "question_id": "como-funciona-el-prerenderizado-parcial-en-react",
+    "question": "¿Qué API permite continuar el render mediante streaming?",
+    "alternatives": [
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-5",
+        "text": "resume",
+        "is_correct": true
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-6",
+        "text": "hydrateRoot",
+        "is_correct": false
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-7",
+        "text": "useEffect",
+        "is_correct": false
+      },
+      {
+        "id": "como-funciona-el-prerenderizado-parcial-en-react-a-8",
+        "text": "createPortal",
+        "is_correct": false
+      }
+    ]
+  }
+]

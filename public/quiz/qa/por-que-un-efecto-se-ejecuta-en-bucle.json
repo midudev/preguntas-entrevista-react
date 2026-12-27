@@ -1,0 +1,56 @@
+[
+  {
+    "id": "por-que-un-efecto-se-ejecuta-en-bucle-q-1",
+    "question_id": "por-que-un-efecto-se-ejecuta-en-bucle",
+    "question": "¿Qué compara React para decidir si una dependencia cambió?",
+    "alternatives": [
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-1",
+        "text": "Los valores anterior y actual mediante Object.is.",
+        "is_correct": true
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-2",
+        "text": "El texto del código fuente.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-3",
+        "text": "El contenido profundo de cada objeto.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-4",
+        "text": "El número de efectos.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "por-que-un-efecto-se-ejecuta-en-bucle-q-2",
+    "question_id": "por-que-un-efecto-se-ejecuta-en-bucle",
+    "question": "¿Qué evita crear una dependencia nueva en cada render del ejemplo?",
+    "alternatives": [
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-5",
+        "text": "Construir las opciones dentro del efecto y depender de sala.",
+        "is_correct": true
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-6",
+        "text": "Añadir el mensaje a todas las dependencias.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-7",
+        "text": "Llamar a conectar durante el render.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-efecto-se-ejecuta-en-bucle-a-8",
+        "text": "Borrar la limpieza.",
+        "is_correct": false
+      }
+    ]
+  }
+]

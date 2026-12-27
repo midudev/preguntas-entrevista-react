@@ -1,0 +1,56 @@
+[
+  {
+    "id": "que-diferencia-hay-entre-render-y-commit-en-react-q-1",
+    "question_id": "que-diferencia-hay-entre-render-y-commit-en-react",
+    "question": "¿En qué fase aplica React los cambios al DOM?",
+    "alternatives": [
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-1",
+        "text": "Durante el commit.",
+        "is_correct": true
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-2",
+        "text": "Cada vez que llama a una función.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-3",
+        "text": "Al importar un módulo.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-4",
+        "text": "Al crear el estado inicial.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "que-diferencia-hay-entre-render-y-commit-en-react-q-2",
+    "question_id": "que-diferencia-hay-entre-render-y-commit-en-react",
+    "question": "Si Paridad pasa de 2 a 4, ¿qué ocurre con el texto?",
+    "alternatives": [
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-5",
+        "text": "Se conserva porque el resultado sigue siendo Par.",
+        "is_correct": true
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-6",
+        "text": "Se elimina y se crea otro párrafo obligatoriamente.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-7",
+        "text": "Cambia a Impar.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-render-y-commit-en-react-a-8",
+        "text": "Se muestra el número 4.",
+        "is_correct": false
+      }
+    ]
+  }
+]

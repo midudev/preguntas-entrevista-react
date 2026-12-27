@@ -1,0 +1,56 @@
+[
+  {
+    "id": "que-diferencia-hay-entre-ssr-y-react-server-components-q-1",
+    "question_id": "que-diferencia-hay-entre-ssr-y-react-server-components",
+    "question": "¿Qué produce el SSR para la primera visita?",
+    "alternatives": [
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-1",
+        "text": "HTML que el navegador puede mostrar.",
+        "is_correct": true
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-2",
+        "text": "Solo una hoja de estilos.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-3",
+        "text": "Una base de datos local.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-4",
+        "text": "Una copia del compilador.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "que-diferencia-hay-entre-ssr-y-react-server-components-q-2",
+    "question_id": "que-diferencia-hay-entre-ssr-y-react-server-components",
+    "question": "¿Qué sucede con el código exclusivo del Server Component?",
+    "alternatives": [
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-5",
+        "text": "Se ejecuta en el servidor y queda fuera del JavaScript del navegador.",
+        "is_correct": true
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-6",
+        "text": "Se descarga en cada clic.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-7",
+        "text": "Solo se ejecuta tras hidratar.",
+        "is_correct": false
+      },
+      {
+        "id": "que-diferencia-hay-entre-ssr-y-react-server-components-a-8",
+        "text": "Se inyecta como un efecto de cliente.",
+        "is_correct": false
+      }
+    ]
+  }
+]

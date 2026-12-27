@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cuando-conviene-usar-activity-en-react-q-1",
+    "question_id": "cuando-conviene-usar-activity-en-react",
+    "question": "¿Qué conserva Activity al cambiar de visible a hidden?",
+    "alternatives": [
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-1",
+        "text": "El estado del subárbol.",
+        "is_correct": true
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-2",
+        "text": "Solo las funciones de limpieza.",
+        "is_correct": false
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-3",
+        "text": "Una captura de pantalla.",
+        "is_correct": false
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-4",
+        "text": "Solo el título del documento.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "cuando-conviene-usar-activity-en-react-q-2",
+    "question_id": "cuando-conviene-usar-activity-en-react",
+    "question": "¿Qué ocurre con un efecto que devuelve una función de limpieza al ocultar el panel?",
+    "alternatives": [
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-5",
+        "text": "React ejecuta la limpieza y vuelve a configurar el efecto al mostrarlo.",
+        "is_correct": true
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-6",
+        "text": "Siempre permanece activo.",
+        "is_correct": false
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-7",
+        "text": "Se ejecuta en el servidor.",
+        "is_correct": false
+      },
+      {
+        "id": "cuando-conviene-usar-activity-en-react-a-8",
+        "text": "Su estado se copia a localStorage.",
+        "is_correct": false
+      }
+    ]
+  }
+]

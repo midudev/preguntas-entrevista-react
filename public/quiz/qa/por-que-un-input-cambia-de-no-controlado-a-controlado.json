@@ -1,0 +1,56 @@
+[
+  {
+    "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-q-1",
+    "question_id": "por-que-un-input-cambia-de-no-controlado-a-controlado",
+    "question": "¿Qué valor inicial sirve para un campo de texto controlado vacío?",
+    "alternatives": [
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-1",
+        "text": "Una cadena vacía.",
+        "is_correct": true
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-2",
+        "text": "undefined.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-3",
+        "text": "null.",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-4",
+        "text": "Un objeto vacío.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-q-2",
+    "question_id": "por-que-un-input-cambia-de-no-controlado-a-controlado",
+    "question": "¿Qué prop controla si una casilla está marcada?",
+    "alternatives": [
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-5",
+        "text": "checked",
+        "is_correct": true
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-6",
+        "text": "value",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-7",
+        "text": "defaultValue",
+        "is_correct": false
+      },
+      {
+        "id": "por-que-un-input-cambia-de-no-controlado-a-controlado-a-8",
+        "text": "readOnly",
+        "is_correct": false
+      }
+    ]
+  }
+]

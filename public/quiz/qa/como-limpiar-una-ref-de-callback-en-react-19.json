@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-limpiar-una-ref-de-callback-en-react-19-q-1",
+    "question_id": "como-limpiar-una-ref-de-callback-en-react-19",
+    "question": "¿Qué devuelve observar al recibir el nodo?",
+    "alternatives": [
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-1",
+        "text": "Una función que desconecta el observador.",
+        "is_correct": true
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-2",
+        "text": "El ancho del elemento.",
+        "is_correct": false
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-3",
+        "text": "Una promesa con el nodo.",
+        "is_correct": false
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-4",
+        "text": "El componente Tarjeta.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-limpiar-una-ref-de-callback-en-react-19-q-2",
+    "question_id": "como-limpiar-una-ref-de-callback-en-react-19",
+    "question": "¿Qué puede ocurrir si creas un callback de ref distinto en cada render?",
+    "alternatives": [
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-5",
+        "text": "React limpia la ref anterior y conecta la nueva.",
+        "is_correct": true
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-6",
+        "text": "React convierte la ref en estado.",
+        "is_correct": false
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-7",
+        "text": "El observador pasa al servidor.",
+        "is_correct": false
+      },
+      {
+        "id": "como-limpiar-una-ref-de-callback-en-react-19-a-8",
+        "text": "Se desactiva la reconciliación.",
+        "is_correct": false
+      }
+    ]
+  }
+]

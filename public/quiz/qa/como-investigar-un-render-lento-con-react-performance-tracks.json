@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-investigar-un-render-lento-con-react-performance-tracks-q-1",
+    "question_id": "como-investigar-un-render-lento-con-react-performance-tracks",
+    "question": "¿Qué pista permite distinguir trabajo urgente y transiciones?",
+    "alternatives": [
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-1",
+        "text": "Scheduler.",
+        "is_correct": true
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-2",
+        "text": "Network.",
+        "is_correct": false
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-3",
+        "text": "Storage.",
+        "is_correct": false
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-4",
+        "text": "Elements.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-investigar-un-render-lento-con-react-performance-tracks-q-2",
+    "question_id": "como-investigar-un-render-lento-con-react-performance-tracks",
+    "question": "Si domina el cálculo de layout de una lista enorme, ¿qué probarías primero?",
+    "alternatives": [
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-5",
+        "text": "Renderizar solo las filas visibles y volver a medir.",
+        "is_correct": true
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-6",
+        "text": "Memoizar todas las funciones sin medir.",
+        "is_correct": false
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-7",
+        "text": "Añadir más nodos al DOM.",
+        "is_correct": false
+      },
+      {
+        "id": "como-investigar-un-render-lento-con-react-performance-tracks-a-8",
+        "text": "Mover el filtro a un efecto sin dependencias.",
+        "is_correct": false
+      }
+    ]
+  }
+]

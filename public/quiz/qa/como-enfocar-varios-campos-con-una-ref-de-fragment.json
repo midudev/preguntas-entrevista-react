@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-q-1",
+    "question_id": "como-enfocar-varios-campos-con-una-ref-de-fragment",
+    "question": "¿Qué recibe el foco al pulsar Editar dirección con ambos campos activos?",
+    "alternatives": [
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-1",
+        "text": "El campo Calle.",
+        "is_correct": true
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-2",
+        "text": "El contenedor Fragment.",
+        "is_correct": false
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-3",
+        "text": "El botón de edición.",
+        "is_correct": false
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-4",
+        "text": "Los dos campos simultáneamente.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-q-2",
+    "question_id": "como-enfocar-varios-campos-con-una-ref-de-fragment",
+    "question": "¿Qué método empieza por el final del grupo?",
+    "alternatives": [
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-5",
+        "text": "focusLast()",
+        "is_correct": true
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-6",
+        "text": "blur()",
+        "is_correct": false
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-7",
+        "text": "focusAll()",
+        "is_correct": false
+      },
+      {
+        "id": "como-enfocar-varios-campos-con-una-ref-de-fragment-a-8",
+        "text": "getRootNode()",
+        "is_correct": false
+      }
+    ]
+  }
+]

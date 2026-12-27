@@ -1,0 +1,56 @@
+[
+  {
+    "id": "que-novedades-trae-react-19-3-q-1",
+    "question_id": "que-novedades-trae-react-19-3",
+    "question": "¿Qué dos APIs se estabilizaron juntas en React 19.3?",
+    "alternatives": [
+      {
+        "id": "que-novedades-trae-react-19-3-a-1",
+        "text": "ViewTransition y las refs de Fragment.",
+        "is_correct": true
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-2",
+        "text": "useState y useReducer.",
+        "is_correct": false
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-3",
+        "text": "createRoot y hydrateRoot.",
+        "is_correct": false
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-4",
+        "text": "useMemo y useCallback.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "que-novedades-trae-react-19-3-q-2",
+    "question_id": "que-novedades-trae-react-19-3",
+    "question": "¿Qué usarías para aplazar una parte del render hasta disponer del navegador?",
+    "alternatives": [
+      {
+        "id": "que-novedades-trae-react-19-3-a-5",
+        "text": "use(browser()) dentro de un límite de Suspense.",
+        "is_correct": true
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-6",
+        "text": "useId en el servidor.",
+        "is_correct": false
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-7",
+        "text": "Una key aleatoria.",
+        "is_correct": false
+      },
+      {
+        "id": "que-novedades-trae-react-19-3-a-8",
+        "text": "flushSync dentro del render.",
+        "is_correct": false
+      }
+    ]
+  }
+]

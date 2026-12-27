@@ -2320,7 +2320,7 @@ Para la gran mayoría de componentes esto no es necesario pero puede ser útil p
 
 ## ¿Cómo puedo validar el tipo de mis props?
 
-En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops-for-functions). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
+En React 19, React [ignora las comprobaciones de `propTypes`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops). Puedes describir las props con TypeScript y dar valores por defecto al desestructurar.
 
 ```typescript
 type SaludoProps = { nombre: string; idioma?: 'es' | 'en' }
@@ -4146,6 +4146,259 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 
 ---
 
+## ¿Qué novedades trae React 19.3?
+
+En [React 19.3](https://react.dev/blog/2026/09/09/react-19-3) se estabilizaron dos APIs que antes eran experimentales. En una galería, por ejemplo, puedes usarlas para resolver problemas distintos.
+
+- [`ViewTransition`](#qué-es-el-componente-viewtransition-en-react) anima el paso de una miniatura a la ficha de detalle.
+- Las [refs de Fragment](#qué-son-las-fragment-refs-y-qué-problemas-resuelven) permiten enfocar controles de la galería sin añadir un contenedor al DOM.
+
+En aplicaciones con SSR, [`use(browser())`](#qué-hace-la-api-browser-de-react-dom) permite reservar una parte del árbol para el navegador. Además, `StrictMode` en la raíz repite la comprobación de los efectos al hidratar en desarrollo.
+
+En el servidor puedes [renderizar directamente un contexto importado del cliente](#cómo-se-puede-renderizar-un-context-desde-un-server-component). También cambió la planificación de [transiciones independientes](#qué-cambia-en-las-transitions-independientes-de-react-193) y se añadió soporte para [Trusted Types](#qué-son-trusted-types-y-cómo-los-soporta-react-193).
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué dos APIs se estabilizaron juntas en React 19.3?
+
+- **a)** ViewTransition y las refs de Fragment.
+- **b)** createRoot y hydrateRoot.
+- **c)** useMemo y useCallback.
+- **d)** useState y useReducer.
+
+**2.** ¿Qué usarías para aplazar una parte del render hasta disponer del navegador?
+
+- **a)** use(browser()) dentro de un límite de Suspense.
+- **b)** Una key aleatoria.
+- **c)** flushSync dentro del render.
+- **d)** useId en el servidor.
+
+---
+
+## ¿Cuándo conviene usar `Activity` en React?
+
+Usa [`Activity`](https://react.dev/reference/react/Activity) cuando quieras ocultar una parte de la interfaz y recuperar su estado al volver. Desde React 19.2 puedes mantener un editor con su borrador mientras el usuario consulta una vista previa.
+
+```javascript
+import { Activity } from 'react'
+
+function Panel({ editando }) {
+  return (
+    <Activity mode={editando ? 'visible' : 'hidden'}>
+      <textarea aria-label="Borrador" />
+    </Activity>
+  )
+}
+```
+
+Con `hidden`, React oculta los elementos con CSS, conserva el estado y limpia los efectos. Las actualizaciones del contenido oculto tienen menor prioridad. Al mostrarlo de nuevo se reactivan los efectos.
+
+Si usas `editando && <Editor />`, al ocultarlo se desmonta. Con solo `display: none`, las suscripciones siguen activas. Mantener muchos paneles montados también consume memoria.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué conserva Activity al cambiar de visible a hidden?
+
+- **a)** Solo las funciones de limpieza.
+- **b)** Solo el título del documento.
+- **c)** El estado del subárbol.
+- **d)** Una captura de pantalla.
+
+**2.** ¿Qué ocurre con un efecto que devuelve una función de limpieza al ocultar el panel?
+
+- **a)** Siempre permanece activo.
+- **b)** Su estado se copia a localStorage.
+- **c)** Se ejecuta en el servidor.
+- **d)** React ejecuta la limpieza y vuelve a configurar el efecto al mostrarlo.
+
+---
+
+## ¿Para qué sirve `useEffectEvent`?
+
+[`useEffectEvent`](https://react.dev/reference/react/useEffectEvent) permite que un evento iniciado desde un efecto lea los últimos valores confirmados sin obligar a reiniciar la sincronización. Imagina que cambias el tema de las notificaciones mientras estás en un chat.
+
+```javascript
+import { useEffect, useEffectEvent } from 'react'
+
+function Chat({ sala, tema, notificar }) {
+  const alRecibir = useEffectEvent(mensaje => {
+    notificar(mensaje, tema)
+  })
+
+  useEffect(() => {
+    const cancelar = sala.suscribir(alRecibir)
+    return () => cancelar()
+  }, [sala])
+
+  return <h2>{sala.nombre}</h2>
+}
+```
+
+Si cambia `sala`, necesitas otra suscripción. Si cambia `tema`, basta con que el próximo mensaje use el valor nuevo. No añadas `alRecibir` a las dependencias ni lo pases como prop. Para un clic, utiliza un manejador de eventos normal.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué cambio debe renovar la suscripción del ejemplo?
+
+- **a)** Actualizar el tamaño del texto.
+- **b)** Cambiar el color del tema.
+- **c)** Recibir un mensaje.
+- **d)** Elegir otra sala.
+
+**2.** ¿Qué tema usa la siguiente notificación?
+
+- **a)** Siempre el inicial.
+- **b)** El del último render confirmado.
+- **c)** El valor por defecto del navegador.
+- **d)** El que se guardó al compilar.
+
+---
+
+## ¿Cómo limpiar una ref de callback en React 19?
+
+Una [ref de callback](https://react.dev/blog/2024/12/05/react-19#cleanup-functions-for-refs) recibe el nodo cuando React lo conecta. Desde React 19 puede devolver una función para liberar el recurso asociado a ese nodo.
+
+```javascript
+function observar(nodo) {
+  const observer = new ResizeObserver(([entrada]) => {
+    console.log(entrada.contentRect.width)
+  })
+  observer.observe(nodo)
+  return () => observer.disconnect()
+}
+
+function Tarjeta({ children }) {
+  return <article ref={observar}>{children}</article>
+}
+```
+
+React ejecuta la limpieza al quitar el nodo o sustituir el callback. Aquí la función está fuera del componente para conservar su identidad. Si solo quieres asignar una referencia, usa llaves en `ref={nodo => { miRef.current = nodo }}` para evitar devolver el nodo por accidente.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué devuelve observar al recibir el nodo?
+
+- **a)** Una función que desconecta el observador.
+- **b)** Una promesa con el nodo.
+- **c)** El componente Tarjeta.
+- **d)** El ancho del elemento.
+
+**2.** ¿Qué puede ocurrir si creas un callback de ref distinto en cada render?
+
+- **a)** El observador pasa al servidor.
+- **b)** Se desactiva la reconciliación.
+- **c)** React limpia la ref anterior y conecta la nueva.
+- **d)** React convierte la ref en estado.
+
+---
+
+## ¿Cómo animar un elemento compartido con `ViewTransition`?
+
+Para animar una imagen al abrir su ficha, da el mismo `name` al [`ViewTransition` de origen y al de destino](https://react.dev/reference/react/ViewTransition#animating-a-shared-element). Uno debe salir y el otro entrar en la misma transición.
+
+```javascript
+import { startTransition, useState, ViewTransition } from 'react'
+
+function Foto({ foto }) {
+  const [ampliada, cambiar] = useState(false)
+  const nombre = 'foto-' + foto.id
+  return (
+    <button onClick={() => startTransition(() => cambiar(v => !v))}>
+      {ampliada ? (
+        <ViewTransition key="detalle" name={nombre}>
+          <img width="480" src={foto.grande} alt={foto.titulo} />
+        </ViewTransition>
+      ) : (
+        <ViewTransition key="miniatura" name={nombre}>
+          <img width="120" src={foto.mini} alt={foto.titulo} />
+        </ViewTransition>
+      )}
+    </button>
+  )
+}
+```
+
+Las claves distintas hacen que React sustituya un árbol por otro. El nombre común identifica el par visual. Evita repetir ese nombre en dos elementos visibles a la vez. La navegación debe seguir funcionando aunque el navegador omita la animación.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué vincula visualmente la miniatura con su detalle?
+
+- **a)** El ancho de la imagen.
+- **b)** Usar dos botones.
+- **c)** El mismo texto alternativo.
+- **d)** El mismo name de ViewTransition al salir y entrar.
+
+**2.** ¿Para qué sirven las claves distintas en este ejemplo?
+
+- **a)** Para sustituir una rama por otra.
+- **b)** Para compartir el estado entre páginas.
+- **c)** Para generar el nombre CSS automáticamente.
+- **d)** Para descargar las dos imágenes antes del render.
+
+---
+
+## ¿Cómo enfocar varios campos con una ref de `Fragment`?
+
+En React 19.3 puedes usar [`FragmentInstance`](https://react.dev/reference/react/Fragment) para buscar el primer control enfocable entre los descendientes de un grupo. Es útil cuando el diseño exige que varios campos sean hermanos directos.
+
+```javascript
+import { Fragment, useRef } from 'react'
+
+function Direccion() {
+  const campos = useRef(null)
+  return (
+    <>
+      <button type="button" onClick={() => campos.current?.focus()}>
+        Editar dirección
+      </button>
+      <Fragment ref={campos}>
+        <label>Calle <input name="calle" /></label>
+        <label>Ciudad <input name="ciudad" /></label>
+      </Fragment>
+    </>
+  )
+}
+```
+
+`focus()` recorre los descendientes en profundidad hasta encontrar un elemento enfocable. `focusLast()` busca desde el final. El botón queda fuera del grupo para que el foco vaya a un campo. La sintaxis abreviada `<>` no admite la prop `ref`.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué recibe el foco al pulsar Editar dirección con ambos campos activos?
+
+- **a)** El botón de edición.
+- **b)** Los dos campos simultáneamente.
+- **c)** El contenedor Fragment.
+- **d)** El campo Calle.
+
+**2.** ¿Qué método empieza por el final del grupo?
+
+- **a)** focusAll()
+- **b)** getRootNode()
+- **c)** blur()
+- **d)** focusLast()
+
+---
+
 
 {pagebreak}
 
@@ -4598,3 +4851,33 @@ Si el Server Component (o el loader del framework) ya te pasa `initialData`, el 
 2. **b)** No suspende: el componente se renderiza con normalidad.
 3. **a)** Cuando el HTML del servidor no puede coincidir: localStorage, zona horaria, APIs solo de navegador.
 4. **c)** Sí: use admite llamadas condicionales, por ejemplo si no hay initialData.
+
+### ¿Qué novedades trae React 19.3?
+
+1. **a)** ViewTransition y las refs de Fragment.
+2. **a)** use(browser()) dentro de un límite de Suspense.
+
+### ¿Cuándo conviene usar `Activity` en React?
+
+1. **c)** El estado del subárbol.
+2. **d)** React ejecuta la limpieza y vuelve a configurar el efecto al mostrarlo.
+
+### ¿Para qué sirve `useEffectEvent`?
+
+1. **d)** Elegir otra sala.
+2. **b)** El del último render confirmado.
+
+### ¿Cómo limpiar una ref de callback en React 19?
+
+1. **a)** Una función que desconecta el observador.
+2. **c)** React limpia la ref anterior y conecta la nueva.
+
+### ¿Cómo animar un elemento compartido con `ViewTransition`?
+
+1. **d)** El mismo name de ViewTransition al salir y entrar.
+2. **a)** Para sustituir una rama por otra.
+
+### ¿Cómo enfocar varios campos con una ref de `Fragment`?
+
+1. **d)** El campo Calle.
+2. **d)** focusLast()

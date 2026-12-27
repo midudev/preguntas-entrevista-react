@@ -267,4 +267,38 @@ export const descriptions: Record<string, string> = {
     'React.lazy espera un módulo con una exportación por defecto. Adapta el resultado de import() para cargar bajo demanda un componente con nombre.',
   'too-many-re-renders-react-limits-the-number-of-renders-to-prevent-an-infinite-loop':
     'Un setter llamado durante cada render puede provocar un bucle. Revisa si estás ejecutando el manejador al crear el JSX en vez de pasar una función.',
+  'que-diferencia-hay-entre-render-y-commit-en-react':
+    'React calcula una vista durante el render y aplica los cambios al DOM en el commit. Descubre por qué ejecutar un componente puede dejar el DOM intacto.',
+  'como-reiniciar-el-estado-de-un-componente-con-key':
+    'Al cambiar de conversación puedes reiniciar el borrador con una key estable. Aprende qué estado se pierde y dónde colocar la clave del componente.',
+  'como-gestionar-el-titulo-y-los-metadatos-en-react-19':
+    'React 19 coloca title y meta en la cabecera del documento. Aprende a generar un título por producto y evitar etiquetas duplicadas al cambiar de vista.',
+  'que-novedades-trae-react-19-3':
+    'Repasa ViewTransition, refs de Fragment, browser y los cambios de React 19.3 en hidratación y Server Components con casos de uso para entrevistas.',
+  'cuando-conviene-usar-activity-en-react':
+    'Activity oculta una vista y conserva su estado mientras limpia los efectos. Compara este comportamiento con desmontar una pestaña o esconderla con CSS.',
+  'para-que-sirve-use-effect-event':
+    'Lee el tema actual al recibir un mensaje sin reconectar el chat. Descubre qué lógica extraer con useEffectEvent y qué dependencias debes conservar.',
+  'como-limpiar-una-ref-de-callback-en-react-19':
+    'Una ref de callback puede devolver una limpieza para liberar un observador al retirar el nodo. Evita retornos accidentales y reconexiones en cada render.',
+  'como-animar-un-elemento-compartido-con-view-transition':
+    'Conecta una miniatura y una imagen de detalle en React 19.3. Descubre cuándo compartir name y por qué key tiene una función diferente.',
+  'como-enfocar-varios-campos-con-una-ref-de-fragment':
+    'Enfoca el primer o el último campo disponible en un grupo de controles con FragmentInstance sin alterar la estructura del formulario.',
+  'que-diferencia-hay-entre-ssr-y-react-server-components':
+    'SSR genera HTML para mostrar la página y los Server Components reducen el código enviado al navegador. Sigue el recorrido de una ficha de producto.',
+  'como-funcionan-cache-y-cache-signal-en-el-servidor':
+    'Comparte una consulta entre Server Components y cancela el trabajo pendiente cuando termina el render con la señal de React.',
+  'como-funciona-el-prerenderizado-parcial-en-react':
+    'Aprende a preparar la parte común del HTML con prerender y completar las secciones pendientes con resume cuando llega cada petición.',
+  'como-investigar-un-render-lento-con-react-performance-tracks':
+    'Relaciona una interacción lenta con las tareas de React y el trabajo del navegador. Identifica cuándo medir un componente y cuándo investigar el layout.',
+  'como-precargar-recursos-con-preload-y-preinit':
+    'Distingue descargar un recurso con preload de preparar una hoja de estilos o ejecutar un script con preinit. Evita competir con la imagen principal.',
+  'como-solucionar-un-error-de-hidratacion-en-react':
+    'Detecta diferencias entre el HTML del servidor y el primer render del cliente. Corrige fechas, datos variables y accesos prematuros al navegador.',
+  'por-que-un-input-cambia-de-no-controlado-a-controlado':
+    'Evita que value pase de undefined a texto al cargar datos. Aprende cuándo usar una cadena vacía, checked o defaultValue en formularios de React.',
+  'por-que-un-efecto-se-ejecuta-en-bucle':
+    'Detecta actualizaciones de estado que cambian las dependencias de useEffect. Evita reconexiones al crear objetos y funciones durante el render.',
 }

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "para-que-sirve-use-effect-event-q-1",
+    "question_id": "para-que-sirve-use-effect-event",
+    "question": "¿Qué cambio debe renovar la suscripción del ejemplo?",
+    "alternatives": [
+      {
+        "id": "para-que-sirve-use-effect-event-a-1",
+        "text": "Elegir otra sala.",
+        "is_correct": true
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-2",
+        "text": "Cambiar el color del tema.",
+        "is_correct": false
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-3",
+        "text": "Recibir un mensaje.",
+        "is_correct": false
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-4",
+        "text": "Actualizar el tamaño del texto.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "para-que-sirve-use-effect-event-q-2",
+    "question_id": "para-que-sirve-use-effect-event",
+    "question": "¿Qué tema usa la siguiente notificación?",
+    "alternatives": [
+      {
+        "id": "para-que-sirve-use-effect-event-a-5",
+        "text": "El del último render confirmado.",
+        "is_correct": true
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-6",
+        "text": "Siempre el inicial.",
+        "is_correct": false
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-7",
+        "text": "El que se guardó al compilar.",
+        "is_correct": false
+      },
+      {
+        "id": "para-que-sirve-use-effect-event-a-8",
+        "text": "El valor por defecto del navegador.",
+        "is_correct": false
+      }
+    ]
+  }
+]

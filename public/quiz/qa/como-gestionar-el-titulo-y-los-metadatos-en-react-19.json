@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-q-1",
+    "question_id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19",
+    "question": "¿Dónde coloca React DOM el título del documento?",
+    "alternatives": [
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-1",
+        "text": "En head.",
+        "is_correct": true
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-2",
+        "text": "Al final de body.",
+        "is_correct": false
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-3",
+        "text": "Dentro del primer h1.",
+        "is_correct": false
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-4",
+        "text": "En localStorage.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-q-2",
+    "question_id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19",
+    "question": "¿Qué contenido conviene pasar a title?",
+    "alternatives": [
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-5",
+        "text": "Una sola cadena con el título completo.",
+        "is_correct": true
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-6",
+        "text": "Una lista de nodos JSX.",
+        "is_correct": false
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-7",
+        "text": "Dos elementos title hermanos.",
+        "is_correct": false
+      },
+      {
+        "id": "como-gestionar-el-titulo-y-los-metadatos-en-react-19-a-8",
+        "text": "Un objeto con el nombre del producto.",
+        "is_correct": false
+      }
+    ]
+  }
+]

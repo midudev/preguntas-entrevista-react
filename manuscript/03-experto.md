@@ -1538,6 +1538,178 @@ Cambiar de pestaña no tiene que esperar a que termine el filtrado anterior. El 
 
 ---
 
+## ¿Qué diferencia hay entre SSR y React Server Components?
+
+El **SSR** genera HTML para que el navegador pueda mostrar la página antes de descargar el JavaScript. Los [React Server Components](https://react.dev/reference/rsc/server-components) determinan qué componentes se ejecutan exclusivamente en el servidor y qué resultado se envía al cliente.
+
+En una ficha de producto se pueden combinar ambas técnicas.
+
+1. Un Server Component consulta el catálogo. Su código y la biblioteca de acceso a datos se quedan en el servidor.
+2. El resultado serializado incluye una referencia al componente de cliente `Comprar` y sus props.
+3. En la primera visita, el framework usa ese resultado para generar HTML, incluido el del botón.
+4. El navegador muestra el HTML y React hidrata la parte interactiva.
+
+Una aplicación puede generar HTML en el servidor sin usar Server Components. También puedes ejecutar Server Components durante el build sin tener un servidor de renderizado en cada visita.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué produce el SSR para la primera visita?
+
+- **a)** Una copia del compilador.
+- **b)** HTML que el navegador puede mostrar.
+- **c)** Solo una hoja de estilos.
+- **d)** Una base de datos local.
+
+**2.** ¿Qué sucede con el código exclusivo del Server Component?
+
+- **a)** Solo se ejecuta tras hidratar.
+- **b)** Se inyecta como un efecto de cliente.
+- **c)** Se descarga en cada clic.
+- **d)** Se ejecuta en el servidor y queda fuera del JavaScript del navegador.
+
+---
+
+## ¿Cómo funcionan `cache` y `cacheSignal` en el servidor?
+
+En Server Components, [`cache`](https://react.dev/reference/react/cache) permite reutilizar el resultado de una función para los mismos argumentos durante una petición. [`cacheSignal`](https://react.dev/reference/react/cacheSignal), disponible desde React 19.2, devuelve una señal que se aborta al terminar o cancelar el render.
+
+```javascript
+import { cache, cacheSignal } from 'react'
+
+export const leerPerfil = cache(async id => {
+  const url = 'https://example.com/perfiles/' + encodeURIComponent(id)
+  const respuesta = await fetch(url, { signal: cacheSignal() })
+  if (!respuesta.ok) throw new Error('Perfil no disponible')
+  return respuesta.json()
+})
+```
+
+Si la cabecera y la ficha llaman a `leerPerfil(42)`, comparten la misma promesa. Exporta una única función memoizada. Dos llamadas independientes a `cache` crean cachés distintas y dos objetos recién creados tampoco son el mismo argumento.
+
+La señal corresponde al render del servidor completo. Para cancelar trabajo en un efecto del navegador puedes usar `AbortController`.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué comparten dos componentes que llaman a leerPerfil(42) durante la misma petición?
+
+- **a)** Todos los perfiles de todas las sesiones.
+- **b)** El estado local del navegador.
+- **c)** El resultado de la misma función memoizada.
+- **d)** El DOM de la cabecera.
+
+**2.** ¿Cuándo se aborta la señal de cacheSignal?
+
+- **a)** Cada vez que se lee la caché.
+- **b)** Al terminar cada componente hijo.
+- **c)** Solo al cerrar la pestaña.
+- **d)** Cuando React termina o abandona el render del servidor.
+
+---
+
+## ¿Cómo funciona el prerenderizado parcial en React?
+
+El [prerenderizado parcial](https://react.dev/blog/2025/10/01/react-19-2#partial-pre-rendering) permite preparar por adelantado la parte común de una página y completar el resto al recibir una petición. En una tienda, la descripción del producto puede ser pública mientras el carrito depende de la sesión.
+
+1. Coloca el contenido dinámico bajo un límite de `Suspense`.
+2. Durante la generación, [`prerender`](https://react.dev/reference/react-dom/static/prerender) puede interrumpirse con una señal. El resultado incluye el HTML disponible en `prelude` y el trabajo aplazado en `postponed`.
+3. Si hay trabajo pendiente, [`resume`](https://react.dev/reference/react-dom/server/resume) recibe el mismo árbol y ese estado para continuar y enviar el resto por streaming.
+
+El framework suele coordinar estas fases. Comparte en caché solo contenido público. Los datos del carrito deben resolverse para la sesión de la petición.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué parte del resultado describe el trabajo aplazado?
+
+- **a)** prelude
+- **b)** fallback
+- **c)** children
+- **d)** postponed
+
+**2.** ¿Qué API permite continuar el render mediante streaming?
+
+- **a)** createPortal
+- **b)** useEffect
+- **c)** hydrateRoot
+- **d)** resume
+
+---
+
+## ¿Cómo investigar un render lento con React Performance Tracks?
+
+[React Performance Tracks](https://react.dev/reference/dev-tools/react-performance-tracks) añade pistas de React al panel de rendimiento de navegadores compatibles. En una compilación de desarrollo o de perfilado, graba una interacción concreta, por ejemplo escribir una letra en un buscador.
+
+- En **Scheduler**, localiza la actualización urgente, el trabajo de transición y el commit.
+- En **Components**, busca qué ramas han consumido más tiempo. Inspecciona las props que cambiaron cuando esa información esté disponible.
+- Compara la misma ventana temporal con los eventos del navegador. Si el coste está en recalcular el layout de miles de filas, memoizar el filtro puede aportar poco.
+
+Repite la misma interacción con los mismos datos después del cambio. Para comparar tiempos usa una compilación de perfilado y ten en cuenta el coste de la instrumentación.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué pista permite distinguir trabajo urgente y transiciones?
+
+- **a)** Scheduler.
+- **b)** Elements.
+- **c)** Storage.
+- **d)** Network.
+
+**2.** Si domina el cálculo de layout de una lista enorme, ¿qué probarías primero?
+
+- **a)** Memoizar todas las funciones sin medir.
+- **b)** Añadir más nodos al DOM.
+- **c)** Renderizar solo las filas visibles y volver a medir.
+- **d)** Mover el filtro a un efecto sin dependencias.
+
+---
+
+## ¿Cómo precargar recursos con `preload` y `preinit`?
+
+[`preload`](https://react.dev/reference/react-dom/preload) avisa al navegador para que empiece a descargar un recurso que necesitarás pronto. [`preinit`](https://react.dev/reference/react-dom/preinit) también aplica la hoja de estilos o ejecuta el script cuando está disponible.
+
+```javascript
+import { preload } from 'react-dom'
+
+function Portada({ imagen, titulo }) {
+  preload(imagen, { as: 'image', fetchPriority: 'high' })
+  return <img src={imagen} alt={titulo} width="960" height="540" />
+}
+```
+
+La pista es útil si el navegador descubriría la imagen tarde, por ejemplo detrás de una parte del árbol que suspende. Si ya está al principio del HTML, mide antes de añadirla. Precargar toda una galería puede retrasar la imagen principal.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué hace preload con un script?
+
+- **a)** Lo guarda en el estado del componente.
+- **b)** Bloquea siempre la hidratación.
+- **c)** Inicia su descarga sin ejecutarlo.
+- **d)** Lo ejecuta inmediatamente.
+
+**2.** ¿Qué puede hacer preinit con una hoja de estilos?
+
+- **a)** Eliminar las reglas globales.
+- **b)** Convertirla en una imagen.
+- **c)** Transformarla en JSX.
+- **d)** Descargarla y aplicarla.
+
+---
+
 
 {pagebreak}
 
@@ -1720,3 +1892,28 @@ Cambiar de pestaña no tiene que esperar a que termine el filtrado anterior. El 
 2. **c)** Cada Transition se renderiza por su cuenta y una lenta ya no bloquea a otra.
 3. **a)** No: sigue marcando trabajo no urgente. Cambia la planificación, no la API.
 4. **d)** Cambiar de pestaña no tiene que esperar a que termine un filtrado lento anterior.
+
+### ¿Qué diferencia hay entre SSR y React Server Components?
+
+1. **b)** HTML que el navegador puede mostrar.
+2. **d)** Se ejecuta en el servidor y queda fuera del JavaScript del navegador.
+
+### ¿Cómo funcionan `cache` y `cacheSignal` en el servidor?
+
+1. **c)** El resultado de la misma función memoizada.
+2. **d)** Cuando React termina o abandona el render del servidor.
+
+### ¿Cómo funciona el prerenderizado parcial en React?
+
+1. **d)** postponed
+2. **d)** resume
+
+### ¿Cómo investigar un render lento con React Performance Tracks?
+
+1. **a)** Scheduler.
+2. **c)** Renderizar solo las filas visibles y volver a medir.
+
+### ¿Cómo precargar recursos con `preload` y `preinit`?
+
+1. **c)** Inicia su descarga sin ejecutarlo.
+2. **d)** Descargarla y aplicarla.

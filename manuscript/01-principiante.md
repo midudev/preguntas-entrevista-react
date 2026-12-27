@@ -2610,6 +2610,115 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 
 ---
 
+## ¿Qué diferencia hay entre render y commit en React?
+
+El **render** es el cálculo de la interfaz. React llama a los componentes para averiguar qué deben mostrar. En el **commit** aplica los cambios necesarios al DOM. Después, el navegador puede pintar el resultado.
+
+```javascript
+function Paridad({ numero }) {
+  return <p>{numero % 2 === 0 ? 'Par' : 'Impar'}</p>
+}
+```
+
+Al pasar de 2 a 4, React puede volver a llamar a `Paridad` y obtener el mismo texto. El nodo sigue mostrando «Par». Al pasar de 4 a 5, sí cambia el texto.
+
+React puede descartar un render antes de confirmarlo. Por eso [el render debe ser puro](https://react.dev/learn/render-and-commit). Si envías una compra durante el render, podrías procesarla varias veces.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿En qué fase aplica React los cambios al DOM?
+
+- **a)** Al crear el estado inicial.
+- **b)** Al importar un módulo.
+- **c)** Durante el commit.
+- **d)** Cada vez que llama a una función.
+
+**2.** Si Paridad pasa de 2 a 4, ¿qué ocurre con el texto?
+
+- **a)** Se elimina y se crea otro párrafo obligatoriamente.
+- **b)** Se conserva porque el resultado sigue siendo Par.
+- **c)** Se muestra el número 4.
+- **d)** Cambia a Impar.
+
+---
+
+## ¿Cómo reiniciar el estado de un componente con `key`?
+
+React asocia el estado al lugar que ocupa un componente en el árbol, a su tipo y a su clave. Si dos conversaciones usan el mismo campo de texto en la misma posición, podrías acabar enviando a Ana el borrador que escribiste para Luis.
+
+```javascript
+function Chat({ contacto }) {
+  return <Editor key={contacto.id} destinatario={contacto} />
+}
+```
+
+Cuando cambia el identificador, React desmonta el editor anterior y monta uno nuevo con su estado inicial. El resto del chat conserva su estado. Una clave aleatoria reiniciaría el editor en cada render del padre.
+
+Si quieres [conservar los borradores](https://react.dev/learn/preserving-and-resetting-state) al volver a cada conversación, guárdalos en el padre por identificador.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué reinicia el estado de Editor?
+
+- **a)** Cambiar el nombre de una variable local.
+- **b)** Cambiar su key en el padre.
+- **c)** Volver a pasar la misma key.
+- **d)** Cambiar el color del texto.
+
+**2.** ¿Dónde guardarías los borradores si deben sobrevivir al desmontaje del editor?
+
+- **a)** En el atributo key como texto del mensaje.
+- **b)** En el padre, asociados al identificador de cada contacto.
+- **c)** En una variable local del editor.
+- **d)** En una ref del editor que se desmonta.
+
+---
+
+## ¿Cómo gestionar el título y los metadatos en React 19?
+
+Desde React 19 puedes renderizar `<title>` y `<meta>` junto al contenido de una página. React DOM coloca los metadatos del documento en `<head>`, también al generar HTML en el servidor.
+
+```javascript
+function Ficha({ producto }) {
+  return (
+    <>
+      <title>{producto.nombre + ' | Tienda'}</title>
+      <meta name="description" content={producto.resumen} />
+      <h1>{producto.nombre}</h1>
+    </>
+  )
+}
+```
+
+Mantén un único [título de documento](https://react.dev/reference/react-dom/components/title) activo. Construye una sola cadena para su contenido. Si el framework ya gestiona esos campos, usa una única fuente para evitar duplicados.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Dónde coloca React DOM el título del documento?
+
+- **a)** En head.
+- **b)** Al final de body.
+- **c)** En localStorage.
+- **d)** Dentro del primer h1.
+
+**2.** ¿Qué contenido conviene pasar a title?
+
+- **a)** Una sola cadena con el título completo.
+- **b)** Un objeto con el nombre del producto.
+- **c)** Dos elementos title hermanos.
+- **d)** Una lista de nodos JSX.
+
+---
+
 
 {pagebreak}
 
@@ -2850,3 +2959,18 @@ La herencia en componentes de clase suele volverse frágil y difícil de mantene
 1. **b)** Combinar componentes pequeños (p. ej. con children) para construir UIs más complejas.
 2. **a)** Porque es más flexible, legible y evita jerarquías de clases frágiles.
 3. **c)** children (y a veces slots o render props).
+
+### ¿Qué diferencia hay entre render y commit en React?
+
+1. **c)** Durante el commit.
+2. **b)** Se conserva porque el resultado sigue siendo Par.
+
+### ¿Cómo reiniciar el estado de un componente con `key`?
+
+1. **b)** Cambiar su key en el padre.
+2. **b)** En el padre, asociados al identificador de cada contacto.
+
+### ¿Cómo gestionar el título y los metadatos en React 19?
+
+1. **a)** En head.
+2. **a)** Una sola cadena con el título completo.

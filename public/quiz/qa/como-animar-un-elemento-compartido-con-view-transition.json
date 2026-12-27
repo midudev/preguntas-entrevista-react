@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-animar-un-elemento-compartido-con-view-transition-q-1",
+    "question_id": "como-animar-un-elemento-compartido-con-view-transition",
+    "question": "¿Qué vincula visualmente la miniatura con su detalle?",
+    "alternatives": [
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-1",
+        "text": "El mismo name de ViewTransition al salir y entrar.",
+        "is_correct": true
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-2",
+        "text": "El mismo texto alternativo.",
+        "is_correct": false
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-3",
+        "text": "Usar dos botones.",
+        "is_correct": false
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-4",
+        "text": "El ancho de la imagen.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-animar-un-elemento-compartido-con-view-transition-q-2",
+    "question_id": "como-animar-un-elemento-compartido-con-view-transition",
+    "question": "¿Para qué sirven las claves distintas en este ejemplo?",
+    "alternatives": [
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-5",
+        "text": "Para sustituir una rama por otra.",
+        "is_correct": true
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-6",
+        "text": "Para descargar las dos imágenes antes del render.",
+        "is_correct": false
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-7",
+        "text": "Para generar el nombre CSS automáticamente.",
+        "is_correct": false
+      },
+      {
+        "id": "como-animar-un-elemento-compartido-con-view-transition-a-8",
+        "text": "Para compartir el estado entre páginas.",
+        "is_correct": false
+      }
+    ]
+  }
+]

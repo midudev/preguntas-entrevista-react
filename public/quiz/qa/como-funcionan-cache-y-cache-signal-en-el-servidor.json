@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-q-1",
+    "question_id": "como-funcionan-cache-y-cache-signal-en-el-servidor",
+    "question": "¿Qué comparten dos componentes que llaman a leerPerfil(42) durante la misma petición?",
+    "alternatives": [
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-1",
+        "text": "El resultado de la misma función memoizada.",
+        "is_correct": true
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-2",
+        "text": "Todos los perfiles de todas las sesiones.",
+        "is_correct": false
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-3",
+        "text": "El DOM de la cabecera.",
+        "is_correct": false
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-4",
+        "text": "El estado local del navegador.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-q-2",
+    "question_id": "como-funcionan-cache-y-cache-signal-en-el-servidor",
+    "question": "¿Cuándo se aborta la señal de cacheSignal?",
+    "alternatives": [
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-5",
+        "text": "Cuando React termina o abandona el render del servidor.",
+        "is_correct": true
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-6",
+        "text": "Al terminar cada componente hijo.",
+        "is_correct": false
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-7",
+        "text": "Cada vez que se lee la caché.",
+        "is_correct": false
+      },
+      {
+        "id": "como-funcionan-cache-y-cache-signal-en-el-servidor-a-8",
+        "text": "Solo al cerrar la pestaña.",
+        "is_correct": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-reiniciar-el-estado-de-un-componente-con-key-q-1",
+    "question_id": "como-reiniciar-el-estado-de-un-componente-con-key",
+    "question": "¿Qué reinicia el estado de Editor?",
+    "alternatives": [
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-1",
+        "text": "Cambiar su key en el padre.",
+        "is_correct": true
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-2",
+        "text": "Cambiar el color del texto.",
+        "is_correct": false
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-3",
+        "text": "Volver a pasar la misma key.",
+        "is_correct": false
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-4",
+        "text": "Cambiar el nombre de una variable local.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-reiniciar-el-estado-de-un-componente-con-key-q-2",
+    "question_id": "como-reiniciar-el-estado-de-un-componente-con-key",
+    "question": "¿Dónde guardarías los borradores si deben sobrevivir al desmontaje del editor?",
+    "alternatives": [
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-5",
+        "text": "En el padre, asociados al identificador de cada contacto.",
+        "is_correct": true
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-6",
+        "text": "En una variable local del editor.",
+        "is_correct": false
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-7",
+        "text": "En el atributo key como texto del mensaje.",
+        "is_correct": false
+      },
+      {
+        "id": "como-reiniciar-el-estado-de-un-componente-con-key-a-8",
+        "text": "En una ref del editor que se desmonta.",
+        "is_correct": false
+      }
+    ]
+  }
+]

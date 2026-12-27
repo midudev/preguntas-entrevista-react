@@ -1,0 +1,56 @@
+[
+  {
+    "id": "como-precargar-recursos-con-preload-y-preinit-q-1",
+    "question_id": "como-precargar-recursos-con-preload-y-preinit",
+    "question": "¿Qué hace preload con un script?",
+    "alternatives": [
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-1",
+        "text": "Inicia su descarga sin ejecutarlo.",
+        "is_correct": true
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-2",
+        "text": "Lo ejecuta inmediatamente.",
+        "is_correct": false
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-3",
+        "text": "Lo guarda en el estado del componente.",
+        "is_correct": false
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-4",
+        "text": "Bloquea siempre la hidratación.",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "como-precargar-recursos-con-preload-y-preinit-q-2",
+    "question_id": "como-precargar-recursos-con-preload-y-preinit",
+    "question": "¿Qué puede hacer preinit con una hoja de estilos?",
+    "alternatives": [
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-5",
+        "text": "Descargarla y aplicarla.",
+        "is_correct": true
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-6",
+        "text": "Transformarla en JSX.",
+        "is_correct": false
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-7",
+        "text": "Convertirla en una imagen.",
+        "is_correct": false
+      },
+      {
+        "id": "como-precargar-recursos-con-preload-y-preinit-a-8",
+        "text": "Eliminar las reglas globales.",
+        "is_correct": false
+      }
+    ]
+  }
+]

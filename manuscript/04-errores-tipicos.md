@@ -490,6 +490,121 @@ Sí quieres saber más comparto el siguiente enlace:
 
 ---
 
+## ¿Cómo solucionar un error de hidratación en React?
+
+Un [error de hidratación](https://react.dev/reference/react-dom/client/hydrateRoot#hydrating-server-rendered-html) aparece cuando el HTML del servidor y la primera vista del cliente difieren. React puede tener que regenerar parte del árbol. Revisa el primer nodo que señala el diagnóstico.
+
+Una fecha formateada con la zona horaria del servidor puede ser distinta en el navegador. Envía la misma cadena ISO a ambos y localízala después de hidratar.
+
+```javascript
+import { useEffect, useState } from 'react'
+
+function Fecha({ iso }) {
+  const [local, setLocal] = useState(false)
+  useEffect(() => setLocal(true), [])
+  return <time dateTime={iso}>{local ? new Date(iso).toLocaleString() : iso}</time>
+}
+```
+
+Si solo tiene sentido mostrar la hora local, en React 19.3 puedes usar [`use(browser())`](#qué-hace-la-api-browser-de-react-dom) con un fallback estable. Revisa también HTML mal anidado, `Math.random()` y datos iniciales distintos. `suppressHydrationWarning` silencia un aviso puntual y no corrige la causa.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué debe coincidir al hidratar?
+
+- **a)** El HTML inicial y el primer render del cliente.
+- **b)** La hora local de ambos dispositivos.
+- **c)** Todas las respuestas futuras de la API.
+- **d)** La versión del sistema operativo.
+
+**2.** ¿Cómo evitas que una fecha cambie durante la hidratación?
+
+- **a)** Cambia la key en cada visita.
+- **b)** Comparte la cadena inicial y localízala después de hidratar.
+- **c)** Genera una fecha nueva en cada render.
+- **d)** Oculta todos los avisos.
+
+---
+
+## ¿Por qué un input cambia de no controlado a controlado?
+
+Si el primer render pasa `value={undefined}` y el siguiente pasa una cadena, React detecta que ha cambiado quién controla el campo. Es habitual cuando el nombre del usuario llega más tarde desde una API.
+
+```javascript
+function Nombre({ valor, cambiar }) {
+  return (
+    <input
+      aria-label="Nombre"
+      value={valor ?? ''}
+      onChange={evento => cambiar(evento.target.value)}
+    />
+  )
+}
+```
+
+Para un campo de texto controlado, mantén una cadena desde el inicio. En una casilla usa `checked` con un booleano y lee `evento.target.checked`. Si prefieres que el DOM gestione el valor, usa [`defaultValue` o `defaultChecked`](https://react.dev/reference/react-dom/components/input) como valores iniciales.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué valor inicial sirve para un campo de texto controlado vacío?
+
+- **a)** Un objeto vacío.
+- **b)** null.
+- **c)** undefined.
+- **d)** Una cadena vacía.
+
+**2.** ¿Qué prop controla si una casilla está marcada?
+
+- **a)** value
+- **b)** readOnly
+- **c)** checked
+- **d)** defaultValue
+
+---
+
+## ¿Por qué un efecto se ejecuta en bucle?
+
+Un [bucle de efectos](https://react.dev/reference/react/useEffect#my-effect-keeps-re-running-in-an-infinite-cycle) requiere dos cosas. El efecto actualiza estado y ese cambio provoca otro render que vuelve a disparar el efecto.
+
+Por ejemplo, `const opciones = { sala }` crea una referencia distinta en cada render. Si el efecto depende de `[opciones]` y guarda una conexión nueva en el estado, puede reconectarse sin parar. Construye el objeto dentro del efecto y depende del identificador estable.
+
+```javascript
+useEffect(() => {
+  const conexion = conectar({ sala })
+  conexion.onMensaje(setMensaje)
+  return () => conexion.cerrar()
+}, [sala])
+```
+
+Aquí `sala` es un identificador y `conectar` una función importada. Cambiar el mensaje deja intacta la conexión. Si el efecto solo calcula un valor a partir de las props, calcula ese valor durante el render.
+
+
+##### Pon a prueba
+
+*Responde sin mirar el solucionario del final del capítulo. Marca una sola opción.*
+
+**1.** ¿Qué compara React para decidir si una dependencia cambió?
+
+- **a)** El texto del código fuente.
+- **b)** El contenido profundo de cada objeto.
+- **c)** Los valores anterior y actual mediante Object.is.
+- **d)** El número de efectos.
+
+**2.** ¿Qué evita crear una dependencia nueva en cada render del ejemplo?
+
+- **a)** Llamar a conectar durante el render.
+- **b)** Borrar la limpieza.
+- **c)** Construir las opciones dentro del efecto y depender de sala.
+- **d)** Añadir el mensaje a todas las dependencias.
+
+---
+
 
 {pagebreak}
 
@@ -535,3 +650,18 @@ Sí quieres saber más comparto el siguiente enlace:
 2. **a)** El flujo de datos va del estado hacia la vista, pero la vista no puede actualizar el estado directamente.
 3. **b)** Usando el atributo value junto con un evento onChange para sincronizar el estado con el input.
 4. **b)** En Two-Way Binding el input tiene el atributo value vinculado al estado; en One-Way Binding no.
+
+### ¿Cómo solucionar un error de hidratación en React?
+
+1. **a)** El HTML inicial y el primer render del cliente.
+2. **b)** Comparte la cadena inicial y localízala después de hidratar.
+
+### ¿Por qué un input cambia de no controlado a controlado?
+
+1. **d)** Una cadena vacía.
+2. **c)** checked
+
+### ¿Por qué un efecto se ejecuta en bucle?
+
+1. **c)** Los valores anterior y actual mediante Object.is.
+2. **c)** Construir las opciones dentro del efecto y depender de sala.

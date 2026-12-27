@@ -1,17 +1,29 @@
 // Short search and social titles. Keep the full interview question in the h1.
 export const articleTitles: Record<string, string> = {
-  'como-puedes-abortar-una-peticion-fetch-con-use-effect-en-react': 'Cancelar una petición fetch con useEffect en React',
-  'como-puedes-acceder-al-evento-nativo-del-navegador-en-react': 'Cómo acceder al evento nativo en React',
-  'como-puedes-aplicar-estilos-en-linea-a-un-componente-en-react': 'Estilos en línea en React con la prop style',
-  'como-puedes-crear-un-server-side-rendering-con-react-desde-cero': 'Server Side Rendering con React desde cero',
-  'como-puedes-exportar-multiples-componentes-de-un-mismo-archivo': 'Exportar varios componentes de React en un archivo',
-  'como-puedes-registrar-un-evento-en-la-fase-de-captura-en-react': 'Capturar eventos en React con onClickCapture',
-  'como-puedo-importar-de-forma-dinamica-un-componente-en-react': 'Importar componentes dinámicamente con React.lazy',
-  'como-puedo-inyectar-html-directamente-en-un-componente-de-react': 'Cómo insertar HTML en React con dangerouslySetInnerHTML',
-  'como-puedo-validar-las-propiedades-de-un-array-con-prop-types': 'Validar arrays con PropTypes en React',
-  'como-puedo-validar-las-propiedades-de-un-objeto-con-prop-types': 'Validar objetos con PropTypes en React',
-  'como-se-puede-renderizar-un-context-desde-un-server-component': 'Context en React Server Components',
-  'para-que-sirve-el-hook-use-transition-y-cuando-deberias-usarlo': 'useTransition en React: para qué sirve y cuándo usarlo',
+  'como-puedes-abortar-una-peticion-fetch-con-use-effect-en-react':
+    'Cancelar una petición fetch con useEffect en React',
+  'como-puedes-acceder-al-evento-nativo-del-navegador-en-react':
+    'Cómo acceder al evento nativo en React',
+  'como-puedes-aplicar-estilos-en-linea-a-un-componente-en-react':
+    'Estilos en línea en React con la prop style',
+  'como-puedes-crear-un-server-side-rendering-con-react-desde-cero':
+    'Server Side Rendering con React desde cero',
+  'como-puedes-exportar-multiples-componentes-de-un-mismo-archivo':
+    'Exportar varios componentes de React en un archivo',
+  'como-puedes-registrar-un-evento-en-la-fase-de-captura-en-react':
+    'Capturar eventos en React con onClickCapture',
+  'como-puedo-importar-de-forma-dinamica-un-componente-en-react':
+    'Importar componentes dinámicamente con React.lazy',
+  'como-puedo-inyectar-html-directamente-en-un-componente-de-react':
+    'Cómo insertar HTML en React con dangerouslySetInnerHTML',
+  'como-puedo-validar-las-propiedades-de-un-array-con-prop-types':
+    'Validar arrays con PropTypes en React',
+  'como-puedo-validar-las-propiedades-de-un-objeto-con-prop-types':
+    'Validar objetos con PropTypes en React',
+  'como-se-puede-renderizar-un-context-desde-un-server-component':
+    'Context en React Server Components',
+  'para-que-sirve-el-hook-use-transition-y-cuando-deberias-usarlo':
+    'useTransition en React: para qué sirve y cuándo usarlo',
 
   'se-puede-inicializar-un-estado-con-el-valor-de-una-prop-que-pasa-si-lo-haces-y-que-hay-que-tener-en-cuenta':
     '¿Cómo inicializar el estado con una prop?',
@@ -88,4 +100,37 @@ export const articleTitles: Record<string, string> = {
   'que-diferencia-existe-entre-shadow-dom-y-virtual-dom':
     'Diferencias entre Shadow DOM y Virtual DOM',
   'que-es-el-binding': '¿Qué es el binding en React?',
+  'que-diferencia-hay-entre-render-y-commit-en-react':
+    'Render y commit en React con un ejemplo',
+  'como-reiniciar-el-estado-de-un-componente-con-key':
+    'Reiniciar el estado con key en React',
+  'como-gestionar-el-titulo-y-los-metadatos-en-react-19':
+    'Título y metadatos de una página en React 19',
+  'que-novedades-trae-react-19-3': 'React 19.3 en ejemplos de entrevista',
+  'cuando-conviene-usar-activity-en-react':
+    'Activity en React para conservar el estado de una pestaña',
+  'para-que-sirve-use-effect-event':
+    'useEffectEvent en React y dependencias del efecto',
+  'como-limpiar-una-ref-de-callback-en-react-19':
+    'Funciones de limpieza en refs de React 19',
+  'como-animar-un-elemento-compartido-con-view-transition':
+    'Animar una imagen compartida con ViewTransition',
+  'como-enfocar-varios-campos-con-una-ref-de-fragment':
+    'Gestionar el foco con Fragment en React 19.3',
+  'que-diferencia-hay-entre-ssr-y-react-server-components':
+    'SSR y React Server Components en una misma página',
+  'como-funcionan-cache-y-cache-signal-en-el-servidor':
+    'cache y cacheSignal en React Server Components',
+  'como-funciona-el-prerenderizado-parcial-en-react':
+    'Prerenderizado parcial con prerender y resume',
+  'como-investigar-un-render-lento-con-react-performance-tracks':
+    'Medir renders con React Performance Tracks',
+  'como-precargar-recursos-con-preload-y-preinit':
+    'preload y preinit para recursos críticos en React DOM',
+  'como-solucionar-un-error-de-hidratacion-en-react':
+    'Cómo corregir un hydration mismatch en React',
+  'por-que-un-input-cambia-de-no-controlado-a-controlado':
+    'Error de input no controlado a controlado en React',
+  'por-que-un-efecto-se-ejecuta-en-bucle':
+    'Cómo detener un bucle de useEffect en React',
 }
